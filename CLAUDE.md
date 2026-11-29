@@ -385,6 +385,24 @@
 - Tests : `python3 -m unittest discover -s tests -t .` puis `node tests/js/ai_markdown.js`, `node tests/js/competency_filter.js` et
   `node tests/js/editor_roundtrip.js`, `node tests/js/admin_mail_links.js`, `node tests/js/password_toggle.js`. Démarrage : `python3 app_dynamite_agile.py --dev-admin` (admin / admin).
 
+## Type de session : 📐 DSG ou 🛠 PF (JP, 29 novembre 2026)
+
+Même règle que dans DynamiteOrbit.ai. JP : il mélangeait les sessions et le suivi dans les chats devenait difficile ; puis « DSG et
+PF serait mieux car les noms sont longs et je ne vois pas les titres dans l'interface linux de claude code facilement ».
+
+- **Une session fait un seul type de travail, et son titre le dit** : `<icône> <type> <MM-JJ> · <objet> · <sujet>`, la date de
+  création à l'heure du Québec, le sujet court.
+  - **🛠 PF** (platform) : on change DynamiteAgile lui-même — modules, écrans, imports / exports, Admin, déploiement, marque et
+    présentations. Ex. `🛠 PF 11-27 · Diamonds · import/export cleanup`.
+  - **📐 DSG** (design) : on se sert de DynamiteAgile pour concevoir un vrai produit — ses exigences, sa Diamond, son DFMEA.
+    Ex. `📐 DSG 11-29 · ESS · exigences dans Goldmine`.
+  - **🔀 MIX** : seulement une session qui en orchestre d'autres des deux types.
+- **Au début d'une session**, si le titre n'a pas de type : le choisir d'après la demande et renommer la session (outil
+  `set_session_title` quand la session l'a ; sinon donner le titre à JP en une ligne). Type pas évident : le demander.
+- **Une session DSG qui bute sur l'outil** ne le corrige pas sur place : elle propose une tâche `🛠 PF` à part et continue avec ce
+  qui existe.
+- **Le sujet du commit porte le type** : `PF · Diamonds : …`.
+
 ## Comment travailler ici
 
 - Une question à la fois si quelque chose est ambigu ; sinon, prendre
