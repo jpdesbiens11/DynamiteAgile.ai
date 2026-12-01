@@ -1,5 +1,4 @@
 {
-"Bienvenue, barre du haut et réglages": "Welcome, top bar and settings",
 "Bilan Build-Measure-Learn (persévérer ou pivoter)": "Build-Measure-Learn review (persevere or pivot)",
 "Bilan d'ensemble, points forts, axes de progrès…": "Overall review, strengths, areas for improvement…",
 "Bilan de puissance avec une marge d'au moins 20 % sur chaque rail d'alimentation": "Power budget with a margin of at least 20% on each supply rail",
@@ -1451,5 +1450,7 @@
 "Employés": "Employees",
 "Empreinte": "Fingerprint",
 "Empreinte SHA-256 : ": "SHA-256 fingerprint: ",
-"Empreinte SHA-256 de la révision": "SHA-256 fingerprint of the revision"
+"Empreinte SHA-256 de la révision": "SHA-256 fingerprint of the revision",
+"Empreinte SHA-256 du fichier de données différente de la fiche : fichier modifié.": "SHA-256 fingerprint of the data file differs from the record: file modified.",
+"En attente : relancer ce qui dort (ECN au CCB, questions sans réponse, fournisseurs).": "Waiting: chase what is sleeping (ECNs at the CCB, unanswered questions, suppliers)."
 }

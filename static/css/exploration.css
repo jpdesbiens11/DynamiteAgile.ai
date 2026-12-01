@@ -271,3 +271,8 @@ html[data-term] .ex-page.ex-full { background: #010409; }
 .ex-infoline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; margin-bottom: .5rem; }
 .ex-infoline .ex-summary, .ex-infoline .ex-legend { margin: 0; }
 .ex-page.ex-full > .ex-infoline { display: none; }
+/* 0.60.138 (D-O-151): full screen = only the Gantt; the screen's full screen or the Gantt window. */
+.ex-page.ex-full { z-index: 95; padding: .5rem .8rem .3rem; }  /* above the app (top bar 10), under dialogs (100) */
+.ex-page.ex-full .ex-not-full { display: none; }
+.ex-page.ex-full .ex-toolbar { gap: .5rem; }
+html.ex-full-doc, html.ex-full-doc body { overflow: hidden; }

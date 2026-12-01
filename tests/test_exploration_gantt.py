@@ -150,7 +150,7 @@ class GanttTest(unittest.TestCase):
         for marker in ("0.60.137-fold-all", "0.60.137-meeting-view", "0.60.137-filters", "0.60.137-synthesis",
                        "0.60.137-synth-settings", "0.60.137-country", "0.60.137-effort", "0.60.137-title-width",
                        "0.60.138-pan-zoom", "0.60.138-fullscreen", "0.60.138-inline-edit", "0.60.138-critical-links",
-                       "0.60.138-assignee", "0.60.138-skills", "0.60.138-people"):
+                       "0.60.138-assignee", "0.60.138-skills", "0.60.138-people", "0.60.138-gantt-window"):
             self.assertIn('"' + marker + '"', everything, marker)
         css = (BASE_DIR / "static" / "css" / "exploration.css").read_text("utf-8")
         for rule in (".ex-grid thead th { position: sticky; top: 0;", ".ex-grid .ex-left { position: sticky; left: 0;",
@@ -160,6 +160,10 @@ class GanttTest(unittest.TestCase):
         grid = (JS / "plan_grid.js").read_text("utf-8")
         self.assertIn('p.end === t.start', grid)  # the staircase follows the driving links
         self.assertIn('opts.open(t)', grid)  # a click on a bar opens the task
+        pan = (JS / "plan_pan.js").read_text("utf-8")  # full screen = only the Gantt (screen's full screen, or its window)
+        for text in ("requestFullscreen", "exitFullscreen", '"/full"', "fullscreenchange"):
+            self.assertIn(text, pan)
+        self.assertIn('ctx.view === "full"', (JS / "exploration.js").read_text("utf-8"))
         for code_ in countries.COUNTRIES:  # a local flag for every country (no emoji, no network)
             svg = (BASE_DIR / "static" / "img" / "flags" / (code_ + ".svg")).read_text("utf-8")
             self.assertTrue(svg.startswith("<svg") and "<text" not in svg and "http" not in svg.replace(

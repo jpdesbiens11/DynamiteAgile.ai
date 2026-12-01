@@ -4,7 +4,7 @@
 - **Changements :**
   1. **Exploration : le Gantt utilisable au quotidien — drapeaux d'après le titre, assignees, édition sur la ligne, défilement d'une seule molette, chemin critique lien par lien** (D-O-151).
 - **Base de données :** migration exploration 4 (données : étiquettes [Ca] / [Sa] / [Ca+Sa] au début des titres → pays, étiquette retirée du titre) et 5 (additive : table `exploration_people`, colonne `exploration_tasks.assignee_id`).
-- **Champs [new] :** `0.60.138-pan-zoom`, `0.60.138-fullscreen`, `0.60.138-inline-edit`, `0.60.138-critical-links`, `0.60.138-assignee`, `0.60.138-skills`, `0.60.138-people`.
+- **Champs [new] :** `0.60.138-pan-zoom`, `0.60.138-fullscreen`, `0.60.138-inline-edit`, `0.60.138-critical-links`, `0.60.138-assignee`, `0.60.138-skills`, `0.60.138-people`, `0.60.138-gantt-window`.
 - **Tests :** `tests/test_exploration_gantt.py`, `tests/test_exploration.py`, suite complète.
 
 ## Précédent

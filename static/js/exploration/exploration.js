@@ -68,7 +68,7 @@
       if (ctx.view === "people") { await EX.peopleView(page, ctx, () => render(main, parts)); return; }
       ctx.data = await api.get(base(ctx) + "/plan");
       if (ctx.view === "transfer") EX.transferView(page, ctx, () => render(main, parts));
-      else planView(page, ctx, () => render(main, parts));
+      else planView(page, ctx, () => render(main, parts), ctx.view === "full");  // « full »: the Gantt window
     } catch (err) {
       page.append(el("div", { class: "empty" }, el("p", null, err.message)));
     }
@@ -103,7 +103,7 @@
     return select;
   }
 
-  function planView(page, ctx, reload) {
+  function planView(page, ctx, reload, alone) {
     const data = ctx.data;
     const st = EX.state(ctx.key);  // 0.60.137 (D-O-150): folds, filters, meeting view
     let scale = savedScale();
@@ -151,15 +151,17 @@
         onclick: () => { st.foldAll(phases()); draw(); } }, "Replier les phases"),
       el("button", { type: "button", class: "btn btn-small", disabled: editMode, onclick: () => { st.unfoldAll(); draw(); } }, "Tout déplier"));
     const fullBtn = el("button", { type: "button", class: "btn", "data-new": "0.60.138-fullscreen",
-      title: "Le Gantt prend toute la fenêtre (Échap pour revenir)" });
+      title: "Seulement le Gantt, sur tout l'écran (Échap pour revenir)" });
+    const windowBtn = alone ? null : el("button", { type: "button", class: "btn ex-not-full", "data-new": "0.60.138-gantt-window",
+      title: "Ouvre seulement le Gantt dans sa propre fenêtre (un 2e écran en réunion)", onclick: () => EX.pan.openWindow(ctx.key) }, "↗ Fenêtre Gantt");
     const toolbar = el("div", { class: "ex-toolbar" },
-      el("label", { class: "ex-inline" }, "Plan Start", start),
+      el("label", { class: "ex-inline ex-not-full" }, "Plan Start", start),
       el("label", { class: "ex-inline" }, "Échelle", scaleSel),
       el("label", { class: "check" }, mineBox, "Mes tasks"),
-      meetingBtn, foldBtns, fullBtn,
+      meetingBtn, foldBtns, fullBtn, windowBtn,
       el("span", { class: "ex-spacer" }), editBtn,
-      el("a", { class: "btn", href: base(ctx) + "/export.xlsx", download: "" }, "Exporter Excel"),
-      data.can_admin ? el("a", { class: "btn", href: "#/exploration/" + ctx.key + "/transfer" }, "Importer…") : null,
+      el("a", { class: "btn ex-not-full", href: base(ctx) + "/export.xlsx", download: "" }, "Exporter Excel"),
+      data.can_admin ? el("a", { class: "btn ex-not-full", href: "#/exploration/" + ctx.key + "/transfer" }, "Importer…") : null,
       data.can_admin ? el("button", { type: "button", class: "btn btn-primary", onclick: () => taskDialog(ctx, null, reload) },
         "+ Task") : null);
     const filters = el("div");
@@ -232,7 +234,7 @@
       }
     }
     let fitted = false;
-    EX.pan.fullscreen(page, fullBtn, () => draw());
+    EX.pan.fullscreen(page, fullBtn, () => draw(), alone);
     draw();
     const onResize = () => { if (document.body.contains(holder)) draw(); };
     window.addEventListener("resize", onResize);

@@ -127,20 +127,47 @@
     }, { passive: false });
   }
 
-  /* « Plein écran » of the plan page: the Gantt box fills the window; Esc or the button leaves. */
-  function fullscreen(page, button, redraw) {
-    const label = () => { button.textContent = page.classList.contains("ex-full") ? "✕ Quitter le plein écran" : "⛶ Plein écran"; };
+  /* « Plein écran » of the plan page (D-O-151): only the Gantt -- no top bar, no side menu, no browser bar (the screen's
+     full screen, Fullscreen API, on the whole document so that dialogs and pickers still show). Esc or the button leaves.
+     `alone`: the Gantt window (#/exploration/KEY/full) -- always full; the button opens the plan in this window. */
+  function fullscreen(page, button, redraw, alone) {
+    const isOn = () => page.classList.contains("ex-full");
+    const label = () => { button.textContent = isOn() ? "✕ Quitter le plein écran" : "⛶ Plein écran"; };
     const key = (ev) => { if (ev.key === "Escape" && !document.querySelector(".modal-backdrop, .ex-pop")) toggle(false); };
+    const screenOn = () => !!document.fullscreenElement;
     function toggle(on) {
+      if (!on && alone) { location.hash = location.hash.replace(/\/full$/, "/plan"); return; }
       page.classList.toggle("ex-full", on);
+      document.documentElement.classList.toggle("ex-full-doc", on);
       if (on) document.addEventListener("keydown", key); else document.removeEventListener("keydown", key);
+      try {
+        if (on && !screenOn() && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+        if (!on && screenOn() && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      } catch (e) { /* the window-filling view stays */ }
       label();
       redraw();
     }
-    button.addEventListener("click", () => toggle(!page.classList.contains("ex-full")));
-    window.addEventListener("hashchange", () => document.removeEventListener("keydown", key), { once: true });
+    const change = () => { if (!screenOn() && isOn() && !alone) toggle(false); };  // Esc handled by the browser
+    document.addEventListener("fullscreenchange", change);
+    button.addEventListener("click", () => toggle(!isOn()));
+    window.addEventListener("hashchange", () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("fullscreenchange", change);
+      document.documentElement.classList.remove("ex-full-doc");
+    }, { once: true });
+    if (alone) {
+      page.classList.add("ex-full");
+      document.documentElement.classList.add("ex-full-doc");
+    }
     label();
   }
 
-  EX.pan = { panBar, fitHeight, fullscreen, dragged: () => justDragged };
+  /* The Gantt alone in its own window (a second screen in a meeting). */
+  function openWindow(key) {
+    const url = location.pathname + location.search + "#/exploration/" + key + "/full";
+    const w = Math.min(screen.availWidth || 1600, 1800), h = Math.min(screen.availHeight || 900, 1000);
+    window.open(url, "dynamite-gantt-" + key, "popup=yes,width=" + w + ",height=" + h);
+  }
+
+  EX.pan = { panBar, fitHeight, fullscreen, openWindow, dragged: () => justDragged };
 })();

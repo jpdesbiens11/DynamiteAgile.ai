@@ -2,14 +2,14 @@
   "version": "0.60.138",
   "date": "2026-12-01",
   "summary": {
-    "fr": "Exploration : [Ca] / [Sa] au début d'un titre deviennent des drapeaux ; plusieurs pays et skills (compétences de Diamond) par task ; liste des assignees ; pays, Owner et skills sur la ligne en mode édition ; défilement d'une seule molette, zoom et barre en haut du temps, plein écran ; chemin critique lien par lien.",
-    "en": "Exploration: [Ca] / [Sa] at the start of a title become flags; several countries and skills (Diamond competencies) per task; assignee list; country, Owner and skills on the line in edit mode; one-wheel scrolling, zoom and pan bar at the top of the timeline, full screen; critical path link by link."
+    "fr": "Exploration : [Ca] / [Sa] au début d'un titre deviennent des drapeaux ; plusieurs pays et skills (compétences de Diamond) par task ; liste des assignees ; pays, Owner et skills sur la ligne en mode édition ; défilement d'une seule molette, zoom et barre en haut du temps, plein écran (seulement le Gantt) et fenêtre Gantt ; chemin critique lien par lien.",
+    "en": "Exploration: [Ca] / [Sa] at the start of a title become flags; several countries and skills (Diamond competencies) per task; assignee list; country, Owner and skills on the line in edit mode; one-wheel scrolling, zoom and pan bar at the top of the timeline, full screen (the Gantt only) and Gantt window; critical path link by link."
   },
   "changes": [
     {
       "id": "C1",
       "title": "Exploration : le Gantt utilisable au quotidien — drapeaux d'après le titre, assignees, édition sur la ligne, défilement d'une seule molette, chemin critique lien par lien",
-      "why": "Une étiquette [Ca], [Sa] ou [Ca+Sa] au début du nom d'une task donne son drapeau (Canada, Suisse) et quitte le nom, pour les tasks déjà là comme pour les nouvelles et les imports. Une task peut avoir plusieurs pays et plusieurs skills, prises dans la grille des compétences de Diamond avec leurs icônes. La page « Assignees » tient les personnes qui portent les tasks, avec ou sans compte ; en mode édition, le pays, l'Owner et les skills se changent directement sur la ligne. Une seule molette descend la page puis la liste, et reste verrouillée au bout ; la barre de défilement, avec le zoom − / +, est en haut de la partie temps ; « Plein écran » donne toute la fenêtre au Gantt ; un clic sur une barre ouvre la task ; le chemin critique descend en escalier d'une task à celle qu'elle fait commencer. Migrations exploration 4 et 5 (additives).",
+      "why": "Une étiquette [Ca], [Sa] ou [Ca+Sa] au début du nom d'une task donne son drapeau (Canada, Suisse) et quitte le nom, pour les tasks déjà là comme pour les nouvelles et les imports. Une task peut avoir plusieurs pays et plusieurs skills, prises dans la grille des compétences de Diamond avec leurs icônes. La page « Assignees » tient les personnes qui portent les tasks, avec ou sans compte ; en mode édition, le pays, l'Owner et les skills se changent directement sur la ligne. Une seule molette descend la page puis la liste, et reste verrouillée au bout ; la barre de défilement, avec le zoom − / +, est en haut de la partie temps ; « Plein écran » montre seulement le Gantt sur tout l'écran, et « Fenêtre Gantt » l'ouvre seul dans sa propre fenêtre ; un clic sur une barre ouvre la task ; le chemin critique descend en escalier d'une task à celle qu'elle fait commencer. Migrations exploration 4 et 5 (additives).",
       "files": [
         "CLAUDE.md",
         "UPDATE_CHANGES.json",
