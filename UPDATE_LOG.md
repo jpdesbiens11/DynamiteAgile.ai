@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.136
+# Journal de mise à jour — 0.60.137
+
+- **Version :** 0.60.136 → 0.60.137 (2026-12-01)
+- **Changements :**
+  1. **Exploration : un Gantt lisible en réunion — pays, filtres, replis, en-tête figé, panoramique, chemin critique, synthèse coût et délais** (D-O-150).
+- **Base de données :** migration exploration 3 (additive : `country`, `skill`, `effort_hours` des tasks ; `hourly_rate`, `hours_per_week`, `contingency_pct`, `cost_contingency_pct`, `currency` du plan).
+- **Champs [new] :** `0.60.137-country-flag`, `0.60.137-country`, `0.60.137-skill`, `0.60.137-effort`, `0.60.137-fold`, `0.60.137-fold-all`, `0.60.137-meeting-view`, `0.60.137-filters`, `0.60.137-frozen-head`, `0.60.137-pan`, `0.60.137-title-width`, `0.60.137-critical-path`, `0.60.137-synthesis`, `0.60.137-synth-settings`.
+- **Tests :** `tests/test_exploration_gantt.py` (nouveau), `tests/test_exploration.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.136
 
 - **Version :** 0.60.135 → 0.60.136 (2026-11-27)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** aucune migration.
 - **Champs [new] :** `0.60.136-sheet-compact`, `0.60.136-sheet-details`.
 - **Tests :** `tests/test_diamond_concept_review.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.135
 

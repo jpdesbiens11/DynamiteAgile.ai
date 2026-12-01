@@ -13,11 +13,12 @@ from core import db, uploads
 from core.errors import ApiError
 from core.files import RawFile
 
-from . import plan, xlsx
+from . import countries, plan, xlsx
 
 # (header, key) -- key None = computed, exported only.
 COLUMNS = [("ID", "code"), ("Phase", "phase"), ("Task", "title"), ("Description", "description"),  # D-B-085: English
-           ("Owner", "owner"), ("Predecessors", "predecessors"), ("Duration (wk)", "duration_weeks"),
+           ("Owner", "owner"), ("Country", "country"), ("Skill", "skill"), ("Effort (h)", "effort_hours"),  # 0.60.137
+           ("Predecessors", "predecessors"), ("Duration (wk)", "duration_weeks"),
            ("Start No Earlier Than", "start_date"), ("Start", None), ("Finish", None), ("Status", "status"),
            ("Progress (%)", "progress"), ("Status Note", "note")]
 ALIASES = {
@@ -31,9 +32,13 @@ ALIASES = {
                        "weeks", "duration (wk)"],
     "start_date": ["start no earlier than", "debut impose", "debut au plus tot", "not before", "start not earlier than", "debut force"],
     "status": ["statut", "status", "etat"],
+    "country": ["country", "pays", "pays responsable", "responsible country"],
+    "skill": ["skill", "competence", "competences", "skills", "metier"],
+    "effort_hours": ["effort (h)", "effort", "effort (heures)", "heures", "hours", "effort hours"],
     "progress": ["avancement (%)", "avancement", "avancement %", "progress", "%", "progress (%)"],
     "note": ["status note", "note de suivi", "note", "commentaire", "comment", "notes"],
 }
+OPTIONAL = ("country", "skill", "effort_hours")  # columns added in 0.60.137: absent from a file = unchanged
 STATUS_LABELS = list(plan.STATUSES.values())
 MAX_WEEK_COLUMNS = 156
 FIRST_WEEK_COL = len(COLUMNS)
@@ -63,6 +68,11 @@ def _readme(project, start, people):
                   "se suivent."),
         ("Task / Description", "Nom court et description générique du travail (niveau abstrait, pas de ticket)."),
         ("Owner", "Identifiant ou nom d'un membre du projet (liste ci-dessous). Vide = non attribuée."),
+        ("Country", "Pays responsable de la task (code ou nom) : " + ", ".join(
+            "{} {}".format(c, n[0]) for c, n in countries.COUNTRIES.items()) + ". Son drapeau ouvre la ligne du Gantt."),
+        ("Skill", "Compétence principale demandée (texte court, ex. Mécanique, Firmware). Sert de filtre au Gantt."),
+        ("Effort (h)", "Heures de travail estimées. Vide = durée × heures par semaine du plan (une personne à temps "
+                       "plein). Sert à la synthèse effort et coût RH."),
         ("Predecessors", "ID des tasks qui doivent être finies avant de commencer, séparés par des virgules "
                           "(fin → début). Pas de boucle."),
         ("Duration (wk)", "Nombre de semaines (décimales permises). 0 = milestone."),
@@ -105,6 +115,7 @@ def export_xlsx(conn, project):
         begin = dt.date.fromisoformat(t["start"])
         end = dt.date.fromisoformat(t["end"])
         sheet.add(t["code"], t["phase"], t["title"], (t["description"], xlsx.WRAP), _owner_label(t),
+                  t["country"], t["skill"], t["effort_hours"] if t["effort_hours"] is not None else "",
                   ", ".join(t["predecessors"]), t["duration_weeks"],
                   (plan.parse_date(t["start_date"]), xlsx.DATE) if t["start_date"] else "",
                   {"f": "MAX({})".format(",".join(refs)), "v": xlsx.date_serial(begin), "s": xlsx.DATE},
@@ -112,7 +123,8 @@ def export_xlsx(conn, project):
                    "v": xlsx.date_serial(end), "s": xlsx.DATE},
                   t["status_label"], t["progress"], (t["note"], xlsx.WRAP))
     n = len(tasks) + 1
-    sheet.widths = {0: 7, 1: 18, 2: 38, 3: 48, 4: 20, 5: 14, 6: 10, 7: 12, 8: 11, 9: 11, 10: 11, 11: 12, 12: 30}
+    sheet.widths = {0: 7, 1: 18, 2: 38, 3: 48, 4: 20, 5: 9, 6: 16, 7: 10, 8: 14, 9: 10, 10: 12, 11: 11, 12: 11,
+                    13: 11, 14: 12, 15: 30}
     sheet.widths.update({FIRST_WEEK_COL + w: 3.2 for w in range(weeks)})
     sheet.freeze = "D2"
     sheet.landscape_fit = True
@@ -132,6 +144,7 @@ def export_xlsx(conn, project):
     names = [p["display_name"] for p in people]
     if names and len(",".join(names)) < 250:
         sheet.validations.append(("{0}2:{0}{1}".format(col["owner"], rows), names))
+    sheet.validations.append(("{0}2:{0}{1}".format(col["country"], rows), list(countries.COUNTRIES)))
     project_row = conn.execute("SELECT key, name FROM projects WHERE id = ?", (project["id"],)).fetchone()
     return xlsx.write([sheet, _readme(project_row, start, people)])
 
@@ -142,8 +155,8 @@ def export_csv(conn, project_id):
     writer = csv.writer(out, lineterminator="\r\n")
     writer.writerow([h for h, _ in COLUMNS])
     for t in tasks:
-        writer.writerow([t["code"], t["phase"], t["title"], t["description"], _owner_label(t),
-                         ", ".join(t["predecessors"]), t["duration_weeks"], t["start_date"] or "", t["start"],
+        writer.writerow([t["code"], t["phase"], t["title"], t["description"], _owner_label(t), t["country"],
+                         t["skill"], t["effort_hours"] if t["effort_hours"] is not None else "", ", ".join(t["predecessors"]), t["duration_weeks"], t["start_date"] or "", t["start"],
                          t["end"], t["status_label"], t["progress"], t["note"]])
     return out.getvalue()
 
@@ -261,9 +274,11 @@ def validate_rows(conn, project_id, rows):
             report.append(dict(entry, action="refusée", detail="ID {} en double dans le fichier.".format(clean["code"])))
             continue
         seen.add(clean["code"])
+        kept = tuple(k for k in OPTIONAL if k not in values)  # 0.60.137: an older file keeps country, skill, effort
         clean = dict({"phase": "", "description": "", "start_date": None, "predecessors": "", "status": "todo",
-                      "progress": 0, "note": ""}, **clean)
+                      "progress": 0, "note": "", "country": "", "skill": "", "effort_hours": None}, **clean)
         entry.update(code=clean["code"], title=clean.get("title", ""), detail=" ".join(warnings))
+        entry["_kept"] = kept
         tasks.append((entry, clean))
         report.append(entry)
     return report, tasks
@@ -282,9 +297,12 @@ def import_plan(ctx, project_id, data, dry_run):
     existing = {r["code"]: r for r in conn.execute("SELECT * FROM exploration_tasks WHERE project_id = ?",
                                                    (project_id,)).fetchall()}
     fields = ("phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
-              "status", "progress", "note")
+              "status", "progress", "note", "country", "skill", "effort_hours")
     for position, (entry, task) in enumerate(tasks):
         current = existing.get(task["code"])
+        for key in entry.pop("_kept", ()):
+            if current is not None:
+                task[key] = current[key]
         if current is None:
             entry["action"] = "créée"
         else:

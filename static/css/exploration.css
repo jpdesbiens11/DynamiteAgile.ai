@@ -14,20 +14,107 @@
 .ex-chip-doing { color: var(--exploration); }
 .ex-chip-late { color: var(--danger); }
 
-/* Table + timeline: the Gantt column scrolls with the table. */
-.ex-grid-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
-.ex-grid { margin: 0; border-collapse: collapse; white-space: nowrap; }
-.ex-grid th, .ex-grid td { padding: 0 .5rem; height: 30px; vertical-align: middle; border-bottom: 1px solid var(--line); }
-.ex-grid thead th { position: sticky; top: 0; background: var(--surface); height: 38px; font-size: .78rem; }
-.ex-grid td.ex-gantt-cell, .ex-grid th.ex-gantt-cell { padding: 0; border-left: 1px solid var(--line); }
+/* Table + timeline (0.60.137, D-O-150): one scroll box; the header row sticks to the top, the task columns
+   (one sticky cell per row, laid out as a CSS grid) stick to the left, the timeline pans under them. */
+.ex-scroll { overflow: auto; max-height: calc(100vh - 150px); min-height: 260px; border: 1px solid var(--line);
+  border-radius: var(--radius-lg); background: var(--surface); overscroll-behavior: contain; }
+.ex-canvas { position: relative; width: max-content; min-width: 100%; }
+.ex-grid { margin: 0; border-collapse: separate; border-spacing: 0; white-space: nowrap; }
+.ex-grid th, .ex-grid td { padding: 0; height: 30px; vertical-align: middle; border-bottom: 1px solid var(--line); }
+.ex-grid thead th { position: sticky; top: 0; z-index: 3; background: var(--surface); height: 38px; font-size: .78rem;
+  box-shadow: 0 1px 0 var(--line); }
+.ex-grid .ex-left { position: sticky; left: 0; z-index: 2; background: var(--surface); border-right: 1px solid var(--line);
+  box-shadow: 2px 0 4px -2px color-mix(in srgb, var(--ink) 25%, transparent); overflow: hidden; }
+.ex-grid thead th.ex-left { z-index: 4; }
+.ex-grid td.ex-gantt-cell, .ex-grid th.ex-gantt-cell { padding: 0; }
+.ex-cells { display: grid; align-items: center; padding: 0 .35rem 0 .5rem; height: 30px; }
+.ex-head-cells { height: 38px; font-weight: 600; }
+.ex-c { overflow: hidden; text-overflow: ellipsis; padding-right: .4rem; min-width: 0; }
+.ex-c-duration, .ex-c-start, .ex-c-finish, .ex-c-progress { font-size: .82rem; text-align: right; }
+.ex-c-code { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+.ex-c-title .link-btn { font-weight: 600; text-align: left; }
+.ex-c-skill, .ex-c-owner { font-size: .84rem; }
+.ex-c-flag { display: flex; align-items: center; }
 .ex-gantt-cell svg { display: block; }
+.ex-meeting .ex-cells, .ex-meeting .ex-grid td { height: 34px; }
+.ex-meeting .ex-c-title .link-btn { font-size: .95rem; }
+.ex-grabbing, .ex-grabbing * { cursor: grabbing !important; user-select: none; }
+.ex-grid tbody td.ex-gantt-cell { cursor: grab; }
+.ex-task-row:hover > td { background: color-mix(in srgb, var(--exploration) 6%, var(--surface)); }
+.ex-critical-row .ex-c-code { color: var(--danger); font-weight: 700; }
+.ex-critical-row > td.ex-left { box-shadow: inset 3px 0 0 var(--danger), 2px 0 4px -2px color-mix(in srgb, var(--ink) 25%, transparent); }
+
+/* Country flags (local SVG files). */
+.ex-flag { display: inline-block; width: 21px; height: 14px; border-radius: 2px; vertical-align: middle; object-fit: cover; }
+.ex-flag-none { border: 1px dashed var(--line); opacity: .6; }
+.ex-phase-flags { display: inline-flex; gap: .25rem; margin-left: .6rem; }
+.ex-phase-flags .ex-flag { width: 18px; height: 12px; }
+.ex-country-pick { display: flex; align-items: center; gap: .4rem; }
+.ex-country-pick select { flex: 1; }
+
+/* Phases (WP) that fold. */
+.ex-phase-head { display: flex; align-items: center; gap: .15rem; padding: 0 .5rem 0 .3rem; height: 30px; font-size: .85rem; }
+.ex-phase-name { overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+.ex-fold { border: 0; background: none; color: var(--ink); cursor: pointer; width: 1.5rem; height: 1.5rem; font-size: .95rem;
+  border-radius: var(--radius-sm); }
+.ex-fold:hover, .ex-fold:focus-visible { background: color-mix(in srgb, var(--exploration) 18%, transparent); }
+.ex-crit-tag { margin-left: .5rem; padding: 0 .4rem; border-radius: 999px; font-size: .7rem; color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent); }
+.ex-fold-all { display: inline-flex; gap: .3rem; }
+
+/* Pan bar of the timeline. */
+.ex-pan { display: flex; align-items: center; gap: .4rem; margin: 0 0 .35rem; }
+.ex-pan-track { position: relative; flex: 1; height: 16px; border-radius: 999px; background: var(--surface-2);
+  border: 1px solid var(--line); cursor: pointer; }
+.ex-pan-thumb { position: absolute; top: 1px; height: 12px; min-width: 28px; border-radius: 999px; cursor: grab;
+  background: color-mix(in srgb, var(--exploration) 70%, transparent); }
+.ex-pan-thumb:hover, .ex-pan-thumb:focus-visible { background: var(--exploration); outline: none; }
+.ex-pan-today, .ex-pan-finish { position: absolute; top: -3px; width: 2px; height: 20px; pointer-events: none; }
+.ex-pan-today { background: var(--danger); opacity: .7; }
+.ex-pan-finish { background: var(--ink); opacity: .6; }
+.ex-pan-idle .ex-pan-thumb { left: 0 !important; width: 100% !important; opacity: .35; cursor: default; }
+
+/* Filters. */
+.ex-filters { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: -.3rem 0 .7rem; }
+.ex-filters select { max-width: 15rem; }
+.ex-filter-on { border-color: var(--exploration); box-shadow: 0 0 0 1px var(--exploration); }
+
+/* Critical path, finish line and schedule contingency. */
+.ex-critical-overlay { position: absolute; z-index: 1; pointer-events: none; overflow: visible; }
+.ex-critical-line { fill: none; stroke: var(--danger); stroke-width: 2.2; stroke-linejoin: round; opacity: .9; }
+.ex-critical-end { fill: var(--danger); }
+.ex-bar.ex-crit .ex-bar-bg { stroke: var(--danger); stroke-width: 1.5; }
+.ex-milestone.ex-crit { stroke: var(--danger); }
+.ex-finish { stroke: var(--ink); stroke-width: 1.5; opacity: .75; }
+.ex-buffer { fill: var(--warn); opacity: .13; }
+.ex-buffer-end { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 4 3; }
+
+/* « Synthèse » panel. */
+.ex-synth { margin: 0 0 .8rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.ex-synth > summary { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; padding: .55rem .9rem; cursor: pointer; }
+.ex-synth-line { display: inline-flex; gap: .4rem; flex-wrap: wrap; font-size: .82rem; }
+.ex-synth-body { display: grid; gap: .9rem; padding: .2rem .9rem .9rem; }
+.ex-settings { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .9rem; }
+.ex-set { font-size: .85rem; }
+
+.ex-set-pair { display: inline-flex; gap: .3rem; }
+.ex-set-note { font-size: .8rem; }
+.ex-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: .6rem; }
+.ex-kpi { display: grid; gap: .1rem; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface-2); }
+.ex-kpi-label { font-size: .75rem; color: var(--muted); }
+.ex-kpi-value { font-size: 1.1rem; font-family: var(--mono); }
+.ex-kpi-hint { font-size: .74rem; }
+.ex-kpi-main { border-color: var(--exploration); box-shadow: inset 3px 0 0 var(--exploration); }
+.ex-synth-table { max-width: 560px; margin: 0; }
+.ex-synth-table .ex-flag { margin-right: .3rem; }
+
 .ex-code { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
 .ex-title { max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
 .ex-title .link-btn { font-weight: 600; text-align: left; }
 .ex-preds { margin-left: .4rem; font-size: .75rem; }
 .ex-num, .ex-date { font-size: .82rem; text-align: right; }
 .ex-late-text { color: var(--danger); font-weight: 600; }
-.ex-phase-row td { background: var(--surface-2); font-size: .85rem; }
 .ex-mine .ex-code { color: var(--exploration); font-weight: 700; }
 .ex-status-select { font-size: .8rem; padding: .1rem .3rem; }
 .ex-status { font-size: .75rem; }
@@ -61,6 +148,9 @@
 .ex-swatch.ex-blocked { background: var(--warn); }
 .ex-swatch.ex-milestone-sw { width: 9px; height: 9px; border-radius: 1px; transform: rotate(45deg); background: var(--dynamite); }
 .ex-swatch.ex-today-sw { width: 2px; height: 14px; background: var(--danger); }
+.ex-swatch.ex-crit-sw { height: 3px; background: var(--danger); }
+.ex-swatch.ex-finish-sw { width: 2px; height: 14px; background: var(--ink); }
+.ex-swatch.ex-buffer-sw { background: color-mix(in srgb, var(--warn) 25%, transparent); border-right: 2px dashed var(--warn); }
 
 /* Import / Export screen */
 .ex-steps { margin: 0 0 1rem; padding-left: 1.3rem; line-height: 1.7; }
@@ -71,10 +161,9 @@
 .badge-info { background: color-mix(in srgb, var(--exploration) 15%, transparent); color: var(--exploration); }
 .ex-form textarea { width: 100%; }
 
-@media (prefers-reduced-motion: reduce) { .ex-grid-wrap { scroll-behavior: auto; } }
 @media print {
-  .ag-sidebar, .ex-toolbar, .ex-legend { display: none; }
-  .ex-grid-wrap { overflow: visible; border: 0; }
+  .ag-sidebar, .ex-toolbar, .ex-legend, .ex-filters, .ex-pan, .ex-fold { display: none; }
+  .ex-scroll { overflow: visible; max-height: none; border: 0; }
 }
 
 /* D-A-041: edit mode of the plan (move / redistribute tasks) and « + Task » per phase. */
@@ -85,6 +174,42 @@
 .ex-grip { cursor: grab; color: var(--muted, #6b778c); padding: 0 .3rem; font-size: 1rem; }
 .ex-task-row[draggable="true"] { cursor: grab; }
 .ex-dragging { opacity: .45; }
-.ex-drop > td { box-shadow: inset 0 3px 0 var(--agile); }
+.ex-grid .ex-drop > td { box-shadow: inset 0 3px 0 var(--agile); }
 .ex-edit-help { margin: .2rem 0 .8rem; padding: .5rem .75rem; border-left: 3px solid var(--agile); background: var(--surface);
   font-size: .88rem; }
+
+/* 0.60.137: phase rows keep their tint in the sticky left cell; edit-mode buttons in the grid cell. */
+.ex-grid .ex-phase-row > td { background: var(--surface-2); }
+.ex-c-move { white-space: nowrap; }
+.ex-c-move .link-btn { padding: 0 .2rem; font-size: .95rem; }
+.ex-c-move .link-btn:disabled { opacity: .3; cursor: default; }
+.ex-c-title { position: relative; }
+.ex-head-cells .ex-c-title { overflow: visible; }
+.ex-resize { position: absolute; top: -12px; right: -6px; width: 9px; height: 38px; cursor: col-resize; border-radius: 3px;
+  touch-action: none; }
+.ex-resize::after { content: ""; position: absolute; left: 4px; top: 9px; bottom: 9px; width: 2px; background: var(--line); }
+.ex-resize:hover::after, .ex-resize:focus-visible::after, .ex-resizing::after { background: var(--exploration); }
+.ex-resize:focus-visible { outline: none; }
+.ex-kpis { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+/* table.data pads its cells (.55rem .8rem): the Gantt grid keeps dense 32 px rows. */
+.ex-grid.data td, .ex-grid.data th { padding: 0; height: 32px; }
+.ex-grid.data thead th { height: 38px; }
+.ex-grid select.ex-status-select { height: 24px; padding: 0 .3rem; font-size: .78rem; min-height: 0; }
+.ex-c-title .link-btn { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-meeting .ex-grid.data td { height: 36px; }
+.ex-c-status select { width: 100%; }
+.modal:has(.ex-form) { max-width: 860px; width: 96vw; }  /* wide rather than tall (D-B-118) */
+.ex-row3 > .field { flex: 1 1 200px; min-width: 0; }
+.ex-row3 textarea { min-height: 2.6rem; }
+.ex-settings .field { margin: 0; }
+/* Number fields look like the text fields (app.css styles text, password, select, textarea only). */
+.ex-settings input[type="number"], .ex-form input[type="number"] { width: 100%; padding: .5rem .65rem; border: 1px solid var(--line);
+  border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; }
+.ex-settings .field { flex: 0 1 170px; min-width: 130px; }
+.ex-settings { align-items: flex-end; }
+.ex-settings > .btn, .ex-settings > .ex-set-note { margin-bottom: .2rem; }
+@media (min-width: 1200px) {
+  .ex-synth-body { grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); align-items: start; }
+  .ex-synth-body > .ex-settings { grid-column: 1 / -1; }
+  .ex-synth-table { max-width: none; }
+}

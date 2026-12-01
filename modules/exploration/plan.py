@@ -14,6 +14,8 @@ import unicodedata
 from core import audit, db, permissions, validate
 from core.errors import ApiError
 
+from . import countries, critical
+
 STATUSES = {"todo": "To Do", "doing": "In Progress", "done": "Done", "blocked": "Blocked"}
 STATUS_ALIASES = {"a faire": "todo", "todo": "todo", "to do": "todo", "planifie": "todo", "": "todo",
                   "en cours": "doing", "doing": "doing", "in progress": "doing", "demarre": "doing",
@@ -158,13 +160,17 @@ def load(conn, project_id):
         r["start"], r["end"] = s.isoformat(), e.isoformat()
         r["status_label"] = STATUSES.get(r["status"], r["status"])
         r["late"] = r["status"] != "done" and e < today
+    critical.mark_critical(rows)  # 0.60.137 (D-O-150): slack_days, critical
     return start, rows
 
 
 def api_plan(ctx):
     project_id, role = access(ctx)
     start, tasks = load(ctx.conn, project_id)
+    settings = critical.read_settings(ctx.conn, project_id)
     return {"start_date": start.isoformat(), "tasks": tasks, "members": members(ctx.conn, project_id),
+            "settings": settings, "summary": critical.summary(tasks, start, settings),  # 0.60.137 (D-O-150)
+            "countries": countries.listing(), "currencies": list(critical.CURRENCIES),
             "role": role, "can_admin": role == "admin", "me": ctx.user["id"],
             "statuses": [{"key": k, "label": v} for k, v in STATUSES.items()], "today": dt.date.today().isoformat()}
 
@@ -179,6 +185,21 @@ def api_set_start(ctx):
     return {"ok": True}
 
 
+def api_settings(ctx):
+    """0.60.137 (D-O-150): settings of the « Synthèse » panel -- average hourly rate, hours per week of a task without
+    its own effort, schedule and cost contingencies, currency. Administrators of the Space."""
+    project_id, _ = access(ctx, "admin")
+    values = critical.clean_settings(ctx.body)
+    if not values:
+        raise ApiError(400, "Aucun réglage reçu.")
+    if plan_start(ctx.conn, project_id) is None:
+        set_start(ctx.conn, project_id, next_monday())
+    ctx.conn.execute("UPDATE exploration_plans SET {}, updated_at = ? WHERE project_id = ?".format(
+        ", ".join("{} = ?".format(k) for k in values)), tuple(values.values()) + (db.utc_now(), project_id))
+    log(ctx, "exploration_plan_settings", project_id, values)
+    return {"ok": True, "settings": critical.read_settings(ctx.conn, project_id)}
+
+
 def set_start(conn, project_id, start):
     conn.execute("INSERT INTO exploration_plans (project_id, start_date, updated_at) VALUES (?, ?, ?) "
                  "ON CONFLICT(project_id) DO UPDATE SET start_date = excluded.start_date, "
@@ -188,7 +209,8 @@ def set_start(conn, project_id, start):
 # --------------------------------------------------------------------------
 # Task writes
 # --------------------------------------------------------------------------
-STRUCTURE = ("code", "phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors")
+STRUCTURE = ("code", "phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
+             "country", "skill", "effort_hours")
 FOLLOW_UP = ("status", "progress", "note")
 
 
@@ -201,7 +223,7 @@ def clean(body, people, current=None):
             raise ApiError(400, "ID invalide « {} ». Correctif : lettres, chiffres, point ou tiret, 20 car. "
                                 "au maximum (ex. T1, 2.3).".format(code))
         out["code"] = code
-    for name, limit in (("phase", 80), ("title", 200), ("description", 4000), ("note", 500)):
+    for name, limit in (("phase", 80), ("title", 200), ("description", 4000), ("note", 500), ("skill", 60)):
         if name in body:
             value = str(body.get(name) or "").strip()
             if len(value) > limit:
@@ -235,6 +257,21 @@ def clean(body, people, current=None):
         raw = body.get("predecessors")
         codes = raw if isinstance(raw, list) else split_codes(raw)
         out["predecessors"] = ", ".join(dict.fromkeys(str(c).strip().upper() for c in codes if str(c).strip()))
+    if "country" in body:  # 0.60.137 (D-O-150)
+        code = countries.country_key(body.get("country"))
+        if code is None:
+            raise ApiError(400, "Pays inconnu « {} ». Correctif : {}.".format(
+                body.get("country"), ", ".join(countries.COUNTRIES)))
+        out["country"] = code
+    if "effort_hours" in body:
+        raw = str(body.get("effort_hours") if body.get("effort_hours") is not None else "").replace(",", ".").strip()
+        try:
+            hours = round(float(raw), 1) if raw else None
+        except ValueError:
+            raise ApiError(400, "Effort invalide. Correctif : un nombre d'heures, ou vide (durée x heures par semaine).")
+        if hours is not None and not 0 <= hours <= 100000:
+            raise ApiError(400, "Effort hors limites (0 à 100 000 h).")
+        out["effort_hours"] = hours
     if "status" in body:
         key = status_key(body.get("status"))
         if key is None:
@@ -308,7 +345,8 @@ def api_create(ctx):
     if not str(body.get("code") or "").strip():
         body["code"] = next_code(conn, project_id)
     values = dict({"phase": "", "description": "", "owner_id": None, "duration_weeks": 1, "start_date": None,
-                   "predecessors": "", "status": "todo", "progress": 0, "note": ""},
+                   "predecessors": "", "status": "todo", "progress": 0, "note": "", "country": "", "skill": "",
+                   "effort_hours": None},
                   **clean(body, members(conn, project_id)))
     if not values.get("title"):
         raise ApiError(400, "Le nom de la task est obligatoire.")
@@ -330,7 +368,8 @@ def api_create(ctx):
 
 def insert(ctx, project_id, values, position):
     cols = ("code", "phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
-            "status", "progress", "note")
+            "status", "progress", "note", "country", "skill", "effort_hours")
+    values = dict(values, country=values.get("country") or "", skill=values.get("skill") or "")
     return ctx.conn.execute(
         "INSERT INTO exploration_tasks (project_id, position, {}, updated_by, updated_at) VALUES (?, ?, {}, ?, ?)"
         .format(", ".join(cols), ", ".join("?" for _ in cols)),

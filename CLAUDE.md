@@ -173,6 +173,11 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.137** (2026-12-01) : Exploration — **Gantt plus lisible** (D-O-150, `static/js/exploration/plan_grid.js`, `plan_tools.js`,
+  `plan_summary.js`, `plan_edit.js`, `modules/exploration/critical.py`, `countries.py`, migration exploration 3) : pays responsable (drapeau,
+  `static/img/flags/`), skill, effort ; en-tête et colonnes figés, barre de panoramique du temps, phases (WP) repliables, vue réunion,
+  filtres pays / personne / skill / chemin critique ; chemin critique en escalier rouge jusqu'à la fin ; « Synthèse » repliable (effort,
+  coût RH au taux moyen, contingences calendrier et coût, `PUT …/plan/settings`).
 - **0.60.136** (2026-11-27) : Diamond — **carte de feuille de concept compacte** (D-O-149, `concept_sheets.js` `card`) : code et badges,
   titre, vignette, principe (3 lignes), tous les boutons ; double-clic, Entrée ou « Détails » ouvre « ▶ Revue » sur la feuille (sa brique).
 - **0.60.135** (2026-11-27) : Diamond — **imports / exports IA sans doublon, texte et croquis** (D-O-148) : « ↔ IA : feuilles de concept »
@@ -395,7 +400,7 @@ PF serait mieux car les noms sont longs et je ne vois pas les titres dans l'inte
   - **🛠 PF** (platform) : on change DynamiteAgile lui-même — modules, écrans, imports / exports, Admin, déploiement, marque et
     présentations. Ex. `🛠 PF 11-27 · Diamonds · import/export cleanup`.
   - **📐 DSG** (design) : on se sert de DynamiteAgile pour concevoir un vrai produit — ses exigences, sa Diamond, son DFMEA.
-    Ex. `📐 DSG 11-29 · ESS · exigences dans Goldmine`.
+    Ex. `📐 DSG 11-29 · Rover · exigences dans Goldmine`.
   - **🔀 MIX** : seulement une session qui en orchestre d'autres des deux types.
 - **Au début d'une session**, si le titre n'a pas de type : le choisir d'après la demande et renommer la session (outil
   `set_session_title` quand la session l'a ; sinon donner le titre à JP en une ligne). Type pas évident : le demander.
