@@ -16,8 +16,8 @@
 
 /* Table + timeline (0.60.137, D-O-150): one scroll box; the header row sticks to the top, the task columns
    (one sticky cell per row, laid out as a CSS grid) stick to the left, the timeline pans under them. */
-.ex-scroll { overflow: auto; max-height: calc(100vh - 150px); min-height: 260px; border: 1px solid var(--line);
-  border-radius: var(--radius-lg); background: var(--surface); overscroll-behavior: contain; }
+.ex-scroll { overflow: auto; min-height: 260px; border: 1px solid var(--line);
+  border-radius: var(--radius-lg); background: var(--surface); }
 .ex-canvas { position: relative; width: max-content; min-width: 100%; }
 .ex-grid { margin: 0; border-collapse: separate; border-spacing: 0; white-space: nowrap; }
 .ex-grid th, .ex-grid td { padding: 0; height: 30px; vertical-align: middle; border-bottom: 1px solid var(--line); }
@@ -63,7 +63,7 @@
 .ex-fold-all { display: inline-flex; gap: .3rem; }
 
 /* Pan bar of the timeline. */
-.ex-pan { display: flex; align-items: center; gap: .4rem; margin: 0 0 .35rem; }
+.ex-pan { display: flex; align-items: center; gap: .3rem; }
 .ex-pan-track { position: relative; flex: 1; height: 16px; border-radius: 999px; background: var(--surface-2);
   border: 1px solid var(--line); cursor: pointer; }
 .ex-pan-thumb { position: absolute; top: 1px; height: 12px; min-width: 28px; border-radius: 999px; cursor: grab;
@@ -72,7 +72,6 @@
 .ex-pan-today, .ex-pan-finish { position: absolute; top: -3px; width: 2px; height: 20px; pointer-events: none; }
 .ex-pan-today { background: var(--danger); opacity: .7; }
 .ex-pan-finish { background: var(--ink); opacity: .6; }
-.ex-pan-idle .ex-pan-thumb { left: 0 !important; width: 100% !important; opacity: .35; cursor: default; }
 
 /* Filters. */
 .ex-filters { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: -.3rem 0 .7rem; }
@@ -193,7 +192,7 @@
 .ex-kpis { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 /* table.data pads its cells (.55rem .8rem): the Gantt grid keeps dense 32 px rows. */
 .ex-grid.data td, .ex-grid.data th { padding: 0; height: 32px; }
-.ex-grid.data thead th { height: 38px; }
+.ex-grid.data thead th { height: auto; vertical-align: bottom; }
 .ex-grid select.ex-status-select { height: 24px; padding: 0 .3rem; font-size: .78rem; min-height: 0; }
 .ex-c-title .link-btn { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ex-meeting .ex-grid.data td { height: 36px; }
@@ -213,3 +212,62 @@
   .ex-synth-body > .ex-settings { grid-column: 1 / -1; }
   .ex-synth-table { max-width: none; }
 }
+
+/* 0.60.138 (D-O-151): moving in the box -- the pan bar at the top of the time part (frozen header, sticky to the
+   right of the task columns), zoom − / +, thick scroll bars, « Plein écran ». */
+.ex-grid thead th.ex-gantt-cell { vertical-align: top; }
+.ex-grid thead th .ex-pan { position: sticky; z-index: 1; box-sizing: border-box; padding: 4px 6px; background: var(--surface);
+  border-bottom: 1px solid var(--line); font-weight: 400; }
+.ex-pan-btn { min-width: 2rem; padding: .1rem .45rem; line-height: 1.2; }
+.ex-pan-btn:disabled { opacity: .35; cursor: default; }
+.ex-zoom { font-weight: 700; font-family: var(--mono); }
+.ex-pan-track { height: 18px; }
+.ex-pan-thumb { height: 14px; }
+.ex-pan-hint { display: none; flex: 1; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-pan-idle .ex-pan-track { display: none; }
+.ex-pan-idle .ex-pan-hint { display: block; }
+.ex-pan-today-btn { white-space: nowrap; }
+.ex-scroll { scrollbar-width: auto; scrollbar-color: color-mix(in srgb, var(--exploration) 65%, var(--surface)) var(--surface-2); }
+.ex-scroll:focus-visible { outline: 2px solid var(--exploration); outline-offset: 2px; }
+.ex-bar, .ex-milestone { cursor: pointer; }
+.ex-critical-start { fill: var(--surface); stroke: var(--danger); stroke-width: 2; }
+.ex-page.ex-full { position: fixed; inset: 0; z-index: 90; margin: 0; padding: .6rem 1rem .4rem; background: var(--bg);
+  display: flex; flex-direction: column; gap: .3rem; }
+.ex-page.ex-full > :is(.ex-head, .ex-synth, .ex-summary, .ex-legend, .ex-edit-help) { display: none; }
+.ex-page.ex-full .ex-toolbar, .ex-page.ex-full .ex-filters { margin: 0; }
+html[data-sketch] .ex-page.ex-full { background: var(--paper, var(--bg)); }
+html[data-term] .ex-page.ex-full { background: #010409; }
+
+/* Several countries / skills per task; the pickers of edit mode and of the dialog. */
+.ex-flags { display: inline-flex; align-items: center; gap: 2px; }
+.ex-flags-many .ex-flag { width: 15px; height: 10px; }
+.ex-skills { display: inline-flex; align-items: center; gap: .25rem; min-width: 0; overflow: hidden; }
+.ex-skill { display: inline-flex; align-items: center; gap: .15rem; font-family: var(--mono); font-size: .74rem; }
+.ex-skill-text { font-family: inherit; font-size: .8rem; }
+.ex-skill-icon { width: 17px; height: 17px; flex: none; color: var(--ink); }
+.ex-pick-btn, .ex-picked { display: inline-flex; align-items: center; gap: .25rem; max-width: 100%; min-height: 26px; padding: 0 .3rem;
+  border: 1px dashed var(--line); border-radius: var(--radius-sm); background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.ex-pick-btn:hover, .ex-pick-btn:focus-visible, .ex-picked:hover { border-color: var(--exploration); border-style: solid; }
+.ex-picked { min-height: 2.4rem; width: 100%; padding: .3rem .6rem; border-style: solid; background: var(--surface); }
+.ex-picked:disabled { cursor: default; opacity: .8; }
+.ex-picked-view { flex: 1; text-align: left; overflow: hidden; }
+.ex-pick-caret { font-size: .7rem; color: var(--muted); }
+.ex-owner-select { width: 100%; height: 26px; padding: 0 .25rem; font-size: .8rem; }
+.ex-pop { position: fixed; z-index: 120; width: 290px; max-height: min(70vh, 520px); display: flex; flex-direction: column;
+  padding: .5rem .6rem .6rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow, 0 10px 30px rgba(0, 0, 0, .25)); }
+.ex-pop-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; font-size: .88rem; }
+.ex-ticks { display: grid; grid-template-columns: 1fr; gap: .1rem; overflow-y: auto; }
+.ex-ticks-group { grid-column: 1 / -1; margin-top: .3rem; font-size: .74rem; }
+.ex-tick { display: flex; align-items: center; gap: .35rem; padding: .15rem .1rem; font-size: .82rem; cursor: pointer; border-radius: 4px; }
+.ex-tick:hover { background: var(--surface-2); }
+.ex-tick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-pop .choice-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .4rem; font-size: .76rem; }
+.ex-people td { vertical-align: middle; }
+.ex-people input[type="text"] { min-width: 14rem; }
+.ex-people-add { align-items: flex-end; margin-bottom: 1rem; }
+.ex-people-add > .btn { margin-bottom: .9rem; }
+.ex-pop .choice-bar[hidden] { display: none; }
+.ex-infoline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; margin-bottom: .5rem; }
+.ex-infoline .ex-summary, .ex-infoline .ex-legend { margin: 0; }
+.ex-page.ex-full > .ex-infoline { display: none; }

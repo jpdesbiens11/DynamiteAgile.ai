@@ -7,7 +7,7 @@ up by the owners. Deliberately not linked to Agile tickets.
 """
 from .dashboard import dashboard  # noqa: F401  (core lot v0.10 hook)
 from .search import search, change_link  # noqa: F401  (core lot v0.7 hook)
-from . import plan, transfer
+from . import countries, people, plan, transfer
 
 SCHEMA = ""  # tables come from MIGRATIONS
 
@@ -58,6 +58,23 @@ MIGRATIONS = [
         ALTER TABLE exploration_plans ADD COLUMN cost_contingency_pct REAL NOT NULL DEFAULT 15;
         ALTER TABLE exploration_plans ADD COLUMN currency TEXT NOT NULL DEFAULT 'CAD';
     """),
+    # 0.60.138 (D-O-151): [Ca] / [Sa] / [Ca+Sa] at the start of a title -> its flag(s), the tag leaves the title.
+    (4, countries.MIGRATION_SQL),
+    (5, """
+        -- 0.60.138 (D-O-151): the plan's assignee list -- people with or without an account; a task carries one of them.
+        CREATE TABLE exploration_people (
+            id         INTEGER PRIMARY KEY,
+            project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            name       TEXT NOT NULL,
+            country    TEXT NOT NULL DEFAULT '',
+            user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+            note       TEXT NOT NULL DEFAULT '',
+            position   INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_exploration_people_project ON exploration_people(project_id, position);
+        ALTER TABLE exploration_tasks ADD COLUMN assignee_id INTEGER REFERENCES exploration_people(id) ON DELETE SET NULL;
+    """),
 ]
 
 
@@ -91,6 +108,10 @@ ROUTES = [
     ("POST", P + r"/tasks", plan.api_create, "user"),
     ("PATCH", P + r"/tasks/(?P<tid>\d+)", plan.api_update, "user"),
     ("DELETE", P + r"/tasks/(?P<tid>\d+)", plan.api_delete, "user"),
+    ("GET", P + r"/people", people.api_list, "user"),  # 0.60.138 (D-O-151): assignee list
+    ("POST", P + r"/people", people.api_create, "user"),
+    ("PATCH", P + r"/people/(?P<aid>\d+)", people.api_update, "user"),
+    ("DELETE", P + r"/people/(?P<aid>\d+)", people.api_delete, "user"),
     ("GET", P + r"/export\.xlsx", transfer.api_export_xlsx, "user"),
     ("GET", P + r"/export\.csv", transfer.api_export_csv, "user"),
     ("POST", P + r"/import", transfer.api_import, "user"),

@@ -1,4 +1,7 @@
 {
+"Les règles officielles de Scrum en 13 pages : rôles, événements, artefacts.": "The official Scrum rules in 13 pages: roles, events, artifacts.",
+"Les scènes en Word, une par page comme une bande dessinée : titre, scène, texte": "The scenes in Word, one per page like a comic strip: title, scene, text",
+"Les scènes, dans l'ordre": "The scenes, in order",
 "Les semaines de Nina, Léa, Hugo et Alexis, par étape du PDP, approuvées par le gestionnaire. De quoi justifier les heures d'un projet financé, automatiquement.": "The weeks of Nina, Léa, Hugo and Alexis, by PDP step, approved by the manager. Enough to justify the hours of a funded project, automatically.",
 "Les standards sont cités par leur titre et leurs sections, jamais reproduits ; les numéros de section sont à vérifier sur l'exemplaire de l'équipe.": "Standards are cited by their title and sections, never reproduced; section numbers must be checked against the team's copy.",
 "Les substances interdites dans l'électronique, une exigence de fait pour l'export.": "The substances banned in electronics, a de facto requirement for export.",
@@ -378,6 +381,7 @@
 "Mode inconnu. Correctif : merge (ajouter et corriger) ou replace (tout remplacer).": "Unknown mode. Fix: merge (add and correct) or replace (replace everything).",
 "Mode invité : lecture seule. Cette action demande un compte d'équipe. Correctif : installez Dynamite | Agile pour votre équipe (gratuit, open source), ou demandez un compte à l'administrateur.": "Guest mode: read-only. This action requires a team account. Fix: install Dynamite | Agile for your team (free, open source), or ask the administrator for an account.",
 "Mode invité — lecture seule. ": "Guest mode — read-only. ",
+"Mode édition : changez le pays (drapeau ▾), l'Owner et les skills directement sur la ligne. Glissez une ligne par sa poignée ⠿ (sur une task pour la placer avant elle, sur l'en-tête d'une phase pour la mettre en tête de cette phase), ou utilisez ↑ ↓. Au bord de sa phase, ↑ / ↓ la fait passer dans la phase voisine. Les ↑ ↓ d'une phase déplacent toute la phase. L'ordre est celui de l'affichage ; les dates suivent toujours durées et prédécesseurs.": "Edit mode: change the country (flag ▾), the Owner and the skills right on the line. Drag a line by its handle ⠿ (onto a task to put it before that task, onto a phase header to put it at the head of that phase), or use ↑ ↓. At the edge of its phase, ↑ / ↓ moves it into the neighbouring phase. The ↑ ↓ of a phase move the whole phase. The order is the display order; dates always follow durations and predecessors.",
 "Mode édition : glissez une ligne par sa poignée ⠿ ": "Edit mode: drag a row by its handle ⠿ ",
 "Modification proposée par le client : ": "Change proposed by the customer: ",
 "Modifier": "Edit",
@@ -559,6 +563,7 @@
 "No de document": "Document no.",
 "Nom": "Name",
 "Nom (ex. Valider)": "Name (e.g. Validate)",
+"Nom : 80 caractères au maximum.": "Name: 80 characters at most.",
 "Nom affiché": "Display name",
 "Nom court et description générique du travail (niveau abstrait, pas de ticket).": "Short name and generic description of the work (abstract level, no ticket).",
 "Nom de ": "Name of ",
@@ -669,6 +674,7 @@
 "Nouveautés dans mes Spaces": "New in my Spaces",
 "Nouvel ECN": "New ECN",
 "Nouvel NRE": "New NRE",
+"Nouvel assignee": "New assignee",
 "Nouvelle": "New",
 "Nouvelle Pugh matrix": "New Pugh matrix",
 "Nouvelle analyse": "New analysis",
@@ -991,6 +997,7 @@
 "Pays responsable": "Responsible country",
 "Pays responsable de la task": "Country responsible for the task",
 "Pays responsable de la task (code ou nom) : ": "Country responsible for the task (code or name): ",
+"Pays responsable(s)": "Responsible country(ies)",
 "Pays-Bas": "Netherlands",
 "Payé": "Paid",
 "Peer design review (PDR, CDR) avec cette ligne du DFMEA sous les yeux": "Peer design review (PDR, CDR) with this DFMEA line in front of you",
@@ -1423,6 +1430,7 @@
 "Quand, dans les grandes lignes ?": "When, in broad terms?",
 "Quantité": "Quantity",
 "Quantité par produit": "Quantity per product",
+"Quasi critique (marge ≤ 5 j)": "Near-critical (slack ≤ 5 d)",
 "Que chacun sache quoi faire aujourd'hui, que l'équipe voie ce qui avance et ce qui bloque, et qu'aucun changement de design ne passe sans décision.": "That everyone knows what to do today, that the team sees what is progressing and what is blocked, and that no design change goes through without a decision.",
 "Que doit faire le produit ?": "What must the product do?",
 "Que se passe-t-il quand un Space est supprimé ?": "What happens when a Space is deleted?",
@@ -1443,8 +1451,5 @@
 "Question à laquelle il répond": "Question it answers",
 "Questionner et supprimer": "Question and delete",
 "Questions / réponses client": "Customer Q&A",
-"Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)",
-"Questions fréquentes": "FAQ",
-"Questions fréquentes : voir la sous-page « ": "Frequently asked questions: see the sub-page “ ",
-"Questions fréquentes sur ": "Frequently asked questions about "
+"Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)"
 }

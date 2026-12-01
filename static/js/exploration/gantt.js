@@ -9,7 +9,10 @@
   const DAY = 86400000;
   const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   // "fit": px per day computed by the screen so the whole plan fits (exploration.js).
-  const SCALES = { fit: { px: 2, label: "Tout le plan" }, week: { px: 4, label: "Semaines" }, month: { px: 1.4, label: "Mois" } };
+  const SCALES = { fit: { px: 2, label: "Tout le plan" }, week: { px: 4, label: "Semaines" }, month: { px: 1.4, label: "Mois" },
+    zoom: { px: savedZoom(), label: "Zoom (− / +)" } };  // 0.60.138: the zoom of the pan bar and of Ctrl + wheel
+  function savedZoom() { try { return Math.max(0.5, Math.min(30, Number(localStorage.getItem("exploration.zoom")) || 6)); } catch (e) { return 6; } }
+  function saveZoom(px) { try { localStorage.setItem("exploration.zoom", String(px)); } catch (e) { /* private window */ } }
   const ROW_H = 30;
 
   function svg(tag, attrs, ...children) {
@@ -153,6 +156,6 @@
     return root;
   }
 
-  DA.exploration = Object.assign(DA.exploration || {}, { gantt: { range, header, bar, phaseBar, SCALES, stateOf,
+  DA.exploration = Object.assign(DA.exploration || {}, { gantt: { range, header, bar, phaseBar, SCALES, stateOf, saveZoom,
     x, width, parse, ROW_H, svg } });
 })();

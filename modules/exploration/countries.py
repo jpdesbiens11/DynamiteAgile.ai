@@ -2,6 +2,8 @@
 
 Codes are ISO 3166-1 alpha-2; the flag is a local SVG (`static/img/flags/<code>.svg`, no emoji: Windows shows
 emoji flags as two letters). Import accepts the code or the name in French or English, accents ignored.
+0.60.138 (D-O-151): a task may have several countries (« CA, CH »); a tag at the start of a title -- [Ca], [Sa],
+[Ca+Sa], [CH], [France] -- becomes the country and leaves the title (Sa = Switzerland, JP's convention).
 """
 import re
 import unicodedata
@@ -44,6 +46,47 @@ def country_key(value):
     return _LOOKUP.get(wanted)
 
 
+# Tags of a title that are not a code or a name of COUNTRIES (normalised, lower case).
+TAGS = {"sa": "CH", "sui": "CH", "swiss": "CH", "suisse": "CH"}
+TAG_RE = re.compile(r"^\s*\[\s*([^\]\[]{1,60}?)\s*\]\s*")
+SPLIT_RE = re.compile(r"\s*[,;+/&]\s*")
+
+
+def tag_key(text):
+    return TAGS.get(_norm(text)) or country_key(text) or None
+
+
+def countries_key(value):
+    """'CA, CH', 'Canada + Suisse', ['CA', 'ch'] -> 'CA, CH' (order kept, no repeat); '' -> ''; one unknown -> None."""
+    parts = value if isinstance(value, (list, tuple)) else SPLIT_RE.split(str(value or "").strip())
+    codes = []
+    for part in parts:
+        if not str(part or "").strip():
+            continue
+        code = country_key(part) or TAGS.get(_norm(part))
+        if not code:
+            return None
+        if code not in codes:
+            codes.append(code)
+    return ", ".join(codes)
+
+
+def codes(value):
+    return [c for c in SPLIT_RE.split(str(value or "")) if c]
+
+
+def split_title(title):
+    """'[Ca+Sa] Essais' -> (['CA', 'CH'], 'Essais'); a title without a known tag -> ([], title unchanged)."""
+    m = TAG_RE.match(str(title or ""))
+    if not m:
+        return [], title
+    found = [tag_key(part) for part in SPLIT_RE.split(m.group(1)) if part.strip()]
+    rest = str(title)[m.end():].strip()
+    if not found or None in found or not rest:
+        return [], title
+    return list(dict.fromkeys(found)), rest
+
+
 def listing():
     return [{"code": c, "fr": fr, "en": en} for c, (fr, en, _more) in COUNTRIES.items()]
 
@@ -51,3 +94,14 @@ def listing():
 def label(code):
     entry = COUNTRIES.get(code or "")
     return entry[0] if entry else ""
+
+
+# Migration exploration 4 (0.60.138): the tags already written at the start of titles. SQL only (a migration is one
+# script); the usual spellings, case ignored; a title that is only a tag is left as it is. Writes do the rest.
+_TAG_SQL = (("[ca+sa]", "CA, CH"), ("[sa+ca]", "CH, CA"), ("[ca + sa]", "CA, CH"), ("[sa + ca]", "CH, CA"),
+            ("[ca/sa]", "CA, CH"), ("[ca,sa]", "CA, CH"), ("[ca, sa]", "CA, CH"), ("[ca]", "CA"), ("[sa]", "CH"),
+            ("[ch]", "CH"))
+MIGRATION_SQL = "\n".join(
+    "UPDATE exploration_tasks SET country = CASE WHEN country = '' THEN '{c}' ELSE country END, "
+    "title = ltrim(substr(title, {n})) WHERE lower(substr(title, 1, {k})) = '{t}' "
+    "AND length(ltrim(substr(title, {n}))) > 0;".format(c=c, n=len(t) + 1, k=len(t), t=t) for t, c in _TAG_SQL)

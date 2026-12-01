@@ -1,7 +1,8 @@
-/* Exploration (0.60.137, D-O-150): the Gantt grid. One scroll box holds the table: its header (column titles, months)
-   stays at the top when the list goes down, the task columns stay on the left when the timeline pans. A pan bar
-   above the timeline (thumb to drag, ◀ ▶, « Aujourd'hui ») and a drag on the timeline move the time part only.
-   Phases (WP) fold; the critical path is a red staircase down to the finish line, then the contingency band. */
+/* Exploration (0.60.137, D-O-150): the Gantt grid. One scroll box holds the table: its header (column titles, pan bar,
+   months) stays at the top when the list goes down, the task columns stay on the left when the timeline pans
+   (plan_pan.js). Phases (WP) fold; the critical path is a red staircase down to the finish line, then the
+   contingency band. 0.60.138 (D-O-151): the staircase follows the links (each critical task from the end of the
+   critical task that drives it), a click on a bar opens its task. */
 (function () {
   "use strict";
 
@@ -13,8 +14,9 @@
     { day: "2-digit", month: "short", year: "2-digit" }) : "—");
 
   /* opts: data, tasks (filtered, display order), scale, st (EX.state), edit, cells(t, index) -> {key: node},
-     phaseTools(phase, firstTask) -> nodes, wrapRow(row, task|null, phase), onFold(). Returns the scroll box. */
+     phaseTools(phase, firstTask) -> nodes, wrapRow(row, task|null, phase), onFold(), open(task), onZoom(f, x). */
   function draw(holder, opts) {
+    holder.style.minHeight = holder.offsetHeight + "px";  // the page keeps its place while the grid is redrawn
     clear(holder);
     const { data, tasks, scale, st, edit } = opts;
     const cols = EX.columns(edit, st.compact);
@@ -41,13 +43,13 @@
         const members = data.tasks.filter((x) => x.phase === phase);
         const shown = tasks.filter((x) => x.phase === phase);
         const folded = !edit && st.isFolded(phase);
-        const flags = [...new Set(members.map((x) => x.country).filter(Boolean))];
+        const flags = [...new Set(members.flatMap((x) => EX.list(x.country)))];
         const crit = members.some((x) => x.critical);
         const p = phase;
         phaseRow = el("tr", { class: "ex-phase-row" + (folded ? " ex-folded" : "") },
           leftCell("td", el("div", { class: "ex-phase-head" },
             edit ? null : el("button", { type: "button", class: "ex-fold", "aria-expanded": String(!folded),
-              title: folded ? "Déplier cette phase" : "Replier cette phase", "data-new": "0.60.137-fold",
+              title: folded ? "Déplier cette phase" : "Replier cette phase",
               "aria-label": (folded ? "Déplier " : "Replier ") + (phase || "Sans phase"),
               onclick: () => { st.toggle(p); opts.onFold(); } }, folded ? "▸" : "▾"),
             el("strong", { class: "ex-phase-name" }, phase || "Sans phase"),
@@ -60,33 +62,40 @@
       }
       if (!edit && st.isFolded(phase)) { rowOf.set(t.code, phaseRow); return; }
       const cells = opts.cells(t, data.tasks.indexOf(t));
+      const time = el("td", { class: "ex-gantt-cell" }, G.bar(t, r, scale));
+      time.addEventListener("click", (ev) => {  // a click on the bar (not a drag) opens the task
+        if (!EX.pan.dragged() && ev.target.closest(".ex-bar, .ex-milestone")) opts.open(t);
+      });
       const row = el("tr", { class: "ex-task-row" + (t.owner_id === data.me ? " ex-mine" : "") + (t.critical ? " ex-critical-row" : ""),
         draggable: edit ? "true" : null },
-        leftCell("td", grid(cols.map((c) => el("div", { class: "ex-c ex-c-" + c.key }, cells[c.key] || ""))), null),
-        el("td", { class: "ex-gantt-cell" }, G.bar(t, r, scale)));
+        leftCell("td", grid(cols.map((c) => el("div", { class: "ex-c ex-c-" + c.key }, cells[c.key] || ""))), null), time);
       rowOf.set(t.code, row);
       rows.push(opts.wrapRow(row, t, phase));
     });
 
+    const scroll = el("div", { class: "ex-scroll" + (st.compact ? " ex-meeting" : ""), tabindex: "0",
+      "aria-label": "Gantt : molette pour descendre, Maj + molette ou glisser le temps pour aller de gauche à droite" });
+    const pan = EX.pan.panBar(scroll, { r, scale, leftW, onZoom: opts.onZoom });
     const head = el("tr", null,
-      leftCell("th", grid(cols.map((c) => el("div", { class: "ex-c ex-c-" + c.key, title: c.title || null }, c.label,
-        c.resize ? resizer(st, opts.onFold) : null)), "ex-head-cells")),
-      el("th", { class: "ex-gantt-cell" }, G.header(r, scale)));
+      leftCell("th", grid(cols.map((c) => el("div", { class: "ex-c ex-c-" + c.key, title: c.title || null,
+        "data-new": c.resize ? "0.60.137-title-width" : null }, c.label,
+      c.resize ? resizer(st, opts.onFold) : null)), "ex-head-cells")),
+      el("th", { class: "ex-gantt-cell" }, pan.node, G.header(r, scale)));
     const table = el("table", { class: "data ex-grid" }, el("thead", null, head), el("tbody", null, rows));
     const canvas = el("div", { class: "ex-canvas" }, table);
-    const scroll = el("div", { class: "ex-scroll" + (st.compact ? " ex-meeting" : ""), "data-new": "0.60.137-frozen-head" }, canvas);
-    const pan = panBar(scroll, r, scale, leftW);
-    holder.append(pan.node, scroll);
-    criticalPath(canvas, table, tasks, rowOf, r, scale);
+    scroll.append(canvas);
+    holder.append(scroll);
+    EX.pan.fitHeight(scroll);
+    criticalPath(canvas, table, tasks, rowOf, r, scale, data.summary);
     pan.sync();
+    holder.style.minHeight = "";
     return { scroll, r, leftW, pan };
   }
 
   /* Handle on the right edge of the « Task » title: drag to widen or narrow the task name column (per browser). */
   function resizer(st, redraw) {
     const handle = el("span", { class: "ex-resize", role: "separator", "aria-orientation": "vertical", tabindex: "0",
-      title: "Glisser pour élargir ou rétrécir la colonne Task", "aria-label": "Largeur de la colonne Task",
-      "data-new": "0.60.137-title-width" });
+      title: "Glisser pour élargir ou rétrécir la colonne Task", "aria-label": "Largeur de la colonne Task" });
     let from = null;
     handle.addEventListener("pointerdown", (ev) => {
       from = { x: ev.clientX, w: EX.titleWidth(st.compact), cell: handle.closest("th") };
@@ -114,10 +123,11 @@
     return handle;
   }
 
-  /* Red staircase through the critical tasks (start order), then down to the finish line. */
-  function criticalPath(canvas, table, tasks, rowOf, r, scale) {
-    const crit = tasks.filter((t) => t.critical && rowOf.has(t.code))
-      .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.end < b.end ? -1 : a.end > b.end ? 1 : 0));
+  /* Red staircase of the critical path, link by link: each critical task from the end of the critical task that drives
+     it (its predecessor that ends the day it starts) down to its own line, then along its bar; the last ones go down
+     to the finish line. A task of a folded phase is drawn on the line of its phase. */
+  function criticalPath(canvas, table, tasks, rowOf, r, scale, summary) {
+    const crit = tasks.filter((t) => t.critical && rowOf.has(t.code));
     const cell = table.querySelector("thead th.ex-gantt-cell");
     const body = table.tBodies[0];
     if (!crit.length || !cell || !body) return;
@@ -125,96 +135,26 @@
     const height = Math.round(body.getBoundingClientRect().height);
     const w = G.width(r, scale);
     const yOf = (t) => { const b = rowOf.get(t.code).getBoundingClientRect(); return Math.round(b.top - top + b.height / 2); };
-    const xOf = (iso) => G.x(r, scale, G.parse(iso));
-    let d = "", px = null;
+    const xOf = (iso) => Math.round(G.x(r, scale, G.parse(iso)));
+    const byCode = new Map(crit.map((t) => [t.code, t]));
+    const finish = (summary && summary.finish) || crit.reduce((m, t) => (t.end > m ? t.end : m), "");
+    const parts = [], dots = [];
     crit.forEach((t) => {
-      const y = yOf(t), x0 = xOf(t.start), x1 = Math.max(xOf(t.end), x0 + 1);
-      if (px === null) d += "M" + x0 + " " + y;
-      else if (x0 >= px) d += " H" + x0 + " V" + y;  // step: along the previous row to the start, then down
-      else d += " V" + y + " H" + x0;  // parallel critical branch: down, then back to its start
-      d += " H" + x1;
-      px = x1;
+      const y = yOf(t), x0 = xOf(t.start), x1 = Math.max(xOf(t.end), x0 + 2);
+      const drivers = t.predecessors.map((c) => byCode.get(c)).filter((p) => p && p.end === t.start);
+      drivers.forEach((p) => parts.push("M" + xOf(p.end) + " " + yOf(p) + " V" + y));  // the step down (or up)
+      if (!drivers.length) dots.push([x0, y]);  // a start of the path: the plan start or an imposed date
+      parts.push("M" + x0 + " " + y + " H" + x1);  // along the bar
+      if (t.end === finish) parts.push("M" + x1 + " " + y + " V" + height);  // down to the finish line
     });
-    const last = crit[crit.length - 1];
-    const fx = r.finish ? G.x(r, scale, r.finish) : xOf(last.end);
-    d += " H" + fx + " V" + height;
-    const overlay = G.svg("svg", { class: "ex-critical-overlay", width: w, height, viewBox: "0 0 " + w + " " + height,
-      "aria-hidden": "true", "data-new": "0.60.137-critical-path" },
-    G.svg("path", { class: "ex-critical-line", d }),
-    G.svg("circle", { class: "ex-critical-end", cx: fx, cy: height - 4, r: 4 }));
+    const fx = xOf(finish);
+    const overlay = G.svg("svg", { class: "ex-critical-overlay", width: w, height, viewBox: "0 0 " + w + " " + height, "aria-hidden": "true" },
+      G.svg("path", { class: "ex-critical-line", d: parts.join(" ") }),
+      dots.map(([x, y]) => G.svg("circle", { class: "ex-critical-start", cx: x, cy: y, r: 3.5 })),
+      G.svg("circle", { class: "ex-critical-end", cx: fx, cy: height - 4, r: 4 }));
     overlay.style.left = cell.offsetLeft + "px";
     overlay.style.top = body.offsetTop + "px";
     canvas.append(overlay);
-  }
-
-  /* Pan bar of the timeline: a wide thumb to drag, a click on the track to jump, ◀ ▶ and « Aujourd'hui ». */
-  function panBar(scroll, r, scale, leftW) {
-    const thumb = el("div", { class: "ex-pan-thumb", role: "slider", tabindex: "0", "aria-label": "Faire défiler le temps",
-      "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": "0" });
-    const today = el("div", { class: "ex-pan-today", title: "Aujourd'hui" });
-    const finish = el("div", { class: "ex-pan-finish", title: "Fin prévue" });
-    const track = el("div", { class: "ex-pan-track", title: "Glisser pour parcourir le temps ; les tasks restent en place" },
-      today, finish, thumb);
-    const step = (k) => scroll.scrollBy({ left: k * Math.max(80, (scroll.clientWidth - leftW) * 0.7), behavior: "smooth" });
-    const toToday = () => { scroll.scrollTo({ left: Math.max(0, G.x(r, scale, r.today) - (scroll.clientWidth - leftW) / 3), behavior: "smooth" }); };
-    const node = el("div", { class: "ex-pan", "data-new": "0.60.137-pan" },
-      el("button", { type: "button", class: "btn btn-small", title: "Plus tôt", "aria-label": "Plus tôt", onclick: () => step(-1) }, "◀"),
-      track,
-      el("button", { type: "button", class: "btn btn-small", title: "Plus tard", "aria-label": "Plus tard", onclick: () => step(1) }, "▶"),
-      el("button", { type: "button", class: "btn btn-small", onclick: toToday }, "Aujourd'hui"));
-    const total = () => G.width(r, scale);
-    const visible = () => Math.max(1, scroll.clientWidth - leftW);
-    function sync() {
-      node.style.paddingLeft = Math.max(0, Math.min(leftW, scroll.clientWidth - 260)) + "px";
-      const tw = track.clientWidth, all = total(), vis = Math.min(all, visible());
-      const max = Math.max(0, scroll.scrollWidth - scroll.clientWidth);
-      node.classList.toggle("ex-pan-idle", max < 2);
-      thumb.style.width = Math.max(28, tw * vis / all) + "px";
-      thumb.style.left = (max ? (tw - thumb.offsetWidth) * scroll.scrollLeft / max : 0) + "px";
-      thumb.setAttribute("aria-valuenow", String(max ? Math.round(100 * scroll.scrollLeft / max) : 0));
-      const at = (date) => (date ? Math.min(tw - 2, tw * G.x(r, scale, date) / all) + "px" : "-9px");
-      today.style.left = at(r.today >= r.first && r.today <= r.last ? r.today : null);
-      finish.style.left = at(r.finish);
-    }
-    let drag = null;
-    thumb.addEventListener("pointerdown", (ev) => {
-      drag = { x: ev.clientX, left: scroll.scrollLeft }; thumb.setPointerCapture(ev.pointerId); ev.preventDefault();
-    });
-    thumb.addEventListener("pointermove", (ev) => {
-      if (!drag) return;
-      const tw = track.clientWidth - thumb.offsetWidth, max = scroll.scrollWidth - scroll.clientWidth;
-      if (tw > 0) scroll.scrollLeft = drag.left + (ev.clientX - drag.x) * max / tw;
-    });
-    thumb.addEventListener("pointerup", () => { drag = null; });
-    thumb.addEventListener("keydown", (ev) => {
-      if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); step(ev.key === "ArrowLeft" ? -0.5 : 0.5); }
-      if (ev.key === "Home") scroll.scrollLeft = 0;
-      if (ev.key === "End") scroll.scrollLeft = scroll.scrollWidth;
-    });
-    track.addEventListener("pointerdown", (ev) => {
-      if (ev.target !== track) return;
-      const b = track.getBoundingClientRect();
-      const max = scroll.scrollWidth - scroll.clientWidth;
-      scroll.scrollTo({ left: max * (ev.clientX - b.left - thumb.offsetWidth / 2) / Math.max(1, b.width - thumb.offsetWidth), behavior: "smooth" });
-    });
-    scroll.addEventListener("scroll", sync, { passive: true });
-    grabToPan(scroll);
-    return { node, sync };
-  }
-
-  /* Drag the timeline with the mouse to pan (the task columns stay where they are). Window listeners: once. */
-  let grab = null;
-  window.addEventListener("pointermove", (ev) => {
-    if (!grab) return;
-    if (Math.abs(ev.clientX - grab.x) > 3) { grab.moved = true; grab.scroll.classList.add("ex-grabbing"); }
-    if (grab.moved) grab.scroll.scrollLeft = grab.left - (ev.clientX - grab.x);
-  });
-  window.addEventListener("pointerup", () => { if (grab) grab.scroll.classList.remove("ex-grabbing"); grab = null; });
-  function grabToPan(scroll) {
-    scroll.addEventListener("pointerdown", (ev) => {
-      if (ev.pointerType !== "mouse" || ev.button !== 0 || !ev.target.closest("td.ex-gantt-cell")) return;
-      grab = { scroll, x: ev.clientX, left: scroll.scrollLeft, moved: false };
-    });
   }
 
   EX.grid = { draw, fmt };

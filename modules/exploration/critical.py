@@ -99,10 +99,12 @@ def summary(tasks, start, settings):
     buffer = round(span * settings["contingency_pct"] / 100)
     cost = hours * rate
     groups = {}
-    for t in tasks:
-        g = groups.setdefault(t.get("country") or "", {"code": t.get("country") or "", "tasks": 0, "hours": 0.0})
-        g["tasks"] += 1
-        g["hours"] += t["effort"]
+    for t in tasks:  # 0.60.138 (D-O-151): a task of several countries shares its effort equally between them
+        codes = countries.codes(t.get("country")) or [""]
+        for code in codes:
+            g = groups.setdefault(code, {"code": code, "tasks": 0, "hours": 0.0})
+            g["tasks"] += 1
+            g["hours"] += t["effort"] / len(codes)
     by_country = sorted(groups.values(), key=lambda g: (g["code"] == "", -g["hours"]))
     for g in by_country:
         g["label"] = countries.label(g["code"]) or "Sans pays"

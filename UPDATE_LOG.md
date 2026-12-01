@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.137
+# Journal de mise à jour — 0.60.138
+
+- **Version :** 0.60.137 → 0.60.138 (2026-12-01)
+- **Changements :**
+  1. **Exploration : le Gantt utilisable au quotidien — drapeaux d'après le titre, assignees, édition sur la ligne, défilement d'une seule molette, chemin critique lien par lien** (D-O-151).
+- **Base de données :** migration exploration 4 (données : étiquettes [Ca] / [Sa] / [Ca+Sa] au début des titres → pays, étiquette retirée du titre) et 5 (additive : table `exploration_people`, colonne `exploration_tasks.assignee_id`).
+- **Champs [new] :** `0.60.138-pan-zoom`, `0.60.138-fullscreen`, `0.60.138-inline-edit`, `0.60.138-critical-links`, `0.60.138-assignee`, `0.60.138-skills`, `0.60.138-people`.
+- **Tests :** `tests/test_exploration_gantt.py`, `tests/test_exploration.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.137
 
 - **Version :** 0.60.136 → 0.60.137 (2026-12-01)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** migration exploration 3 (additive : `country`, `skill`, `effort_hours` des tasks ; `hourly_rate`, `hours_per_week`, `contingency_pct`, `cost_contingency_pct`, `currency` du plan).
 - **Champs [new] :** `0.60.137-country-flag`, `0.60.137-country`, `0.60.137-skill`, `0.60.137-effort`, `0.60.137-fold`, `0.60.137-fold-all`, `0.60.137-meeting-view`, `0.60.137-filters`, `0.60.137-frozen-head`, `0.60.137-pan`, `0.60.137-title-width`, `0.60.137-critical-path`, `0.60.137-synthesis`, `0.60.137-synth-settings`.
 - **Tests :** `tests/test_exploration_gantt.py` (nouveau), `tests/test_exploration.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.136
 

@@ -123,7 +123,8 @@ class ExplorationTest(unittest.TestCase):
         actions = {r["code"]: r["action"] for r in check["report"]}
         self.assertEqual(actions, {"J0": "mise à jour", "T1": "mise à jour", "T2": "mise à jour",
                                    "T4": "créée", "T3": "supprimée"})
-        self.assertIn("inconnu", next(r["detail"] for r in check["report"] if r["code"] == "T4"))
+        # 0.60.138 (D-O-151): a name that is no account joins the plan's assignee list instead of being dropped
+        self.assertIn("ajouté à la liste des assignees", next(r["detail"] for r in check["report"] if r["code"] == "T4"))
         self.assertEqual(len(self.tasks()), 4)  # dry run wrote nothing
         applied = self.upload(csv_text.encode("cp1252"), "plan.csv", dry=False)
         self.assertTrue(applied["applied"])
@@ -132,6 +133,7 @@ class ExplorationTest(unittest.TestCase):
         self.assertEqual(t["T1"]["progress"], 50)
         self.assertEqual(t["T2"]["owner_id"], self.users["ines"])
         self.assertIsNone(t["T4"]["owner_id"])
+        self.assertEqual((t["T4"]["owner_name"], t["T4"]["assignee_name"]), ("Personne Inconnue", "Personne Inconnue"))
         # A loop in a file refuses the whole import.
         bad = "ID,Tâche,Prédécesseurs\nA,Un,B\nB,Deux,A\n"
         refused = self.upload(bad.encode(), "boucle.csv", dry=False)
