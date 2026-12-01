@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const { api, el, clear, toast, modal, field } = DA;
+  const { api, el, clear, toast } = DA;
   const EX = DA.exploration;
   const G = EX.gantt;
   const SCALE_KEY = "exploration.scale";
@@ -21,11 +21,12 @@
     try { const v = localStorage.getItem(SCALE_KEY); return G.SCALES[v] ? v : "fit"; } catch (e) { return "fit"; }
   }
   function saveScale(v) { try { localStorage.setItem(SCALE_KEY, v); } catch (e) { /* private window */ } }
+  const taskDialog = (...args) => EX.taskDialog(...args);  // plan_dialog.js (0.60.138)
 
   /* ---------- Shell ---------- */
   function layout(main, ctx, active) {
     const page = el("section", { class: "ag-page ex-page" });
-    const nav = [["plan", "Plan"], ["transfer", "Import / Export"]];
+    const nav = [["plan", "Plan"], ["people", "Assignees"], ["transfer", "Import / Export"]];  // 0.60.138: Assignees
     main.append(el("div", { class: "ag-layout" },
       el("aside", { class: "ag-sidebar ag-shell-exploration" },
         el("div", { class: "ag-sidebar-mark" }, mark()),
@@ -62,11 +63,12 @@
       return;
     }
     const ctx = { key, pid: project.id, project, view: parts[1] || "plan" };
-    const page = layout(main, ctx, ctx.view === "transfer" ? "transfer" : "plan");
+    const page = layout(main, ctx, ["transfer", "people"].includes(ctx.view) ? ctx.view : "plan");
     try {
+      if (ctx.view === "people") { await EX.peopleView(page, ctx, () => render(main, parts)); return; }
       ctx.data = await api.get(base(ctx) + "/plan");
       if (ctx.view === "transfer") EX.transferView(page, ctx, () => render(main, parts));
-      else planView(page, ctx, () => render(main, parts));
+      else planView(page, ctx, () => render(main, parts), ctx.view === "full");  // « full »: the Gantt window
     } catch (err) {
       page.append(el("div", { class: "empty" }, el("p", null, err.message)));
     }
@@ -101,7 +103,7 @@
     return select;
   }
 
-  function planView(page, ctx, reload) {
+  function planView(page, ctx, reload, alone) {
     const data = ctx.data;
     const st = EX.state(ctx.key);  // 0.60.137 (D-O-150): folds, filters, meeting view
     let scale = savedScale();
@@ -116,6 +118,22 @@
     const scaleSel = el("select", { "aria-label": "Échelle du Gantt" },
       Object.entries(G.SCALES).map(([k, v]) => el("option", { value: k, selected: k === scale }, v.label)));
     scaleSel.addEventListener("change", () => { scale = scaleSel.value; saveScale(scale); draw(); });
+    /* 0.60.138 (D-O-151): − / + of the pan bar and Ctrl + wheel -- the date under the pointer stays under the pointer. */
+    function zoom(factor, clientX) {
+      const box = holder.querySelector(".ex-scroll");
+      const px = G.SCALES[scale].px;
+      const next = Math.max(0.5, Math.min(30, px * factor));
+      if (!box || Math.abs(next - px) < 0.01) return;
+      const at = clientX - box.getBoundingClientRect().left - (last ? last.leftW : 0);  // pointer, inside the time part
+      const day = (box.scrollLeft + at) / px;
+      G.SCALES.zoom.px = next;
+      G.saveZoom(next);
+      scale = "zoom";
+      saveScale(scale);
+      scaleSel.value = "zoom";
+      keepLeft = Math.max(0, day * next - at);
+      draw(true);
+    }
     const mineBox = el("input", { type: "checkbox", checked: mine, disabled: editMode });
     mineBox.addEventListener("change", () => { mine = mineBox.checked; draw(); });
     /* D-A-041: edit mode (administrators) -- move tasks line by line (⠿ drag, ↑ ↓), into another phase, whole phases. */
@@ -132,44 +150,51 @@
       el("button", { type: "button", class: "btn btn-small", disabled: editMode, "data-new": "0.60.137-fold-all",
         onclick: () => { st.foldAll(phases()); draw(); } }, "Replier les phases"),
       el("button", { type: "button", class: "btn btn-small", disabled: editMode, onclick: () => { st.unfoldAll(); draw(); } }, "Tout déplier"));
+    const fullBtn = el("button", { type: "button", class: "btn", "data-new": "0.60.138-fullscreen",
+      title: "Seulement le Gantt, sur tout l'écran (Échap pour revenir)" });
+    const windowBtn = alone ? null : el("button", { type: "button", class: "btn ex-not-full", "data-new": "0.60.138-gantt-window",
+      title: "Ouvre seulement le Gantt dans sa propre fenêtre (un 2e écran en réunion)", onclick: () => EX.pan.openWindow(ctx.key) }, "↗ Fenêtre Gantt");
     const toolbar = el("div", { class: "ex-toolbar" },
-      el("label", { class: "ex-inline" }, "Plan Start", start),
+      el("label", { class: "ex-inline ex-not-full" }, "Plan Start", start),
       el("label", { class: "ex-inline" }, "Échelle", scaleSel),
       el("label", { class: "check" }, mineBox, "Mes tasks"),
-      meetingBtn, foldBtns,
+      meetingBtn, foldBtns, fullBtn, windowBtn,
       el("span", { class: "ex-spacer" }), editBtn,
-      el("a", { class: "btn", href: base(ctx) + "/export.xlsx", download: "" }, "Exporter Excel"),
-      data.can_admin ? el("a", { class: "btn", href: "#/exploration/" + ctx.key + "/transfer" }, "Importer…") : null,
+      el("a", { class: "btn ex-not-full", href: base(ctx) + "/export.xlsx", download: "" }, "Exporter Excel"),
+      data.can_admin ? el("a", { class: "btn ex-not-full", href: "#/exploration/" + ctx.key + "/transfer" }, "Importer…") : null,
       data.can_admin ? el("button", { type: "button", class: "btn btn-primary", onclick: () => taskDialog(ctx, null, reload) },
         "+ Task") : null);
     const filters = el("div");
     const holder = el("div");
-    page.append(head, EX.synthesis(ctx, st, reload), toolbar, filters, editMode ? el("p", { class: "ex-edit-help" }, "Mode édition : glissez une ligne par sa poignée ⠿ "
+    page.append(head, EX.synthesis(ctx, st, reload), toolbar, filters, editMode ? el("p", { class: "ex-edit-help", "data-new": "0.60.138-inline-edit" },
+      "Mode édition : changez le pays (drapeau ▾), l'Owner et les skills directement sur la ligne. Glissez une ligne par sa poignée ⠿ "
       + "(sur une task pour la placer avant elle, sur l'en-tête d'une phase pour la mettre en tête de cette phase), ou utilisez ↑ ↓. "
       + "Au bord de sa phase, ↑ / ↓ la fait passer dans la phase voisine. Les ↑ ↓ d'une phase déplacent toute la phase. "
       + "L'ordre est celui de l'affichage ; les dates suivent toujours durées et prédécesseurs.") : "",  // "" -- a null would print « null »
-      summary(data.tasks), holder, legend());
+      // 0.60.138: counters and legend above the box -- the page ends where the box fills the window, so one wheel goes
+      // down the page, then down the list (plan_pan.js)
+      el("div", { class: "ex-infoline" }, summary(data.tasks), legend()), holder);
 
     function cells(t, index) {
-      return {
+      return Object.assign({
         move: editMode ? [el("span", { class: "ex-grip", title: "Glisser pour déplacer", "aria-hidden": "true" }, "⠿"),
           el("button", { type: "button", class: "link-btn", "aria-label": "Monter " + t.code, disabled: index === 0,
             onclick: () => ED.moveTask(index, -1) }, "↑"),
           el("button", { type: "button", class: "link-btn", "aria-label": "Descendre " + t.code, disabled: index === data.tasks.length - 1,
             onclick: () => ED.moveTask(index, 1) }, "↓")] : null,
-        flag: EX.flag(t.country, EX.countryName(data, t.country)),
+        flag: EX.flags(data, t.country),
         code: t.code,
         // 0.60.137: the predecessors move to the tooltip (and the dialog), the name gets the whole column
         title: el("button", { type: "button", class: "link-btn", onclick: () => taskDialog(ctx, t, reload),
           title: t.title + (t.predecessors.length ? "\nAprès " + t.predecessors.join(", ") : "") + (t.description ? "\n" + t.description : "") }, t.title),
         owner: t.owner_name || el("span", { class: "muted" }, "—"),
-        skill: t.skill || el("span", { class: "muted" }, "—"),
+        skill: EX.skills(data, t.skill, true),
         duration: Number(t.duration_weeks) === 0 ? el("span", { title: "Milestone" }, "◆") : t.duration_weeks + " sem.",
         start: el("span", { title: fmt(t.start) }, short(t.start)),
         finish: el("span", { class: t.late ? "ex-late-text" : null, title: fmt(t.end) }, short(t.end)),
         status: statusControl(ctx, t, reload),
         progress: t.progress + " %",
-      };
+      }, editMode ? EX.editCells(ctx, t, reload) : {});  // 0.60.138 (D-O-151): country, owner, skills on the line
     }
     function phaseTools(phase, first) {
       if (!data.can_admin) return null;
@@ -182,10 +207,11 @@
         el("button", { type: "button", class: "link-btn", title: "Ajouter une task à la fin de cette phase",
           onclick: () => taskDialog(ctx, null, reload, { phase }) }, "+ Task"));
     }
-    let keepLeft = 0;
-    function draw() {
+    let keepLeft = 0, keepTop = 0, last = null;
+    function draw(zoomed) {
       const old = holder.querySelector(".ex-scroll");
-      if (old) keepLeft = old.scrollLeft;
+      if (old) { if (zoomed !== true) keepLeft = old.scrollLeft; keepTop = old.scrollTop; }
+      EX.closePopover();
       clear(filters);
       filters.append(EX.filterBar(data, st, draw, editMode));
       let tasks = editMode ? data.tasks : data.tasks.filter((t) => EX.matches(t, st.filters));
@@ -196,9 +222,10 @@
           : st.active() ? "Aucune task ne correspond aux filtres." : "Plan vide. Importez un fichier Excel ou ajoutez une task.")));
         return;
       }
-      const out = EX.grid.draw(holder, { data, tasks, scale, st, edit: editMode, cells, phaseTools, onFold: draw,
-        wrapRow: (row, t, phase) => (editMode ? ED.wire(row, t, phase) : row) });
+      const out = last = EX.grid.draw(holder, { data, tasks, scale, st, edit: editMode, cells, phaseTools, onFold: draw, onZoom: zoom,
+        open: (t) => taskDialog(ctx, t, reload), wrapRow: (row, t, phase) => (editMode ? ED.wire(row, t, phase) : row) });
       out.scroll.scrollLeft = keepLeft;
+      out.scroll.scrollTop = keepTop;
       out.pan.sync();
       if (scale === "fit" && !fitted) {  // second pass: spread the plan over the free width
         const free = Math.max(out.scroll.clientWidth - out.leftW - 4, 240);
@@ -207,6 +234,7 @@
       }
     }
     let fitted = false;
+    EX.pan.fullscreen(page, fullBtn, () => draw(), alone);
     draw();
     const onResize = () => { if (document.body.contains(holder)) draw(); };
     window.addEventListener("resize", onResize);
@@ -217,85 +245,10 @@
     const item = (cls, label) => el("span", { class: "ex-legend-item" }, el("span", { class: "ex-swatch " + cls }), label);
     return el("p", { class: "ex-legend muted" }, item("ex-planned", "Planifiée"), item("ex-done", "Terminée"),
       item("ex-late", "En retard"), item("ex-blocked", "Bloquée"), item("ex-milestone-sw", "Milestone"),
-      item("ex-today-sw", "Aujourd'hui"), item("ex-crit-sw", "Chemin critique"), item("ex-finish-sw", "Fin prévue"),
+      item("ex-today-sw", "Aujourd'hui"), el("span", { class: "ex-legend-item", "data-new": "0.60.138-critical-links",
+        title: "Chaque task critique part de la fin de la task critique qui la fait commencer" },
+      el("span", { class: "ex-swatch ex-crit-sw" }), "Chemin critique"), item("ex-finish-sw", "Fin prévue"),
       item("ex-buffer-sw", "Contingence calendrier"));
-  }
-
-  /* ---------- Task dialog: full (admin), follow-up (owner) or read-only ---------- */
-  function taskDialog(ctx, task, reload, preset) {
-    const data = ctx.data;
-    const admin = data.can_admin;
-    const follow = task ? canFollow(ctx, task) : admin;
-    const t = task || Object.assign({ code: "", phase: "", title: "", description: "", owner_id: null, duration_weeks: 1,
-      start_date: "", predecessors: [], status: "todo", progress: 0, note: "", country: "", skill: "", effort_hours: null }, preset || {});
-    const input = (name, value, attrs) => el("input", Object.assign({ name, type: "text", value: value ?? "", disabled: !admin }, attrs || {}));
-    const code = input("code", t.code, { maxlength: 20, placeholder: "auto (T1, T2…)" });
-    const phase = input("phase", t.phase, { maxlength: 80, list: "ex-phases" });
-    const title = input("title", t.title, { maxlength: 200, required: true });
-    const description = el("textarea", { rows: 2, maxlength: 4000, disabled: !admin }, t.description);
-    const owner = el("select", { disabled: !admin }, el("option", { value: "" }, "— non attribuée —"),
-      data.members.map((m) => el("option", { value: m.id, selected: m.id === t.owner_id }, m.display_name)));
-    const weeks = input("duration_weeks", t.duration_weeks, { type: "number", min: 0, max: 520, step: "0.5" });
-    const imposed = input("start_date", t.start_date || "", { type: "date" });
-    /* 0.60.137 (D-O-150): country responsible (flag), skill, own effort estimate. */
-    const country = el("select", { disabled: !admin, "data-new": "0.60.137-country" }, el("option", { value: "" }, "— aucun —"),
-      (data.countries || []).map((c) => el("option", { value: c.code, selected: c.code === t.country }, c.fr)));
-    const countryFlag = el("span", { class: "ex-flag-preview" }, EX.flag(t.country, EX.countryName(data, t.country)));
-    country.addEventListener("change", () => { clear(countryFlag); countryFlag.append(EX.flag(country.value, EX.countryName(data, country.value))); });
-    const skill = input("skill", t.skill, { maxlength: 60, list: "ex-skills", placeholder: "ex. Mécanique, Firmware", "data-new": "0.60.137-skill" });
-    const skills = el("datalist", { id: "ex-skills" }, [...new Set(data.tasks.map((x) => x.skill).filter(Boolean))].map((v) => el("option", { value: v })));
-    const hpw = (data.settings || {}).hours_per_week || 40;
-    const effort = input("effort_hours", t.effort_hours ?? "", { type: "number", min: 0, step: "1", "data-new": "0.60.137-effort",
-      placeholder: "auto : " + Math.round(Number(t.duration_weeks || 0) * hpw) + " h" });
-    weeks.addEventListener("input", () => { effort.placeholder = "auto : " + Math.round(Number(weeks.value || 0) * hpw) + " h"; });
-    const preds = input("predecessors", (t.predecessors || []).join(", "), { placeholder: "ex. T1, T3" });
-    const status = el("select", { disabled: !follow }, data.statuses.map((s) => el("option", { value: s.key, selected: s.key === t.status }, s.label)));
-    const progress = el("input", { type: "number", min: 0, max: 100, step: 5, value: t.progress, disabled: !follow });
-    const note = el("textarea", { rows: 2, maxlength: 500, disabled: !follow }, t.note);
-    const error = el("p", { class: "form-error", role: "alert" });
-    const phases = el("datalist", { id: "ex-phases" }, [...new Set(data.tasks.map((x) => x.phase).filter(Boolean))].map((p) => el("option", { value: p })));
-
-    let close = null;
-    async function submit(ev) {
-      ev.preventDefault();
-      error.textContent = "";
-      const body = follow && !admin ? {} : { code: code.value, phase: phase.value, title: title.value, description: description.value,
-        owner_id: owner.value ? Number(owner.value) : null, duration_weeks: weeks.value, start_date: imposed.value || null,
-        predecessors: preds.value, country: country.value, skill: skill.value, effort_hours: effort.value === "" ? null : effort.value };
-      if (follow) Object.assign(body, { status: status.value, progress: progress.value, note: note.value });
-      try {
-        if (task) await api.patch(base(ctx) + "/tasks/" + task.id, body);
-        else await api.post(base(ctx) + "/tasks", body);
-        close();
-        toast(task ? "Task mise à jour." : "Task ajoutée.", "success");
-        reload();
-      } catch (err) { error.textContent = err.message; }
-    }
-    async function remove() {
-      if (!window.confirm("Retirer " + task.code + " du plan ?")) return;
-      try { await api.del(base(ctx) + "/tasks/" + task.id); close(); reload(); } catch (err) { error.textContent = err.message; }
-    }
-    const form = el("form", { class: "ex-form", onsubmit: submit },
-      !admin ? el("p", { class: "muted" }, follow ? "Vous suivez cette task : status, avancement et note. La structure du plan "
-        + "est gérée par un administrateur." : "Lecture seule : seul le responsable ou un administrateur modifie cette task.") : null,
-      /* 0.60.137: three fields per row -- the dialog grows wider, not taller (D-B-118). */
-      el("div", { class: "form-row ex-row3" }, field("ID", code), field("Phase", phase),
-        field("Pays responsable", el("span", { class: "ex-country-pick" }, countryFlag, country))),
-      field("Task", title), field("Description", description), phases, skills,
-      el("div", { class: "form-row ex-row3" }, field("Owner", owner), field("Skill", skill),
-        field("Effort (h)", effort, "Vide = durée × " + hpw + " h / semaine")),
-      el("div", { class: "form-row ex-row3" }, field("Duration (weeks, 0 = milestone)", weeks),
-        field("Predecessors", preds, "Finish → Start, séparés par des virgules"),
-        field("Start No Earlier Than", imposed, "Optionnel : pas avant cette date")),
-      task ? el("p", { class: "muted" }, "Planifiée du " + fmt(task.start) + " au " + fmt(task.end)
-        + (task.late ? " — en retard" : "") + (task.critical ? " — sur le chemin critique" : " — marge " + task.slack_days + " j") + ".") : null,
-      el("div", { class: "form-row ex-row3" }, field("Status", status), field("Progress (%)", progress), field("Note de suivi", note)),
-      error,
-      el("div", { class: "form-actions" },
-        task && admin ? el("button", { type: "button", class: "btn btn-danger", onclick: remove }, "Retirer") : null,
-        el("button", { type: "button", class: "btn", onclick: () => close() }, admin || follow ? "Annuler" : "Fermer"),
-        admin || follow ? el("button", { type: "submit", class: "btn btn-primary" }, task ? "Enregistrer" : "Ajouter") : null));
-    close = modal(task ? task.code + " — " + task.title : "Nouvelle task", form);
   }
 
   EX.base = base;

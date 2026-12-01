@@ -14,7 +14,7 @@ import unicodedata
 from core import audit, db, permissions, validate
 from core.errors import ApiError
 
-from . import countries, critical
+from . import countries, critical, fields
 
 STATUSES = {"todo": "To Do", "doing": "In Progress", "done": "Done", "blocked": "Blocked"}
 STATUS_ALIASES = {"a faire": "todo", "todo": "todo", "to do": "todo", "planifie": "todo", "": "todo",
@@ -144,8 +144,10 @@ def next_monday(today=None):
 def load(conn, project_id):
     """Tasks in display order with computed dates, late flag and owner name."""
     rows = db.rows(conn.execute(
-        "SELECT t.*, u.display_name AS owner_name, u.username AS owner_username FROM exploration_tasks t "
-        "LEFT JOIN users u ON u.id = t.owner_id WHERE t.project_id = ? ORDER BY t.position, t.id",
+        "SELECT t.*, COALESCE(p.name, u.display_name) AS owner_name, u.username AS owner_username, "
+        "p.name AS assignee_name FROM exploration_tasks t LEFT JOIN users u ON u.id = t.owner_id "
+        "LEFT JOIN exploration_people p ON p.id = t.assignee_id "  # 0.60.138 (D-O-151): assignee list
+        "WHERE t.project_id = ? ORDER BY t.position, t.id",
         (project_id,)).fetchall())
     start = plan_start(conn, project_id) or next_monday()
     for r in rows:
@@ -171,6 +173,7 @@ def api_plan(ctx):
     return {"start_date": start.isoformat(), "tasks": tasks, "members": members(ctx.conn, project_id),
             "settings": settings, "summary": critical.summary(tasks, start, settings),  # 0.60.137 (D-O-150)
             "countries": countries.listing(), "currencies": list(critical.CURRENCIES),
+            "assignees": fields.assignees(ctx.conn, project_id), "skills": fields.skill_catalog(ctx.conn, project_id),
             "role": role, "can_admin": role == "admin", "me": ctx.user["id"],
             "statuses": [{"key": k, "label": v} for k, v in STATUSES.items()], "today": dt.date.today().isoformat()}
 
@@ -210,12 +213,12 @@ def set_start(conn, project_id, start):
 # Task writes
 # --------------------------------------------------------------------------
 STRUCTURE = ("code", "phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
-             "country", "skill", "effort_hours")
+             "country", "skill", "effort_hours", "assignee_id")
 FOLLOW_UP = ("status", "progress", "note")
 
 
-def clean(body, people, current=None):
-    """Validate the fields present in `body`; returns a dict of new values."""
+def clean(body, people, current=None, extra=None):
+    """Validate the fields present in `body`; returns a dict of new values. `extra`: {assignees, skills} (D-O-151)."""
     out = {}
     if "code" in body:
         code = str(body.get("code") or "").strip().upper()
@@ -223,7 +226,7 @@ def clean(body, people, current=None):
             raise ApiError(400, "ID invalide « {} ». Correctif : lettres, chiffres, point ou tiret, 20 car. "
                                 "au maximum (ex. T1, 2.3).".format(code))
         out["code"] = code
-    for name, limit in (("phase", 80), ("title", 200), ("description", 4000), ("note", 500), ("skill", 60)):
+    for name, limit in (("phase", 80), ("title", 200), ("description", 4000), ("note", 500)):
         if name in body:
             value = str(body.get(name) or "").strip()
             if len(value) > limit:
@@ -235,7 +238,8 @@ def clean(body, people, current=None):
         owner = body.get("owner_id")
         if owner in (None, ""):
             out["owner_id"] = None
-        elif not any(p["id"] == owner for p in people):
+        elif not any(p["id"] == owner for p in people) and not (current is not None and current["owner_id"] == owner):
+            # 0.60.138: the owner already there stays allowed (an account made inactive since)
             raise ApiError(400, "Le responsable doit être un membre du projet.")
         else:
             out["owner_id"] = owner
@@ -257,21 +261,6 @@ def clean(body, people, current=None):
         raw = body.get("predecessors")
         codes = raw if isinstance(raw, list) else split_codes(raw)
         out["predecessors"] = ", ".join(dict.fromkeys(str(c).strip().upper() for c in codes if str(c).strip()))
-    if "country" in body:  # 0.60.137 (D-O-150)
-        code = countries.country_key(body.get("country"))
-        if code is None:
-            raise ApiError(400, "Pays inconnu « {} ». Correctif : {}.".format(
-                body.get("country"), ", ".join(countries.COUNTRIES)))
-        out["country"] = code
-    if "effort_hours" in body:
-        raw = str(body.get("effort_hours") if body.get("effort_hours") is not None else "").replace(",", ".").strip()
-        try:
-            hours = round(float(raw), 1) if raw else None
-        except ValueError:
-            raise ApiError(400, "Effort invalide. Correctif : un nombre d'heures, ou vide (durée x heures par semaine).")
-        if hours is not None and not 0 <= hours <= 100000:
-            raise ApiError(400, "Effort hors limites (0 à 100 000 h).")
-        out["effort_hours"] = hours
     if "status" in body:
         key = status_key(body.get("status"))
         if key is None:
@@ -285,7 +274,7 @@ def clean(body, people, current=None):
         out["progress"] = max(0, min(100, progress))
     if out.get("status") == "done" and "progress" not in out:
         out["progress"] = 100
-    return out
+    return fields.clean_extra(body, out, extra or {}, current)  # countries, title tag, skills, effort, assignee
 
 
 def check_plan(conn, project_id, changed_id=None, values=None):
@@ -346,8 +335,9 @@ def api_create(ctx):
         body["code"] = next_code(conn, project_id)
     values = dict({"phase": "", "description": "", "owner_id": None, "duration_weeks": 1, "start_date": None,
                    "predecessors": "", "status": "todo", "progress": 0, "note": "", "country": "", "skill": "",
-                   "effort_hours": None},
-                  **clean(body, members(conn, project_id)))
+                   "effort_hours": None, "assignee_id": None},
+                  **fields.follow_assignee(body, clean(body, members(conn, project_id), None, fields.extra(conn, project_id)),
+                                           fields.assignees(conn, project_id)))
     if not values.get("title"):
         raise ApiError(400, "Le nom de la task est obligatoire.")
     check_plan(conn, project_id, None, values)
@@ -368,7 +358,7 @@ def api_create(ctx):
 
 def insert(ctx, project_id, values, position):
     cols = ("code", "phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
-            "status", "progress", "note", "country", "skill", "effort_hours")
+            "status", "progress", "note", "country", "skill", "effort_hours", "assignee_id")
     values = dict(values, country=values.get("country") or "", skill=values.get("skill") or "")
     return ctx.conn.execute(
         "INSERT INTO exploration_tasks (project_id, position, {}, updated_by, updated_at) VALUES (?, ?, {}, ?, ?)"
@@ -386,7 +376,10 @@ def api_update(ctx):
     if not admin and (not owner or wanted - set(FOLLOW_UP) or "position" in ctx.body):
         raise ApiError(403, "Seul le responsable de la task (status, avancement, note) ou un administrateur "
                             "(tout le plan) peut la modifier.")
-    changes = {k: v for k, v in clean(ctx.body, members(conn, project_id), row).items() if row[k] != v}
+    extra = fields.extra(conn, project_id)
+    changes = fields.follow_assignee(ctx.body, clean(ctx.body, members(conn, project_id), row, extra), extra["assignees"],
+                                     row["country"])
+    changes = {k: v for k, v in changes.items() if row[k] != v}
     if set(changes) & {"code", "duration_weeks", "start_date", "predecessors"}:
         check_plan(conn, project_id, row["id"], changes)
         if "code" in changes:  # keep predecessors pointing at the renamed task

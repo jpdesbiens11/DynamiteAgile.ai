@@ -173,6 +173,13 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.138** (2026-12-01) : Exploration — **Gantt utilisable au quotidien** (D-O-151) : [Ca] / [Sa] / [Ca+Sa] au début d'un titre →
+  drapeaux, l'étiquette quitte le titre (migration exploration 4, `countries.split_title`) ; plusieurs pays et plusieurs skills par task
+  (compétences de la grille de Diamond avec leurs icônes, `fields.py`) ; liste des **Assignees** du plan (`people.py`, `#/exploration/KEY/people`,
+  migration 5 `exploration_people`, `assignee_id`) ; mode édition : pays, Owner, skills sur la ligne (`plan_pick.js`) ; barre de panoramique et
+  zoom − / + dans l'en-tête figé, Ctrl + molette, glisser le temps, une seule molette page puis liste, « Plein écran » = seulement le Gantt
+  (Fullscreen API) et « ↗ Fenêtre Gantt » `#/exploration/KEY/full` (`plan_pan.js`) ; chemin
+  critique lien par lien ; clic sur une barre = la task (`plan_grid.js`) ; dialogue dans `plan_dialog.js`.
 - **0.60.137** (2026-12-01) : Exploration — **Gantt plus lisible** (D-O-150, `static/js/exploration/plan_grid.js`, `plan_tools.js`,
   `plan_summary.js`, `plan_edit.js`, `modules/exploration/critical.py`, `countries.py`, migration exploration 3) : pays responsable (drapeau,
   `static/img/flags/`), skill, effort ; en-tête et colonnes figés, barre de panoramique du temps, phases (WP) repliables, vue réunion,

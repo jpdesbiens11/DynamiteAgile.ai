@@ -497,6 +497,7 @@
 "(barre du haut) : partout, n'affiche plus que vos tickets, vos requirements et vos tâches. Un clic de plus pour tout revoir.": "(top bar): everywhere, shows only your tickets, your requirements and your tasks. One more click to see everything again.",
 "(bouton dans le panneau de gauche de cette aide) : un bac à sable où tout peut être essayé sans risque.": "(button in the left panel of this help): a sandbox where everything can be tried without risk.",
 "(clé courte, ex. EQP). Vos droits sont donnés Space par Space :": "(short key, e.g. EQP). Your rights are given Space by Space:",
+"(compte inactif)": "(inactive account)",
 "(croquis d'ingénieur, icônes dessinées à la main) ou": "(engineer's sketch, hand-drawn icons) or",
 "(création)": "(creation)",
 "(exemple)": "(example)",
@@ -973,6 +974,7 @@
 "Alimentation de laboratoire\nCaméra 240 images/s": "Lab power supply\n240 fps camera",
 "Alimentation et coupure de traction": "Power supply and traction cutoff",
 "Allemagne": "Germany",
+"Aller à aujourd'hui": "Go to today",
 "Aller à la Test Base": "Go to the Test Base",
 "Aller à la semaine du": "Go to the week of",
 "Aller-retour avec un assistant IA : exporter cette page ou tout Diamond, importer la réponse, tout reste synchronisé": "Round trip with an AI assistant: export this page or all of Diamond, import the answer, everything stays in sync",
@@ -1122,6 +1124,7 @@
 "Assez bon pour qui ?": "Good enough for whom?",
 "Assignee (équipe)": "Assignee (team)",
 "Assignee : ": "Assignee: ",
+"Assignees du plan": "Plan assignees",
 "Association française de normalisation (function ranking: IND, IMP, INT, ACC)": "French standards association (function ranking: IND, IMP, INT, ACC)",
 "Astuce : proposez une valeur que le client n'a qu'à confirmer, ex. « 180 °C ± 10 °C à la buse ? »": "Tip: propose a value the customer only has to confirm, e.g. “180 °C ± 10 °C at the nozzle?”",
 "Astuce · ": "Tip · ",
@@ -1162,6 +1165,7 @@
 "Aucun angle mort à ± 45° au-delà de 0,3 m": "No blind spot at ±45° beyond 0.3 m",
 "Aucun arbre fonctionnel : Diamond restera vide (arbre, structure, pièces, risques, DFMEA à faire dans l'outil).": "No functional tree: Diamond will stay empty (tree, structure, parts, risks, DFMEA to be done in the tool).",
 "Aucun article : ajoutez chaque pièce, assemblage, plan, document ou logiciel touché.": "No items: add each part, assembly, drawing, document or software touched.",
+"Aucun assignee pour l'instant.": "No assignee yet.",
 "Aucun backlog : Agile restera vide (epics et stories par MVP à faire dans l'outil).": "No backlog: Agile will stay empty (epics and stories per MVP to be done in the tool).",
 "Aucun bloc applicable (da:privacy, da:access-rules, da:timesheet-projects, da:user-prefs). Correctif : partez d'un fichier téléchargé ici, sans retirer les balises des blocs.": "No applicable block (da:privacy, da:access-rules, da:timesheet-projects, da:user-prefs). Fix: start from a file downloaded here, without removing the block tags.",
 "Aucun brouillon à revoir.": "No draft to review.",
@@ -1446,5 +1450,7 @@
 "Besoins des étudiants": "Student needs",
 "Besoins et requirements « en or », tracés jusqu'à leur essai": "Gold-grade needs and requirements, traced to their test",
 "Besoins, fonctions des briques, d'estime et contraintes, requirements A et B": "Needs, functions of the building blocks, esteem functions and constraints, requirements A and B",
-"Bienvenue dans DEMO !": "Welcome to DEMO!"
+"Bienvenue dans DEMO !": "Welcome to DEMO!",
+"Bienvenue dans la mine": "Welcome to the mine",
+"Bienvenue, barre du haut et réglages": "Welcome, top bar and settings"
 }

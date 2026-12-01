@@ -70,7 +70,7 @@ class GanttTest(unittest.TestCase):
     def test_01_country_skill_effort(self):
         tasks = {t["code"]: t for t in self.plan()["tasks"]}
         self.assertEqual((tasks["A"]["country"], tasks["B"]["country"], tasks["C"]["country"]), ("CA", "CH", "CH"))
-        self.assertEqual(tasks["A"]["skill"], "Mécanique")
+        self.assertEqual(tasks["A"]["skill"], "MECH")  # 0.60.138: a word of a competency of the grid becomes its code
         self.assertEqual((tasks["A"]["effort"], tasks["A"]["effort_auto"]), (160.0, True))  # 4 weeks x 40 h
         self.assertEqual((tasks["B"]["effort"], tasks["B"]["effort_auto"]), (50.0, False))
         self.assertEqual(tasks["FIN"]["effort"], 0.0)
@@ -118,7 +118,7 @@ class GanttTest(unittest.TestCase):
             text = resp.read().decode("utf-8-sig")
         head = text.splitlines()[0]
         self.assertIn("Owner,Country,Skill,Effort (h),Predecessors", head)
-        self.assertIn("B,,Prototype,,,CH,Firmware,50.0,A", text)
+        self.assertIn("B,,Prototype,,,CH,FW,50.0,A", text)
         with self.admin.opener.open(self.url + self.base + "/export.xlsx") as resp:
             book = xlsx.read(resp.read())
         self.assertEqual(book["Plan"][0][5:8], ["Country", "Skill", "Effort (h)"])
@@ -128,7 +128,7 @@ class GanttTest(unittest.TestCase):
         applied = self.admin.upload(self.base + "/import?dry_run=0", old.encode("utf-8"), filename="old.csv")
         self.assertTrue(applied["applied"], applied)
         tasks = {t["code"]: t for t in self.plan()["tasks"]}
-        self.assertEqual((tasks["B"]["country"], tasks["B"]["skill"], tasks["B"]["effort_hours"]), ("CH", "Firmware", 50.0))
+        self.assertEqual((tasks["B"]["country"], tasks["B"]["skill"], tasks["B"]["effort_hours"]), ("CH", "FW", 50.0))
         new = ("ID;Pays;Compétence;Task;Predecessors;Duration (wk)\nJ0;;;Lancement — Essai Gantt;;0\nA;CA;Mécanique;Concept;J0;4\n"
                "B;;;Prototype;A;2\nC;France;Achats;Achats;J0;1\nFIN;;;Fin;B, C;0\n")
         self.admin.upload(self.base + "/import?dry_run=0", new.encode("utf-8"), filename="new.csv")
@@ -138,26 +138,117 @@ class GanttTest(unittest.TestCase):
 
     def test_05_screen(self):
         manifest = (BASE_DIR / "core" / "modules.py").read_text("utf-8")
-        for name in ("plan_tools.js", "plan_grid.js", "plan_summary.js", "plan_edit.js"):
+        for name in ("plan_tools.js", "plan_grid.js", "plan_summary.js", "plan_edit.js", "plan_pick.js", "plan_pan.js",
+                     "plan_dialog.js", "plan_people.js"):
             self.assertIn("/js/exploration/" + name, manifest)
         code = {p.name: p.read_text("utf-8") for p in JS.glob("*.js")}
         for name, text in code.items():
             self.assertLess(len(text.splitlines()), 500, name)
             self.assertNotIn("innerHTML", text, name)
         everything = "\n".join(code.values())
-        for marker in ("0.60.137-country-flag", "0.60.137-fold", "0.60.137-fold-all", "0.60.137-meeting-view",
-                       "0.60.137-filters", "0.60.137-frozen-head", "0.60.137-pan", "0.60.137-critical-path",
-                       "0.60.137-synthesis", "0.60.137-synth-settings", "0.60.137-country", "0.60.137-skill",
-                       "0.60.137-effort", "0.60.137-title-width"):
+        # 0.60.138: one [new] per function, never on an element repeated on every line (the badge covered the grid)
+        for marker in ("0.60.137-fold-all", "0.60.137-meeting-view", "0.60.137-filters", "0.60.137-synthesis",
+                       "0.60.137-synth-settings", "0.60.137-country", "0.60.137-effort", "0.60.137-title-width",
+                       "0.60.138-pan-zoom", "0.60.138-fullscreen", "0.60.138-inline-edit", "0.60.138-critical-links",
+                       "0.60.138-assignee", "0.60.138-skills", "0.60.138-people", "0.60.138-gantt-window"):
             self.assertIn('"' + marker + '"', everything, marker)
         css = (BASE_DIR / "static" / "css" / "exploration.css").read_text("utf-8")
         for rule in (".ex-grid thead th { position: sticky; top: 0;", ".ex-grid .ex-left { position: sticky; left: 0;",
-                     ".ex-critical-line", ".ex-buffer", ".ex-pan-thumb"):
+                     ".ex-critical-line", ".ex-buffer", ".ex-pan-thumb", ".ex-grid thead th .ex-pan { position: sticky;",
+                     ".ex-page.ex-full { position: fixed;", ".ex-pop { position: fixed;"):
             self.assertIn(rule, css)
+        grid = (JS / "plan_grid.js").read_text("utf-8")
+        self.assertIn('p.end === t.start', grid)  # the staircase follows the driving links
+        self.assertIn('opts.open(t)', grid)  # a click on a bar opens the task
+        pan = (JS / "plan_pan.js").read_text("utf-8")  # full screen = only the Gantt (screen's full screen, or its window)
+        for text in ("requestFullscreen", "exitFullscreen", '"/full"', "fullscreenchange"):
+            self.assertIn(text, pan)
+        self.assertIn('ctx.view === "full"', (JS / "exploration.js").read_text("utf-8"))
         for code_ in countries.COUNTRIES:  # a local flag for every country (no emoji, no network)
             svg = (BASE_DIR / "static" / "img" / "flags" / (code_ + ".svg")).read_text("utf-8")
             self.assertTrue(svg.startswith("<svg") and "<text" not in svg and "http" not in svg.replace(
                 'xmlns="http://www.w3.org/2000/svg"', ""), code_)
+
+
+    def test_06_title_tags_and_several_countries(self):
+        """0.60.138 (D-O-151): [Ca] / [Sa] / [Ca+Sa] at the start of a title -> flags, the tag leaves the title."""
+        made = self.admin.post(self.base + "/tasks", {"code": "T1", "title": "[Ca+Sa] Essais conjoints", "duration_weeks": 1})
+        made2 = self.admin.post(self.base + "/tasks", {"code": "T2", "title": "[Sa] Revue suisse", "duration_weeks": 1,
+                                                       "country": "CA"})
+        tasks = {t["code"]: t for t in self.plan()["tasks"]}
+        self.assertEqual((tasks["T1"]["title"], tasks["T1"]["country"]), ("Essais conjoints", "CA, CH"))
+        self.assertEqual((tasks["T2"]["title"], tasks["T2"]["country"]), ("Revue suisse", "CA, CH"))
+        self.admin.patch(self.base + "/tasks/{}".format(made["id"]), {"title": "[ca] Essais"})
+        self.assertEqual({t["code"]: t for t in self.plan()["tasks"]}["T1"]["country"], "CA, CH")  # kept, CA added
+        self.assertEqual(countries.split_title("[Xy] Rien"), ([], "[Xy] Rien"))  # unknown tag: title unchanged
+        self.assertEqual(countries.split_title("[Ca]"), ([], "[Ca]"))  # a title that is only a tag stays
+        # The migration does the same for the titles already written (SQL only).
+        with db.connect() as conn:
+            conn.execute("UPDATE exploration_tasks SET title = '[Ca+Sa] Ancien', country = '' WHERE id = ?", (made2["id"],))
+            conn.executescript(countries.MIGRATION_SQL)
+            row = conn.execute("SELECT title, country FROM exploration_tasks WHERE id = ?", (made2["id"],)).fetchone()
+        self.assertEqual((row["title"], row["country"]), ("Ancien", "CA, CH"))
+        # Several countries share the effort of a task in the synthesis.
+        by = {g["code"]: g for g in self.plan()["summary"]["by_country"]}
+        self.assertEqual(by["CA"]["tasks"], 3)
+        for tid in (made["id"], made2["id"]):
+            self.admin.delete(self.base + "/tasks/{}".format(tid))
+
+    def test_07_skills_of_the_competency_grid(self):
+        plan = self.plan()
+        codes = [s["code"] for s in plan["skills"]]
+        self.assertTrue({"MECH", "PCB", "FW", "PWR", "TEST"} <= set(codes))
+        self.assertTrue(plan["skills"][0]["grid"])  # the grid of the Space first
+        task = next(t for t in plan["tasks"] if t["code"] == "C")
+        self.admin.patch(self.base + "/tasks/{}".format(task["id"]), {"skill": "pcb, Firmware, Achats, pcb"})
+        self.assertEqual({t["code"]: t for t in self.plan()["tasks"]}["C"]["skill"], "PCB, FW, Achats")
+        with self.assertRaises(ApiFailure):
+            self.admin.patch(self.base + "/tasks/{}".format(task["id"]), {"skill": ", ".join("S{}".format(i) for i in range(9))})
+
+    def test_08_assignee_list(self):
+        """0.60.138 (D-O-151): people without an account carry tasks; renaming renames, removing unassigns."""
+        with self.assertRaises(ApiFailure) as denied:
+            self.nora.post(self.base + "/people", {"name": "Équipe Lausanne"})
+        self.assertEqual(denied.exception.status, 403)
+        team = self.admin.post(self.base + "/people", {"name": "Équipe Lausanne", "country": "Suisse"})
+        with self.assertRaises(ApiFailure) as twin:
+            self.admin.post(self.base + "/people", {"name": "équipe lausanne"})
+        self.assertEqual(twin.exception.status, 409)
+        nora_id = next(m["id"] for m in self.plan()["members"] if m["username"] == "nora")
+        linked = self.admin.post(self.base + "/people", {"name": "Nora (atelier)", "user_id": nora_id})
+        tasks = {t["code"]: t for t in self.plan()["tasks"]}
+        fin = tasks["FIN"]  # no country: takes the assignee's
+        self.admin.patch(self.base + "/tasks/{}".format(fin["id"]), {"assignee_id": team["id"]})
+        self.admin.patch(self.base + "/tasks/{}".format(tasks["A"]["id"]), {"assignee_id": linked["id"]})
+        tasks = {t["code"]: t for t in self.plan()["tasks"]}
+        self.assertEqual((tasks["FIN"]["owner_name"], tasks["FIN"]["owner_id"], tasks["FIN"]["country"]), ("Équipe Lausanne", None, "CH"))
+        self.assertEqual((tasks["A"]["owner_id"], tasks["A"]["country"]), (nora_id, "CA"))  # the linked account follows up
+        self.nora.patch(self.base + "/tasks/{}".format(tasks["A"]["id"]), {"progress": 40})  # allowed: she owns it
+        self.admin.patch(self.base + "/people/{}".format(team["id"]), {"name": "Équipe EPFL"})
+        self.assertEqual({t["code"]: t for t in self.plan()["tasks"]}["FIN"]["owner_name"], "Équipe EPFL")
+        with self.assertRaises(ApiFailure):  # a person of another list
+            self.admin.patch(self.base + "/tasks/{}".format(fin["id"]), {"assignee_id": 99999})
+        listing = self.nora.get(self.base + "/people")
+        self.assertEqual({p["name"]: p["tasks"] for p in listing["people"]}, {"Équipe EPFL": 1, "Nora (atelier)": 1})
+        freed = self.admin.delete(self.base + "/people/{}".format(linked["id"]))
+        self.assertEqual(freed["tasks_unassigned"], 1)
+        tasks = {t["code"]: t for t in self.plan()["tasks"]}
+        self.assertEqual((tasks["A"]["assignee_id"], tasks["A"]["owner_id"]), (None, None))
+        # Import: an Owner that is no account joins the list, and the Excel export writes the names.
+        csv_text = ("ID;Task;Owner;Predecessors;Duration (wk)\nJ0;Lancement — Essai Gantt;;;0\nA;Concept;Fournisseur X;J0;4\n"
+                    "B;Prototype;Équipe EPFL;A;2\nC;Achats;;J0;1\nFIN;Fin;Équipe EPFL;B, C;0\n")
+        dry = self.admin.upload(self.base + "/import?dry_run=1", csv_text.encode("utf-8"), filename="p.csv")
+        self.assertIn("Fournisseur X", next(r["detail"] for r in dry["report"] if r["code"] == "A"))
+        self.assertNotIn("_new_person", dry["report"][0])
+        self.assertEqual(len(self.nora.get(self.base + "/people")["people"]), 1)  # the dry run wrote nothing
+        self.admin.upload(self.base + "/import?dry_run=0", csv_text.encode("utf-8"), filename="p.csv")
+        tasks = {t["code"]: t for t in self.plan()["tasks"]}
+        self.assertEqual((tasks["A"]["owner_name"], tasks["B"]["owner_name"]), ("Fournisseur X", "Équipe EPFL"))
+        self.assertEqual(tasks["B"]["country"], "CH")
+        with self.admin.opener.open(self.url + self.base + "/export.csv") as resp:
+            self.assertIn("Fournisseur X", resp.read().decode("utf-8-sig"))
+        spacecopy = (BASE_DIR / "core" / "spacecopy.py").read_text("utf-8")
+        self.assertIn('"exploration_people"', spacecopy)
 
 
 if __name__ == "__main__":

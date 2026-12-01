@@ -13,7 +13,7 @@ from core import db, uploads
 from core.errors import ApiError
 from core.files import RawFile
 
-from . import countries, plan, xlsx
+from . import countries, fields, people as people_mod, plan, xlsx
 
 # (header, key) -- key None = computed, exported only.
 COLUMNS = [("ID", "code"), ("Phase", "phase"), ("Task", "title"), ("Description", "description"),  # D-B-085: English
@@ -51,7 +51,7 @@ def _owner_label(task):
 # --------------------------------------------------------------------------
 # Export
 # --------------------------------------------------------------------------
-def _readme(project, start, people):
+def _readme(project, start, people, assignees=None):
     sheet = xlsx.Sheet("Lisez-moi")
     sheet.widths = {0: 26, 1: 90}
     sheet.add(("Plan d'exploration — {} ({})".format(project["name"], project["key"]), xlsx.TITLE))
@@ -67,10 +67,13 @@ def _readme(project, start, people):
         ("Phase", "Regroupement libre (ex. « Concept », « Conception préliminaire »). Les tasks d'une même phase "
                   "se suivent."),
         ("Task / Description", "Nom court et description générique du travail (niveau abstrait, pas de ticket)."),
-        ("Owner", "Identifiant ou nom d'un membre du projet (liste ci-dessous). Vide = non attribuée."),
-        ("Country", "Pays responsable de la task (code ou nom) : " + ", ".join(
-            "{} {}".format(c, n[0]) for c, n in countries.COUNTRIES.items()) + ". Son drapeau ouvre la ligne du Gantt."),
-        ("Skill", "Compétence principale demandée (texte court, ex. Mécanique, Firmware). Sert de filtre au Gantt."),
+        ("Owner", "Nom d'un assignee du plan ou d'un membre du projet (liste ci-dessous). Un autre nom est ajouté à la "
+                  "liste des assignees du plan. Vide = non attribuée."),
+        ("Country", "Pays responsable de la task (code ou nom), plusieurs séparés par des virgules (CA, CH) : " + ", ".join(
+            "{} {}".format(c, n[0]) for c, n in countries.COUNTRIES.items()) + ". Leurs drapeaux ouvrent la ligne du Gantt. "
+                    "Une étiquette au début du nom de la task — [Ca], [Sa], [Ca+Sa] — donne aussi le pays et quitte le nom."),
+        ("Skill", "Compétences demandées : codes de la grille des compétences de Diamond (PCB, FW, MECH…), plusieurs séparés "
+                  "par des virgules ; la plupart des tasks en ont une seule. Un autre mot est gardé tel quel."),
         ("Effort (h)", "Heures de travail estimées. Vide = durée × heures par semaine du plan (une personne à temps "
                        "plein). Sert à la synthèse effort et coût RH."),
         ("Predecessors", "ID des tasks qui doivent être finies avant de commencer, séparés par des virgules "
@@ -94,6 +97,8 @@ def _readme(project, start, people):
     sheet.add(("Possible Owners", xlsx.HEADER), ("Nom (identifiant)", xlsx.HEADER))
     for person in people:
         sheet.add(person["display_name"], person["username"])
+    for person in assignees or []:  # 0.60.138 (D-O-151): the plan's assignee list
+        sheet.add(person["name"], "assignee du plan" + (" · " + person["country"] if person["country"] else ""))
     return sheet
 
 
@@ -144,9 +149,8 @@ def export_xlsx(conn, project):
     names = [p["display_name"] for p in people]
     if names and len(",".join(names)) < 250:
         sheet.validations.append(("{0}2:{0}{1}".format(col["owner"], rows), names))
-    sheet.validations.append(("{0}2:{0}{1}".format(col["country"], rows), list(countries.COUNTRIES)))
     project_row = conn.execute("SELECT key, name FROM projects WHERE id = ?", (project["id"],)).fetchone()
-    return xlsx.write([sheet, _readme(project_row, start, people)])
+    return xlsx.write([sheet, _readme(project_row, start, people, fields.assignees(conn, project["id"]))])
 
 
 def export_csv(conn, project_id):
@@ -242,6 +246,7 @@ def _progress(text):
 
 def validate_rows(conn, project_id, rows):
     people = plan.members(conn, project_id)
+    extra = fields.extra(conn, project_id)  # 0.60.138 (D-O-151): assignee list and skills catalogue
     report, tasks, seen = [], [], set()
     for line, values in rows:
         entry = {"line": line, "code": values.get("code", ""), "title": values.get("title", ""), "detail": ""}
@@ -257,16 +262,21 @@ def validate_rows(conn, project_id, rows):
             body["duration_weeks"] = "1"
         if "progress" in body:
             body["progress"] = _progress(body["progress"])
-        owner = plan.find_member(people, values.get("owner", ""))
-        if owner is False:
-            warnings.append("Owner « {} » inconnu dans ce projet : laissé vide.".format(values["owner"]))
-            owner = None
+        # D-O-151: an Owner of the assignee list first, then a member's account; another name joins the list.
+        name = " ".join(str(values.get("owner") or "").split())
+        person = people_mod.find(extra["assignees"], name)
+        owner = person["user_id"] if person else plan.find_member(people, name)
+        new_person = None
+        if owner is False or (owner is None and name and not person):
+            new_person, owner = name[:80], None
+            warnings.append("Owner « {} » ajouté à la liste des assignees du plan.".format(new_person))
         try:
-            clean = plan.clean(body, people)
+            clean = plan.clean(body, people, None, extra)
         except ApiError as exc:
             report.append(dict(entry, action="refusée", detail=exc.message))
             continue
         clean["owner_id"] = owner
+        clean["assignee_id"] = person["id"] if person else None
         if not clean.get("title"):
             report.append(dict(entry, action="refusée", detail="Nom de task (colonne « Task ») manquant."))
             continue
@@ -274,11 +284,15 @@ def validate_rows(conn, project_id, rows):
             report.append(dict(entry, action="refusée", detail="ID {} en double dans le fichier.".format(clean["code"])))
             continue
         seen.add(clean["code"])
-        kept = tuple(k for k in OPTIONAL if k not in values)  # 0.60.137: an older file keeps country, skill, effort
+        kept = tuple(k for k in OPTIONAL if k not in values  # 0.60.137: an older file keeps country, skill, effort
+                     and not (k == "country" and clean.get("country")))  # 0.60.138: unless a [Ca] tag gave it
         clean = dict({"phase": "", "description": "", "start_date": None, "predecessors": "", "status": "todo",
                       "progress": 0, "note": "", "country": "", "skill": "", "effort_hours": None}, **clean)
+        if person and person["country"] and not clean["country"] and "country" not in values:
+            clean["country"] = person["country"]
         entry.update(code=clean["code"], title=clean.get("title", ""), detail=" ".join(warnings))
         entry["_kept"] = kept
+        entry["_new_person"] = new_person
         tasks.append((entry, clean))
         report.append(entry)
     return report, tasks
@@ -296,17 +310,20 @@ def import_plan(ctx, project_id, data, dry_run):
         problems.append("{} Correctif : corrigez la colonne Prédécesseurs.".format(exc))
     existing = {r["code"]: r for r in conn.execute("SELECT * FROM exploration_tasks WHERE project_id = ?",
                                                    (project_id,)).fetchall()}
-    fields = ("phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
-              "status", "progress", "note", "country", "skill", "effort_hours")
+    cols = ("phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
+            "status", "progress", "note", "country", "skill", "effort_hours", "assignee_id")
     for position, (entry, task) in enumerate(tasks):
         current = existing.get(task["code"])
+        task["_new_person"] = entry.pop("_new_person", None)  # kept out of the report
         for key in entry.pop("_kept", ()):
-            if current is not None:
+            if current is not None and not (key == "country" and not current[key] and task[key]):  # the assignee's
                 task[key] = current[key]
         if current is None:
             entry["action"] = "créée"
         else:
-            changed = [f for f in fields if current[f] != task[f]]
+            changed = [f for f in cols if current[f] != task[f]]
+            if task["_new_person"]:
+                changed.append("assignee_id")
             entry["action"] = "mise à jour" if changed or current["position"] != position else "inchangée"
             if changed:
                 entry["detail"] = (entry["detail"] + " Modifié : " + ", ".join(changed) + ".").strip()
@@ -326,14 +343,22 @@ def import_plan(ctx, project_id, data, dry_run):
         if code not in in_file:
             conn.execute("DELETE FROM exploration_tasks WHERE project_id = ? AND code = ?", (project_id, code))
     now = db.utc_now()
+    created = {}
+    for entry, task in tasks:  # D-O-151: the new names of the Owner column join the assignee list
+        name = task.pop("_new_person", None)
+        if name:
+            key = plan.norm(name)
+            if key not in created:
+                created[key] = people_mod.create(conn, project_id, {"name": name})
+            task["assignee_id"] = created[key]
     for position, (entry, task) in enumerate(tasks):
         current = existing.get(task["code"])
         if current is None:
             plan.insert(ctx, project_id, task, position)
         elif entry["action"] == "mise à jour":
             conn.execute("UPDATE exploration_tasks SET position = ?, {}, updated_by = ?, updated_at = ? WHERE id = ?"
-                         .format(", ".join("{} = ?".format(f) for f in fields)),
-                         (position,) + tuple(task[f] for f in fields) + (ctx.user["id"], now, current["id"]))
+                         .format(", ".join("{} = ?".format(f) for f in cols)),
+                         (position,) + tuple(task[f] for f in cols) + (ctx.user["id"], now, current["id"]))
     if start:
         plan.set_start(conn, project_id, start)
     plan.log(ctx, "exploration_import", project_id, summary)
