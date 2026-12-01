@@ -61,7 +61,7 @@
     return saved ? Math.max(TITLE_MIN, Math.min(TITLE_MAX, saved)) : (compact ? 340 : 210);
   }
   function setTitleWidth(compact, w) { save("exploration.title_w" + (compact ? ".meeting" : ""), Math.round(w)); }
-  function columns(edit, compact) {
+  function columns(edit, compact, money) {
     const all = [
       edit ? { key: "move", label: "Ordre", w: 66, meeting: true } : null,
       { key: "flag", label: "", w: edit ? 56 : 40, meeting: true, title: "Pays responsable" },
@@ -70,6 +70,8 @@
       { key: "owner", label: "Owner", w: edit ? 150 : 110 },
       { key: "skill", label: "Skill", w: edit ? 110 : 92 },
       { key: "duration", label: "Duration", w: 66 },
+      money ? { key: "effort", label: "Effort", w: 62, title: "Heures de la task (saisies, ou durée × heures par semaine)" } : null,
+      money ? { key: "cost", label: "Coût", w: 86, title: "Effort × taux horaire de son pays (Synthèse)" } : null,
       { key: "start", label: "Start", w: 72 },
       { key: "finish", label: "Finish", w: 72 },
       { key: "status", label: "Status", w: 106 },
@@ -94,6 +96,8 @@
       get compact() { return !!load("exploration.compact", false); },
       set compact(v) { save("exploration.compact", !!v); },
       get synthOpen() { return load("exploration.synth", false); },
+      get money() { return load("exploration.money", true); },  // 0.60.139: Effort and Coût columns
+      set money(v) { save("exploration.money", !!v); },
       set synthOpen(v) { save("exploration.synth", !!v); },
       active() { return !!(filters.country || filters.owner || filters.skill || filters.view !== "all"); },
       clear() { Object.assign(filters, { country: "", owner: "", skill: "", view: "all" }); },
@@ -143,6 +147,7 @@
         [["-", "Sans skill"]])),
       sel("Afficher", "view", VIEWS),
       st.active() ? el("span", { class: "ex-chip" }, shown + " / " + tasks.length + " task(s)") : null,
+      EX.grid ? EX.grid.total(tasks.filter((t) => matches(t, f)), data, "ex-chip ex-chip-total", f.country) : null,  // 0.60.139
       st.active() ? el("button", { type: "button", class: "link-btn", disabled: !!disabled,
         onclick: () => { st.clear(); onChange(); } }, "Effacer les filtres") : null);
   }

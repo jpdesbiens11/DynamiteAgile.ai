@@ -251,5 +251,43 @@ class GanttTest(unittest.TestCase):
         self.assertIn('"exploration_people"', spacecopy)
 
 
+    def test_09_rate_per_country(self):
+        """0.60.139 (D-O-152): Switzerland 160 $/h, Canada 110 $/h, the plan's rate for the rest; each line its cost."""
+        with self.assertRaises(ApiFailure) as denied:
+            self.nora.put(self.base + "/plan/settings", {"country_rates": {"CA": 1}})
+        self.assertEqual(denied.exception.status, 403)
+        with self.assertRaises(ApiFailure) as bad:
+            self.admin.put(self.base + "/plan/settings", {"country_rates": {"Atlantide": 5}})
+        self.assertEqual(bad.exception.status, 400)
+        saved = self.admin.put(self.base + "/plan/settings", {"hourly_rate": 100, "country_rates": {"CA": "110", "Suisse": 160, "US": ""}})
+        self.assertEqual(saved["settings"]["country_rates"], {"CA": 110.0, "CH": 160.0})
+        tasks = {t["code"]: t for t in self.plan()["tasks"]}
+        both = self.admin.post(self.base + "/tasks", {"code": "X1", "title": "Commune", "duration_weeks": 1, "country": "CA, CH"})
+        plain = self.admin.post(self.base + "/tasks", {"code": "X2", "title": "Sans pays", "duration_weeks": 1})
+        plan = self.plan()
+        tasks = {t["code"]: t for t in plan["tasks"]}
+        self.assertEqual((tasks["X1"]["effort"], tasks["X1"]["cost"], tasks["X1"]["rate"]), (40.0, 20 * 110 + 20 * 160.0, 135.0))
+        self.assertEqual((tasks["X2"]["cost"], tasks["X2"]["rate"]), (4000.0, 100.0))
+        self.assertEqual(tasks["FIN"]["cost"], 0.0)  # a milestone
+        sm = plan["summary"]
+        self.assertEqual(sm["cost"], round(sum(t["cost"] for t in plan["tasks"]), 2))  # the total is the sum of the lines
+        by = {g["code"]: g for g in sm["by_country"]}
+        self.assertEqual((by["CH"]["rate"], by["CA"]["rate"], by[""]["rate"]), (160.0, 110.0, 100.0))
+        self.assertEqual(round(by["CH"]["hours"] * 160, 2), by["CH"]["cost"])
+        self.assertTrue(sm["priced"])
+        with self.admin.opener.open(self.url + self.base + "/export.csv") as resp:
+            text = resp.read().decode("utf-8-sig")
+        self.assertTrue(text.splitlines()[0].endswith(",Status Note,HR Cost"))
+        self.assertIn(",5400.0", text)
+        with self.admin.opener.open(self.url + self.base + "/export.xlsx") as resp:
+            book = xlsx.read(resp.read())
+        self.assertIn(["Hourly Rate CH", "160 CHF/h (Suisse)"], [r[:2] for r in book["Lisez-moi"]])
+        for t in (both, plain):
+            self.admin.delete(self.base + "/tasks/{}".format(t["id"]))
+        js = (JS / "plan_grid.js").read_text("utf-8") + (JS / "plan_summary.js").read_text("utf-8")
+        for text in ("country_rates", "0.60.139-country-rate", "ex-phase-total"):
+            self.assertIn(text, js)
+
+
 if __name__ == "__main__":
     unittest.main()

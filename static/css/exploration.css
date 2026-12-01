@@ -276,3 +276,9 @@ html[data-term] .ex-page.ex-full { background: #010409; }
 .ex-page.ex-full .ex-not-full { display: none; }
 .ex-page.ex-full .ex-toolbar { gap: .5rem; }
 html.ex-full-doc, html.ex-full-doc body { overflow: hidden; }
+/* 0.60.139 (D-O-152): hours and cost of each line, of each phase, of what is shown; a rate per country. */
+.ex-c-effort, .ex-c-cost { font-size: .8rem; text-align: right; font-variant-numeric: tabular-nums; }
+.ex-auto { color: var(--muted); }
+.ex-phase-total { margin-left: auto; padding-right: .5rem; font-size: .76rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ex-chip-total { font-variant-numeric: tabular-nums; }
+.ex-rate-label { display: inline-flex; align-items: center; gap: .2rem; }

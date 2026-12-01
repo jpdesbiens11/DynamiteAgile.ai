@@ -7,8 +7,12 @@ its successors (the plan finish for a task nobody waits for); its slack is late 
 Effort of a task: its own `effort_hours`, otherwise duration (weeks) x the plan's hours per week (one person full
 time). Milestones weigh nothing. HR cost = effort x the plan's average hourly rate; both contingencies are
 percentages of the plan settings (schedule: of the plan duration, added after the finish; cost: of the HR cost).
+0.60.139 (D-O-152): an hourly rate per country (JP: Switzerland 160 $/h, Canada 110 $/h -- one rate skewed the plan);
+the plan's rate is the default (a task without a country, a country without its own rate). Each task carries its
+cost: its effort shared equally between its countries, each share at its country's rate; every total adds them up.
 """
 import datetime as dt
+import json
 
 from core.errors import ApiError
 
@@ -57,6 +61,11 @@ def read_settings(conn, project_id):
     keys = row.keys() if row else []
     out = {k: (float(row[k]) if row and k in keys and row[k] is not None else d) for k, (d, _lo, _hi) in SETTINGS.items()}
     out["currency"] = row["currency"] if row and "currency" in keys and row["currency"] else "CAD"
+    try:
+        rates = json.loads(row["country_rates"]) if row and "country_rates" in keys and row["country_rates"] else {}
+    except ValueError:
+        rates = {}
+    out["country_rates"] = {c: float(v) for c, v in rates.items() if c in countries.COUNTRIES and v is not None}
     return out
 
 
@@ -76,7 +85,31 @@ def clean_settings(body):
         if currency not in CURRENCIES:
             raise ApiError(400, "Devise inconnue. Correctif : " + ", ".join(CURRENCIES) + ".")
         out["currency"] = currency
+    if "country_rates" in body:  # {code or name: rate, or "" / None to use the plan's rate}
+        given = body.get("country_rates")
+        if not isinstance(given, dict):
+            raise ApiError(400, "Taux par pays : un objet {pays: taux} est attendu.")
+        rates = {}
+        for name, raw in given.items():
+            code = countries.country_key(name)
+            if not code:
+                raise ApiError(400, "Taux par pays : pays inconnu « {} ».".format(name))
+            if raw in (None, ""):
+                continue
+            try:
+                value = round(float(str(raw).replace(",", ".").strip()), 2)
+            except ValueError:
+                raise ApiError(400, "Taux de {} : un nombre est attendu.".format(code))
+            if not 0 <= value <= SETTINGS["hourly_rate"][2]:
+                raise ApiError(400, "Taux de {} : entre 0 et {:g}.".format(code, SETTINGS["hourly_rate"][2]))
+            rates[code] = value
+        out["country_rates"] = json.dumps(dict(sorted(rates.items())))
     return out
+
+
+def rate_of(code, settings):
+    """Hourly rate of a country: its own, otherwise the plan's (default) rate."""
+    return settings.get("country_rates", {}).get(code or "", settings["hourly_rate"])
 
 
 def effort(task, settings):
@@ -88,28 +121,34 @@ def effort(task, settings):
 
 def summary(tasks, start, settings):
     """Totals for the folding « Synthèse » panel at the top of the Gantt."""
-    rate = settings["hourly_rate"]
+    groups = {}
     for t in tasks:
         t["effort"] = round(effort(t, settings), 1)
         t["effort_auto"] = t.get("effort_hours") in (None, "")
+        # 0.60.138-139 (D-O-151/152): a task of several countries shares its effort equally, each share at its rate
+        codes = countries.codes(t.get("country")) or [""]
+        cost = 0.0
+        for code in codes:
+            share = t["effort"] / len(codes)
+            g = groups.setdefault(code, {"code": code, "tasks": 0, "hours": 0.0, "cost": 0.0})
+            g["tasks"] += 1
+            g["hours"] += share
+            g["cost"] += share * rate_of(code, settings)
+            cost += share * rate_of(code, settings)
+        t["cost"] = round(cost, 2)
+        t["rate"] = round(cost / t["effort"], 2) if t["effort"] else rate_of(codes[0], settings)
     hours = sum(t["effort"] for t in tasks)
     first = min([dt.date.fromisoformat(t["start"]) for t in tasks] + [start])
     finish = max([dt.date.fromisoformat(t["end"]) for t in tasks] + [start])
     span = (finish - first).days
     buffer = round(span * settings["contingency_pct"] / 100)
-    cost = hours * rate
-    groups = {}
-    for t in tasks:  # 0.60.138 (D-O-151): a task of several countries shares its effort equally between them
-        codes = countries.codes(t.get("country")) or [""]
-        for code in codes:
-            g = groups.setdefault(code, {"code": code, "tasks": 0, "hours": 0.0})
-            g["tasks"] += 1
-            g["hours"] += t["effort"] / len(codes)
+    cost = sum(t["cost"] for t in tasks)
     by_country = sorted(groups.values(), key=lambda g: (g["code"] == "", -g["hours"]))
     for g in by_country:
         g["label"] = countries.label(g["code"]) or "Sans pays"
         g["hours"] = round(g["hours"], 1)
-        g["cost"] = round(g["hours"] * rate, 2)
+        g["cost"] = round(g["cost"], 2)
+        g["rate"] = rate_of(g["code"], settings)
     critical = [t for t in tasks if t.get("critical")]
     return {"hours": round(hours, 1), "person_weeks": round(hours / settings["hours_per_week"], 1),
             "cost": round(cost, 2), "cost_contingency": round(cost * settings["cost_contingency_pct"] / 100, 2),
@@ -118,4 +157,5 @@ def summary(tasks, start, settings):
             "buffer_days": buffer, "buffer_weeks": round(buffer / 7, 1),
             "finish_with_contingency": (finish + dt.timedelta(days=buffer)).isoformat(),
             "weeks_with_contingency": round((span + buffer) / 7, 1),
-            "critical_count": len(critical), "by_country": by_country}
+            "critical_count": len(critical), "by_country": by_country,
+            "priced": bool(settings["hourly_rate"] or any(settings.get("country_rates", {}).values()))}

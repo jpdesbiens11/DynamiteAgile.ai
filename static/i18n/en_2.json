@@ -1,7 +1,4 @@
 {
-"Bilan Build-Measure-Learn (persévérer ou pivoter)": "Build-Measure-Learn review (persevere or pivot)",
-"Bilan d'ensemble, points forts, axes de progrès…": "Overall review, strengths, areas for improvement…",
-"Bilan de puissance avec une marge d'au moins 20 % sur chaque rail d'alimentation": "Power budget with a margin of at least 20% on each supply rail",
 "Bilan du MVP 0 : persévérer ou pivoter": "MVP 0 review: persevere or pivot",
 "Bilan du MVP 1 : persévérer ou pivoter": "MVP 1 review: persevere or pivot",
 "Bilan du MVP 2": "MVP 2 review",
@@ -148,6 +145,7 @@
 "Calcul ou FEA (finite element analysis) des pièces chargées, drop et shock compris": "Finite-element calculation or simulation of loaded parts, including drop and impact cases",
 "Calcul ou simulation par éléments finis des pièces chargées, cas de chute et de choc compris": "Finite-element calculation or simulation of loaded parts, including drop and impact cases",
 "Calcul thermique, règle de conception de 1 cm² par watt": "Thermal calculation, design rule of 1 cm² per watt",
+"Calculé : durée × heures par semaine": "Computed: duration × hours per week",
 "Calculés (formules) : ignorés à l'import, recalculés par l'interface.": "Computed (formulas): ignored on import, recomputed by the interface.",
 "Cale d'épaisseur": "Feeler shim",
 "Cale de 2,0 mm, réglage à la main": "2.0 mm shim, set by hand",
@@ -583,6 +581,7 @@
 "Colonnes": "Columns",
 "Colonnes (options)": "Columns (options)",
 "Colonnes : ": "Columns: ",
+"Colonnes Effort et Coût de chaque task, totaux par phase": "Effort and Cost columns of each task, totals per phase",
 "Color, gloss et texture fixés par des master samples et des appearance tolerances": "Hue, gloss and texture set by master samples and appearance tolerances",
 "Combien coûte le produit, et combien coûte le projet. Les NRE (coûts uniques : outillage, moules, essais, certification, gabarits…), le coût de chaque pièce en prototype puis en production, le temps de l'équipe (heures de Timesheet) : le budget se calcule seul. La synthèse est la page à montrer aux investisseurs ou au département.": "How much the product costs, and how much the project costs. NRE (one-time costs: tooling, molds, tests, certification, fixtures…), the cost of each part in prototype then in production, the team's time (Timesheet hours): the budget calculates itself. The summary is the page to show to investors or the department.",
 "Combien d'idées viser ?": "How many ideas to aim for?",
@@ -901,6 +900,7 @@
 "Couverture des fonctions": "Function coverage",
 "Couverture des sensors": "Sensor coverage",
 "Couverture des sensors (bench)": "Sensor coverage (bench)",
+"Coût": "Cost",
 "Coût (DTC)": "Cost (DTC)",
 "Coût RH": "HR cost",
 "Coût complet = pièces + NRE répartis sur le volume. Le programme = NRE + volume × pièces.": "Full cost = parts + NRE spread over the volume. The program = NRE + volume × parts.",
@@ -1424,9 +1424,11 @@
 "Effacer les prix de cette pièce": "Clear the prices of this part",
 "Effacer les prix de « ": "Clear the prices of “",
 "Effacer « ": "Clear “",
+"Effort et coût RH (taux de chaque pays)": "Effort and HR cost (rate of each country)",
 "Effort hors limites (0 à 100 000 h).": "Effort out of range (0 to 100,000 h).",
 "Effort invalide. Correctif : un nombre d'heures, ou vide (durée x heures par semaine).": "Invalid effort. Fix: a number of hours, or empty (duration x hours per week).",
 "Effort total": "Total effort",
+"Effort × taux horaire de son pays (Synthèse)": "Effort × hourly rate of its country (Synthesis)",
 "Electrical Safety": "Electrical safety",
 "Electronics and Software": "Electronics and software",
 "Electronics enclosure avec joint": "Electronics enclosure with seal",
@@ -1452,5 +1454,6 @@
 "Empreinte SHA-256 : ": "SHA-256 fingerprint: ",
 "Empreinte SHA-256 de la révision": "SHA-256 fingerprint of the revision",
 "Empreinte SHA-256 du fichier de données différente de la fiche : fichier modifié.": "SHA-256 fingerprint of the data file differs from the record: file modified.",
-"En attente : relancer ce qui dort (ECN au CCB, questions sans réponse, fournisseurs).": "Waiting: chase what is sleeping (ECNs at the CCB, unanswered questions, suppliers)."
+"En attente : relancer ce qui dort (ECN au CCB, questions sans réponse, fournisseurs).": "Waiting: chase what is sleeping (ECNs at the CCB, unanswered questions, suppliers).",
+"En attente du client": "Waiting for the customer"
 }

@@ -19,7 +19,8 @@
     holder.style.minHeight = holder.offsetHeight + "px";  // the page keeps its place while the grid is redrawn
     clear(holder);
     const { data, tasks, scale, st, edit } = opts;
-    const cols = EX.columns(edit, st.compact);
+    const cols = EX.columns(edit, st.compact, st.money);
+    const cur = (data.settings || {}).currency;
     const template = cols.map((c) => c.w + "px").join(" ");
     const leftW = cols.reduce((n, c) => n + c.w, 0) + 12;
     const r = G.range(data.tasks, data.start_date, data.today, data.summary);
@@ -56,6 +57,7 @@
             el("span", { class: "muted" }, " · " + (shown.length === members.length ? members.length : shown.length + " / " + members.length)),
             flags.length ? el("span", { class: "ex-phase-flags" }, flags.map((c) => EX.flag(c, EX.countryName(data, c)))) : null,
             crit ? el("span", { class: "ex-crit-tag", title: "Cette phase porte des tasks du chemin critique" }, "critique") : null,
+            st.money ? total(shown, data, "ex-phase-total", st.filters.country) : null,  // 0.60.139: what the phase shows
             opts.phaseTools(phase, t))),
           el("td", { class: "ex-gantt-cell" }, G.phaseBar(members, r, scale)));
         rows.push(opts.wrapRow(phaseRow, null, phase));
@@ -90,6 +92,23 @@
     pan.sync();
     holder.style.minHeight = "";
     return { scroll, r, leftW, pan };
+  }
+
+  /* « Σ 120 h · 15 400 $ » of a group of tasks (a phase, what the filters show). With a country filter, only that
+     country's share of a task of several countries, at that country's rate (the synthesis gives the same numbers). */
+  function total(list, data, cls, country) {
+    const s = data.settings || {};
+    const one = country && country !== "-" ? country : null;
+    const rate = one ? ((s.country_rates || {})[one] ?? s.hourly_rate ?? 0) : 0;
+    let hours = 0, cost = 0;
+    list.forEach((t) => {
+      if (!one) { hours += t.effort || 0; cost += t.cost || 0; return; }
+      const codes = EX.list(t.country);
+      const share = (t.effort || 0) / Math.max(1, codes.length);
+      hours += share; cost += share * rate;
+    });
+    return el("span", { class: cls, title: one ? "Part de " + EX.countryName(data, one) + " (taux de ce pays)" : "Effort et coût RH (taux de chaque pays)" },
+      "Σ " + EX.num(hours, 0) + " h" + (cost ? " · " + EX.money(cost, s.currency) : ""));
   }
 
   /* Handle on the right edge of the « Task » title: drag to widen or narrow the task name column (per browser). */
@@ -157,5 +176,5 @@
     canvas.append(overlay);
   }
 
-  EX.grid = { draw, fmt };
+  EX.grid = { draw, fmt, total };
 })();
