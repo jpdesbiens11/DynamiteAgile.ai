@@ -13,14 +13,14 @@ from core import db, uploads
 from core.errors import ApiError
 from core.files import RawFile
 
-from . import countries, fields, people as people_mod, plan, xlsx
+from . import countries, critical, fields, people as people_mod, plan, xlsx
 
 # (header, key) -- key None = computed, exported only.
 COLUMNS = [("ID", "code"), ("Phase", "phase"), ("Task", "title"), ("Description", "description"),  # D-B-085: English
            ("Owner", "owner"), ("Country", "country"), ("Skill", "skill"), ("Effort (h)", "effort_hours"),  # 0.60.137
            ("Predecessors", "predecessors"), ("Duration (wk)", "duration_weeks"),
            ("Start No Earlier Than", "start_date"), ("Start", None), ("Finish", None), ("Status", "status"),
-           ("Progress (%)", "progress"), ("Status Note", "note")]
+           ("Progress (%)", "progress"), ("Status Note", "note"), ("HR Cost", None)]  # 0.60.139: computed
 ALIASES = {
     "code": ["id", "code", "no", "n°", "#"],
     "phase": ["phase", "lot", "etape", "workstream", "groupe"],
@@ -51,13 +51,17 @@ def _owner_label(task):
 # --------------------------------------------------------------------------
 # Export
 # --------------------------------------------------------------------------
-def _readme(project, start, people, assignees=None):
+def _readme(project, start, people, assignees=None, settings=None):
     sheet = xlsx.Sheet("Lisez-moi")
     sheet.widths = {0: 26, 1: 90}
     sheet.add(("Plan d'exploration — {} ({})".format(project["name"], project["key"]), xlsx.TITLE))
     sheet.add("Exporté le", (dt.date.today(), xlsx.DATE))
     sheet.add()
     sheet.add(("Plan Start", xlsx.HEADER), (start, xlsx.DATE))
+    if settings:  # 0.60.139 (D-O-152): the rates of the HR Cost column
+        sheet.add(("Default Hourly Rate", xlsx.HEADER), "{:g} {}/h".format(settings["hourly_rate"], settings["currency"]))
+        for code, rate in sorted(settings.get("country_rates", {}).items()):
+            sheet.add(("Hourly Rate " + code, xlsx.HEADER), "{:g} {}/h ({})".format(rate, settings["currency"], countries.label(code)))
     sheet.add()
     rules = [
         ("Principe", "Une ligne = une task du plan. La feuille « Plan » est le plan complet : à l'import, les tasks "
@@ -84,6 +88,8 @@ def _readme(project, start, people, assignees=None):
         ("Status", " / ".join(STATUS_LABELS) + "."),
         ("Progress (%)", "0 à 100. « Done » vaut 100."),
         ("Status Note", "Texte court (500 caractères) mis à jour par l'owner."),
+        ("HR Cost", "Calculé (ignoré à l'import) : effort × taux horaire du pays de la task (partagé à parts égales entre "
+                    "ses pays) ; taux par pays et taux par défaut réglés dans la Synthèse du plan."),
         ("Colonnes semaines", "Le Gantt : barre violette = planifiée, verte = terminée, rouge = en retard, "
                               "orange = milestone. Ne pas y saisir de données."),
         ("Pour un agent IA", "Garder exactement ces en-têtes (l'ordre peut changer), une task par ligne, dates "
@@ -104,6 +110,8 @@ def _readme(project, start, people, assignees=None):
 
 def export_xlsx(conn, project):
     start, tasks = plan.load(conn, project["id"])
+    settings = critical.read_settings(conn, project["id"])
+    critical.summary(tasks, start, settings)  # 0.60.139 (D-O-152): effort and cost of each task
     people = plan.members(conn, project["id"])
     week0 = start - dt.timedelta(days=start.weekday())
     last = max([dt.date.fromisoformat(t["end"]) for t in tasks] + [start + dt.timedelta(weeks=12)])
@@ -126,10 +134,10 @@ def export_xlsx(conn, project):
                   {"f": "MAX({})".format(",".join(refs)), "v": xlsx.date_serial(begin), "s": xlsx.DATE},
                   {"f": "{0}{2}+ROUND({1}{2}*7,0)".format(col["Start"], col["duration_weeks"], r),
                    "v": xlsx.date_serial(end), "s": xlsx.DATE},
-                  t["status_label"], t["progress"], (t["note"], xlsx.WRAP))
+                  t["status_label"], t["progress"], (t["note"], xlsx.WRAP), t["cost"])
     n = len(tasks) + 1
     sheet.widths = {0: 7, 1: 18, 2: 38, 3: 48, 4: 20, 5: 9, 6: 16, 7: 10, 8: 14, 9: 10, 10: 12, 11: 11, 12: 11,
-                    13: 11, 14: 12, 15: 30}
+                    13: 11, 14: 12, 15: 30, 16: 12}
     sheet.widths.update({FIRST_WEEK_COL + w: 3.2 for w in range(weeks)})
     sheet.freeze = "D2"
     sheet.landscape_fit = True
@@ -150,18 +158,19 @@ def export_xlsx(conn, project):
     if names and len(",".join(names)) < 250:
         sheet.validations.append(("{0}2:{0}{1}".format(col["owner"], rows), names))
     project_row = conn.execute("SELECT key, name FROM projects WHERE id = ?", (project["id"],)).fetchone()
-    return xlsx.write([sheet, _readme(project_row, start, people, fields.assignees(conn, project["id"]))])
+    return xlsx.write([sheet, _readme(project_row, start, people, fields.assignees(conn, project["id"]), settings)])
 
 
 def export_csv(conn, project_id):
-    _, tasks = plan.load(conn, project_id)
+    start, tasks = plan.load(conn, project_id)
+    critical.summary(tasks, start, critical.read_settings(conn, project_id))
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\r\n")
     writer.writerow([h for h, _ in COLUMNS])
     for t in tasks:
         writer.writerow([t["code"], t["phase"], t["title"], t["description"], _owner_label(t), t["country"],
                          t["skill"], t["effort_hours"] if t["effort_hours"] is not None else "", ", ".join(t["predecessors"]), t["duration_weeks"], t["start_date"] or "", t["start"],
-                         t["end"], t["status_label"], t["progress"], t["note"]])
+                         t["end"], t["status_label"], t["progress"], t["note"], t["cost"]])
     return out.getvalue()
 
 

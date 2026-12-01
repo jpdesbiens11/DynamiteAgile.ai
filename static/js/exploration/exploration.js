@@ -146,6 +146,10 @@
       title: "Cache les colonnes de détail : drapeau, ID et nom de la task seulement, pour les réunions",
       "data-new": "0.60.137-meeting-view", onclick: () => { st.compact = !st.compact; meetingBtn.classList.toggle("btn-primary", st.compact);
         meetingBtn.setAttribute("aria-pressed", String(st.compact)); draw(); } }, "▤ Vue réunion");
+    const moneyBtn = el("button", { type: "button", class: "btn btn-small" + (st.money ? " btn-primary" : ""), "aria-pressed": String(st.money),
+      title: "Colonnes Effort et Coût de chaque task, totaux par phase", "data-new": "0.60.139-money-columns",
+      onclick: () => { st.money = !st.money; moneyBtn.classList.toggle("btn-primary", st.money); moneyBtn.setAttribute("aria-pressed", String(st.money)); draw(); } },
+    "h · $");
     const foldBtns = el("span", { class: "ex-fold-all" },
       el("button", { type: "button", class: "btn btn-small", disabled: editMode, "data-new": "0.60.137-fold-all",
         onclick: () => { st.foldAll(phases()); draw(); } }, "Replier les phases"),
@@ -158,7 +162,7 @@
       el("label", { class: "ex-inline ex-not-full" }, "Plan Start", start),
       el("label", { class: "ex-inline" }, "Échelle", scaleSel),
       el("label", { class: "check" }, mineBox, "Mes tasks"),
-      meetingBtn, foldBtns, fullBtn, windowBtn,
+      meetingBtn, moneyBtn, foldBtns, fullBtn, windowBtn,
       el("span", { class: "ex-spacer" }), editBtn,
       el("a", { class: "btn ex-not-full", href: base(ctx) + "/export.xlsx", download: "" }, "Exporter Excel"),
       data.can_admin ? el("a", { class: "btn ex-not-full", href: "#/exploration/" + ctx.key + "/transfer" }, "Importer…") : null,
@@ -190,6 +194,9 @@
         owner: t.owner_name || el("span", { class: "muted" }, "—"),
         skill: EX.skills(data, t.skill, true),
         duration: Number(t.duration_weeks) === 0 ? el("span", { title: "Milestone" }, "◆") : t.duration_weeks + " sem.",
+        effort: el("span", { class: t.effort_auto ? "ex-auto" : null, title: t.effort_auto ? "Calculé : durée × heures par semaine"
+          : "Saisi sur la task" }, EX.num(t.effort, 0) + " h"),
+        cost: el("span", { title: EX.num(t.effort, 1) + " h × " + EX.num(t.rate, 2) + " /h" }, t.cost ? EX.money(t.cost, (data.settings || {}).currency) : "—"),
         start: el("span", { title: fmt(t.start) }, short(t.start)),
         finish: el("span", { class: t.late ? "ex-late-text" : null, title: fmt(t.end) }, short(t.end)),
         status: statusControl(ctx, t, reload),

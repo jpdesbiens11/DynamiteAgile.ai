@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.138
+# Journal de mise à jour — 0.60.139
+
+- **Version :** 0.60.138 → 0.60.139 (2026-12-01)
+- **Changements :**
+  1. **Exploration : un taux horaire par pays, et les heures et le coût de chaque task** (D-O-152).
+- **Base de données :** migration exploration 6 (additive : `exploration_plans.country_rates`).
+- **Champs [new] :** `0.60.139-country-rate`, `0.60.139-money-columns`.
+- **Tests :** `tests/test_exploration_gantt.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.138
 
 - **Version :** 0.60.137 → 0.60.138 (2026-12-01)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** migration exploration 4 (données : étiquettes [Ca] / [Sa] / [Ca+Sa] au début des titres → pays, étiquette retirée du titre) et 5 (additive : table `exploration_people`, colonne `exploration_tasks.assignee_id`).
 - **Champs [new] :** `0.60.138-pan-zoom`, `0.60.138-fullscreen`, `0.60.138-inline-edit`, `0.60.138-critical-links`, `0.60.138-assignee`, `0.60.138-skills`, `0.60.138-people`, `0.60.138-gantt-window`.
 - **Tests :** `tests/test_exploration_gantt.py`, `tests/test_exploration.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.137
 

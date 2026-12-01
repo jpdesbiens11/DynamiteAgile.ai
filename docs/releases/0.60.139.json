@@ -1,0 +1,54 @@
+{
+  "version": "0.60.139",
+  "date": "2026-12-01",
+  "summary": {
+    "fr": "Exploration : un taux horaire par pays (ex. CA 110 $/h, Suisse 160 $/h) ; chaque task a ses heures et son coût, totaux par phase et de ce qui est affiché.",
+    "en": "Exploration: an hourly rate per country (e.g. CA 110 $/h, Switzerland 160 $/h); each task has its hours and cost, totals per phase and of what is shown."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Exploration : un taux horaire par pays, et les heures et le coût de chaque task",
+      "why": "Un seul taux moyen faussait le coût d'une équipe répartie entre deux pays. La Synthèse prend maintenant un taux par pays (par exemple Canada 110 $/h, Suisse 160 $/h), le taux par défaut servant aux tasks sans pays. Chaque ligne du Gantt montre ses heures et son coût au taux de son pays (une task partagée entre deux pays partage ses heures à parts égales) ; chaque phase et la barre des filtres en font le total, et le filtre d'un pays donne sa part. L'export Excel / CSV ajoute la colonne HR Cost. Migration exploration 6 (additive).",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.139.json",
+        "modules/exploration/__init__.py",
+        "modules/exploration/critical.py",
+        "modules/exploration/transfer.py",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "static/css/exploration.css",
+        "static/i18n/en_1.json",
+        "static/i18n/en_2.json",
+        "static/i18n/en_3.json",
+        "static/i18n/en_4.json",
+        "static/i18n/en_5.json",
+        "static/i18n/en_6.json",
+        "static/js/exploration/exploration.js",
+        "static/js/exploration/plan_dialog.js",
+        "static/js/exploration/plan_grid.js",
+        "static/js/exploration/plan_summary.js",
+        "static/js/exploration/plan_tools.js",
+        "tests/test_exploration_gantt.py",
+        "tests/test_open_v060.py"
+      ]
+    }
+  ]
+}

@@ -75,6 +75,10 @@ MIGRATIONS = [
         CREATE INDEX idx_exploration_people_project ON exploration_people(project_id, position);
         ALTER TABLE exploration_tasks ADD COLUMN assignee_id INTEGER REFERENCES exploration_people(id) ON DELETE SET NULL;
     """),
+    (6, """
+        -- 0.60.139 (D-O-152): an hourly rate per country, {"CA": 110, "CH": 160}; the plan's rate stays the default.
+        ALTER TABLE exploration_plans ADD COLUMN country_rates TEXT NOT NULL DEFAULT '{}';
+    """),
 ]
 
 

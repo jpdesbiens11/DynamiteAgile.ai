@@ -1,4 +1,5 @@
 {
+"Un flux relie deux éléments différents. Correctif : choisissez une autre cible.": "A flow connects two different elements. Fix: choose another target.",
 "Un fournisseur doit répondre ? Ticket à votre nom intitulé « Waiting For — réponse Supplier X », échéance = relance.": "A supplier must reply? A ticket in your name titled “Waiting For — Supplier X reply”, due date = follow-up.",
 "Un gabarit éprouvé : chaque exigence a sa raison, sa source et son critère d'acceptation.": "A proven template: each requirement has its rationale, its source and its acceptance criterion.",
 "Un gros sujet (ex. « Sous-système de chauffage »), découpé en Stories et Tasks.": "A big topic (e.g. “Heating subsystem”), split into Stories and Tasks.",

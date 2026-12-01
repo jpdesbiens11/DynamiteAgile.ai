@@ -173,6 +173,9 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.139** (2026-12-01) : Exploration — **taux horaire par pays** (D-O-152, migration exploration 6 `exploration_plans.country_rates`,
+  `critical.rate_of`) : CA 110 $/h, CH 160 $/h, taux par défaut pour le reste ; chaque task a son coût (effort partagé entre ses pays, chaque part
+  au taux de son pays), colonnes Effort et Coût (« h · $ »), totaux par phase et de ce qui est affiché (part d'un pays filtré), colonne HR Cost à l'export.
 - **0.60.138** (2026-12-01) : Exploration — **Gantt utilisable au quotidien** (D-O-151) : [Ca] / [Sa] / [Ca+Sa] au début d'un titre →
   drapeaux, l'étiquette quitte le titre (migration exploration 4, `countries.split_title`) ; plusieurs pays et plusieurs skills par task
   (compétences de la grille de Diamond avec leurs icônes, `fields.py`) ; liste des **Assignees** du plan (`people.py`, `#/exploration/KEY/people`,

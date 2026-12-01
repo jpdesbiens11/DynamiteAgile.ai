@@ -1,5 +1,4 @@
 {
-"En attente du client": "Waiting for the customer",
 "En attente du départ": "Waiting to start",
 "En cours": "In progress",
 "En dernier. Musk a reconnu publiquement que la première ligne de la Model 3 avait été trop automatisée trop tôt, avant les étapes 1 à 4.": "Last. Musk publicly acknowledged that the Model 3's first line had been automated too much, too early, before steps 1 to 4.",
@@ -613,6 +612,7 @@
 "Heures au bénéfice de l'équipe ou de l'entreprise, hors projet financé (réunions, formation, administration, demandes de financement, équipement), vacances et congés santé. Ouvert à tous.": "Hours for the benefit of the team or the company, outside the funded project (meetings, training, administration, funding applications, equipment), vacation and health leave. Open to everyone.",
 "Heures cette semaine": "Hours this week",
 "Heures de formation déclarées": "Training hours declared",
+"Heures de la task (saisies, ou durée × heures par semaine)": "Hours of the task (entered, or duration × hours per week)",
 "Heures par employé et Budget Line": "Hours per employee and Budget Line",
 "Heures par semaine": "Hours per week",
 "Heures par étape du PDP, vacances, réclamations": "Hours per PDP step, vacation, claims",
@@ -1452,5 +1452,8 @@
 "Les règles de conception de SpaceX et Tesla": "The design rules of SpaceX and Tesla",
 "Les règles officielles de Scrum en 13 pages : rôles, événements, artefacts.": "The official Scrum rules in 13 pages: roles, events, artifacts.",
 "Les scènes en Word, une par page comme une bande dessinée : titre, scène, texte": "The scenes in Word, one per page like a comic strip: title, scene, text",
-"Les scènes, dans l'ordre": "The scenes, in order"
+"Les scènes, dans l'ordre": "The scenes, in order",
+"Les semaines de Nina, Léa, Hugo et Alexis, par étape du PDP, approuvées par le gestionnaire. De quoi justifier les heures d'un projet financé, automatiquement.": "The weeks of Nina, Léa, Hugo and Alexis, by PDP step, approved by the manager. Enough to justify the hours of a funded project, automatically.",
+"Les standards sont cités par leur titre et leurs sections, jamais reproduits ; les numéros de section sont à vérifier sur l'exemplaire de l'équipe.": "Standards are cited by their title and sections, never reproduced; section numbers must be checked against the team's copy.",
+"Les substances interdites dans l'électronique, une exigence de fait pour l'export.": "The substances banned in electronics, a de facto requirement for export."
 }
