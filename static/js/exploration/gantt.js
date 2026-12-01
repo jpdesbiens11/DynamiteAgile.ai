@@ -23,16 +23,20 @@
   const iso = (date) => date.toISOString().slice(0, 10);
   const days = (a, b) => Math.round((b - a) / DAY);
 
-  /* Visible window: from the Monday of the plan start to two weeks after the last end. */
-  function range(tasks, startIso, todayIso) {
+  /* Visible window: from the Monday of the plan start to two weeks after the last end (0.60.137: after the end
+     with the schedule contingency). `finish` and `buffer` draw the finish line and the contingency band. */
+  function range(tasks, startIso, todayIso, summary) {
     let first = parse(startIso);
     first = new Date(first.getTime() - ((first.getUTCDay() + 6) % 7) * DAY);
     let last = new Date(first.getTime() + 12 * 7 * DAY);
     tasks.forEach((t) => { const e = parse(t.end); if (e > last) last = e; });
     const today = parse(todayIso);
     if (today > last && days(last, today) < 90) last = today;
+    const finish = summary && summary.finish ? parse(summary.finish) : null;
+    const buffer = summary && summary.finish_with_contingency ? parse(summary.finish_with_contingency) : null;
+    if (buffer && buffer > last) last = buffer;
     last = new Date(last.getTime() + 14 * DAY);
-    return { first, last, today, total: days(first, last) };
+    return { first, last, today, finish, buffer, total: days(first, last) };
   }
 
   function width(r, scale) { return Math.ceil(r.total * SCALES[scale].px); }
@@ -66,12 +70,26 @@
       const t = x(r, scale, r.today);
       root.append(svg("line", { class: "ex-today", x1: t, x2: t, y1: 18, y2: 38 }));
     }
+    finishMarks(root, r, scale, 0, 38);
     root.append(svg("title", null, "1 semaine = " + 7 * px + " px"));
     return root;
   }
 
+  /* 0.60.137 (D-O-150): planned finish (solid line) and schedule contingency (band up to the dashed line). */
+  function finishMarks(root, r, scale, y1, y2) {
+    if (!r.finish) return;
+    const f = x(r, scale, r.finish);
+    if (r.buffer && r.buffer > r.finish) {
+      const b = x(r, scale, r.buffer);
+      root.append(svg("rect", { class: "ex-buffer", x: f, y: y1, width: b - f, height: y2 - y1 }),
+        svg("line", { class: "ex-buffer-end", x1: b, x2: b, y1, y2 }));
+    }
+    root.append(svg("line", { class: "ex-finish", x1: f, x2: f, y1, y2 }));
+  }
+
   function background(root, r, scale) {
     const w = width(r, scale);
+    finishMarks(root, r, scale, 0, ROW_H);
     let m = new Date(Date.UTC(r.first.getUTCFullYear(), r.first.getUTCMonth(), 1));
     while (m < r.last) {
       const xx = x(r, scale, m);
@@ -99,15 +117,17 @@
     const s = parse(task.start), e = parse(task.end);
     const x0 = x(r, scale, s), x1 = x(r, scale, e);
     const tip = task.code + " — " + task.title + "\n" + task.start + " → " + task.end + " · " + task.status_label
-      + (task.late ? " · en retard" : "") + (task.owner_name ? " · " + task.owner_name : "");
+      + (task.late ? " · en retard" : "") + (task.owner_name ? " · " + task.owner_name : "")
+      + (task.critical ? " · chemin critique" : task.slack_days ? " · marge " + task.slack_days + " j" : "");
+    const crit = task.critical ? " ex-crit" : "";
     if (Number(task.duration_weeks) === 0) {
       const cx = x0, cy = ROW_H / 2, k = 7;
-      root.append(svg("path", { class: "ex-milestone ex-" + stateOf(task), d: "M" + cx + " " + (cy - k) + " L" + (cx + k) + " " + cy
+      root.append(svg("path", { class: "ex-milestone ex-" + stateOf(task) + crit, d: "M" + cx + " " + (cy - k) + " L" + (cx + k) + " " + cy
         + " L" + cx + " " + (cy + k) + " L" + (cx - k) + " " + cy + " Z" }, svg("title", null, tip)));
       return root;
     }
     const bw = Math.max(3, x1 - x0);
-    const g = svg("g", { class: "ex-bar ex-" + stateOf(task) },
+    const g = svg("g", { class: "ex-bar ex-" + stateOf(task) + crit },
       svg("rect", { class: "ex-bar-bg", x: x0, y: 7, width: bw, height: ROW_H - 14, rx: 4 }),
       task.progress > 0 && task.status !== "done"
         ? svg("rect", { class: "ex-bar-progress", x: x0, y: 7, width: Math.max(2, bw * task.progress / 100), height: ROW_H - 14, rx: 4 })
@@ -133,5 +153,6 @@
     return root;
   }
 
-  DA.exploration = Object.assign(DA.exploration || {}, { gantt: { range, header, bar, phaseBar, SCALES, stateOf } });
+  DA.exploration = Object.assign(DA.exploration || {}, { gantt: { range, header, bar, phaseBar, SCALES, stateOf,
+    x, width, parse, ROW_H, svg } });
 })();

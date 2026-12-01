@@ -46,6 +46,18 @@ MIGRATIONS = [
             next_task  INTEGER NOT NULL DEFAULT 1
         );
     """),
+    (3, """
+        -- 0.60.137 (D-O-150): country responsible (flag), skill, own effort estimate of a task; plan settings of the
+        -- « Synthèse » panel (average hourly rate, hours per week, schedule and cost contingencies, currency).
+        ALTER TABLE exploration_tasks ADD COLUMN country TEXT NOT NULL DEFAULT '';
+        ALTER TABLE exploration_tasks ADD COLUMN skill TEXT NOT NULL DEFAULT '';
+        ALTER TABLE exploration_tasks ADD COLUMN effort_hours REAL;
+        ALTER TABLE exploration_plans ADD COLUMN hourly_rate REAL NOT NULL DEFAULT 0;
+        ALTER TABLE exploration_plans ADD COLUMN hours_per_week REAL NOT NULL DEFAULT 40;
+        ALTER TABLE exploration_plans ADD COLUMN contingency_pct REAL NOT NULL DEFAULT 15;
+        ALTER TABLE exploration_plans ADD COLUMN cost_contingency_pct REAL NOT NULL DEFAULT 15;
+        ALTER TABLE exploration_plans ADD COLUMN currency TEXT NOT NULL DEFAULT 'CAD';
+    """),
 ]
 
 
@@ -58,7 +70,8 @@ def on_project_created(ctx, project_id):
                                   "description": "Milestone de départ du plan d'exploration : remplacez ce plan en "
                                                  "important un fichier Excel (voir « Importer »).",
                                   "owner_id": None, "duration_weeks": 0, "start_date": None, "predecessors": "",
-                                  "status": "todo", "progress": 0, "note": ""}, 0)
+                                  "status": "todo", "progress": 0, "note": "", "country": "", "skill": "",
+                                  "effort_hours": None}, 0)
 
 
 def ensure_space(ctx, project_id):
@@ -73,7 +86,8 @@ P = r"/api/exploration/p/(?P<pid>\d+)"
 ROUTES = [
     ("GET", P + r"/plan", plan.api_plan, "user"),
     ("PUT", P + r"/plan", plan.api_set_start, "user"),
-    ("PUT", P + r"/plan/order", plan.api_reorder, "user"),  # D-A-041: edit mode
+    ("PUT", P + r"/plan/order", plan.api_reorder, "user"),
+    ("PUT", P + r"/plan/settings", plan.api_settings, "user"),  # 0.60.137: « Synthèse » panel  # D-A-041: edit mode
     ("POST", P + r"/tasks", plan.api_create, "user"),
     ("PATCH", P + r"/tasks/(?P<tid>\d+)", plan.api_update, "user"),
     ("DELETE", P + r"/tasks/(?P<tid>\d+)", plan.api_delete, "user"),

@@ -1,0 +1,119 @@
+"""Exploration (0.60.137, D-O-150): critical path, effort, HR cost and schedule contingency of a plan.
+
+Critical path: a backward pass over the finish-to-start links. A task's late finish is the earliest late start of
+its successors (the plan finish for a task nobody waits for); its slack is late start - early start, in days. Slack 0
+= on the critical path: one day late on it moves the plan finish by one day.
+
+Effort of a task: its own `effort_hours`, otherwise duration (weeks) x the plan's hours per week (one person full
+time). Milestones weigh nothing. HR cost = effort x the plan's average hourly rate; both contingencies are
+percentages of the plan settings (schedule: of the plan duration, added after the finish; cost: of the HR cost).
+"""
+import datetime as dt
+
+from core.errors import ApiError
+
+from . import countries
+
+SETTINGS = {  # column: (default, minimum, maximum)
+    "hourly_rate": (0.0, 0.0, 100000.0),
+    "hours_per_week": (40.0, 1.0, 168.0),
+    "contingency_pct": (15.0, 0.0, 300.0),
+    "cost_contingency_pct": (15.0, 0.0, 300.0),
+}
+CURRENCIES = ("CAD", "CHF", "USD", "EUR", "GBP", "MXN", "JPY", "CNY", "INR", "SEK")
+
+
+def mark_critical(tasks):
+    """tasks: dicts with code, start, end (ISO) and predecessors (list of codes). Sets `slack_days` and `critical`."""
+    if not tasks:
+        return None
+    by_code = {t["code"]: t for t in tasks}
+    successors = {t["code"]: [] for t in tasks}
+    for t in tasks:
+        for p in t["predecessors"]:
+            if p in successors:
+                successors[p].append(t["code"])
+    finish = max(dt.date.fromisoformat(t["end"]) for t in tasks)
+    late_start = {}
+
+    def ls(code):  # iterative-safe enough: plans hold 500 tasks at most and have no loop (checked on write)
+        if code not in late_start:
+            t = by_code[code]
+            length = dt.date.fromisoformat(t["end"]) - dt.date.fromisoformat(t["start"])
+            late_finish = min([ls(s) for s in successors[code]] or [finish])
+            late_start[code] = late_finish - length
+        return late_start[code]
+
+    for t in sorted(tasks, key=lambda x: x["end"], reverse=True):
+        ls(t["code"])
+    for t in tasks:
+        t["slack_days"] = max(0, (late_start[t["code"]] - dt.date.fromisoformat(t["start"])).days)
+        t["critical"] = t["slack_days"] == 0
+    return finish
+
+
+def read_settings(conn, project_id):
+    row = conn.execute("SELECT * FROM exploration_plans WHERE project_id = ?", (project_id,)).fetchone()
+    keys = row.keys() if row else []
+    out = {k: (float(row[k]) if row and k in keys and row[k] is not None else d) for k, (d, _lo, _hi) in SETTINGS.items()}
+    out["currency"] = row["currency"] if row and "currency" in keys and row["currency"] else "CAD"
+    return out
+
+
+def clean_settings(body):
+    out = {}
+    for key, (_d, lo, hi) in SETTINGS.items():
+        if key in body:
+            try:
+                value = round(float(str(body.get(key)).replace(",", ".").replace("%", "").strip() or 0), 2)
+            except ValueError:
+                raise ApiError(400, "{} : un nombre est attendu.".format(key))
+            if not lo <= value <= hi:
+                raise ApiError(400, "{} : entre {:g} et {:g}.".format(key, lo, hi))
+            out[key] = value
+    if "currency" in body:
+        currency = str(body.get("currency") or "").strip().upper()
+        if currency not in CURRENCIES:
+            raise ApiError(400, "Devise inconnue. Correctif : " + ", ".join(CURRENCIES) + ".")
+        out["currency"] = currency
+    return out
+
+
+def effort(task, settings):
+    """Hours of a task: its own estimate, otherwise duration x hours per week (a milestone weighs 0)."""
+    if task.get("effort_hours") not in (None, ""):
+        return float(task["effort_hours"])
+    return float(task.get("duration_weeks") or 0) * settings["hours_per_week"]
+
+
+def summary(tasks, start, settings):
+    """Totals for the folding « Synthèse » panel at the top of the Gantt."""
+    rate = settings["hourly_rate"]
+    for t in tasks:
+        t["effort"] = round(effort(t, settings), 1)
+        t["effort_auto"] = t.get("effort_hours") in (None, "")
+    hours = sum(t["effort"] for t in tasks)
+    first = min([dt.date.fromisoformat(t["start"]) for t in tasks] + [start])
+    finish = max([dt.date.fromisoformat(t["end"]) for t in tasks] + [start])
+    span = (finish - first).days
+    buffer = round(span * settings["contingency_pct"] / 100)
+    cost = hours * rate
+    groups = {}
+    for t in tasks:
+        g = groups.setdefault(t.get("country") or "", {"code": t.get("country") or "", "tasks": 0, "hours": 0.0})
+        g["tasks"] += 1
+        g["hours"] += t["effort"]
+    by_country = sorted(groups.values(), key=lambda g: (g["code"] == "", -g["hours"]))
+    for g in by_country:
+        g["label"] = countries.label(g["code"]) or "Sans pays"
+        g["hours"] = round(g["hours"], 1)
+        g["cost"] = round(g["hours"] * rate, 2)
+    critical = [t for t in tasks if t.get("critical")]
+    return {"hours": round(hours, 1), "person_weeks": round(hours / settings["hours_per_week"], 1),
+            "cost": round(cost, 2), "cost_contingency": round(cost * settings["cost_contingency_pct"] / 100, 2),
+            "cost_total": round(cost * (1 + settings["cost_contingency_pct"] / 100), 2),
+            "start": first.isoformat(), "finish": finish.isoformat(), "weeks": round(span / 7, 1),
+            "buffer_days": buffer, "buffer_weeks": round(buffer / 7, 1),
+            "finish_with_contingency": (finish + dt.timedelta(days=buffer)).isoformat(),
+            "weeks_with_contingency": round((span + buffer) / 7, 1),
+            "critical_count": len(critical), "by_country": by_country}
