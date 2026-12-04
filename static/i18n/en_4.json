@@ -1,4 +1,7 @@
 {
+"Les semaines de Nina, Léa, Hugo et Alexis, par étape du PDP, approuvées par le gestionnaire. De quoi justifier les heures d'un projet financé, automatiquement.": "The weeks of Nina, Léa, Hugo and Alexis, by PDP step, approved by the manager. Enough to justify the hours of a funded project, automatically.",
+"Les standards sont cités par leur titre et leurs sections, jamais reproduits ; les numéros de section sont à vérifier sur l'exemplaire de l'équipe.": "Standards are cited by their title and sections, never reproduced; section numbers must be checked against the team's copy.",
+"Les substances interdites dans l'électronique, une exigence de fait pour l'export.": "The substances banned in electronics, a de facto requirement for export.",
 "Les tables des codes de temps n'existent pas encore. Correctif : redémarrez l'outil, puis relancez « Commencer ».": "The time code tables do not exist yet. Fix: restart the tool, then run “Start” again.",
 "Les termes techniques (en anglais) et leur équivalent français ; le vocabulaire de l'analyse fonctionnelle.": "The technical terms (in English) and their French equivalent; the vocabulary of functional analysis.",
 "Les tests de Training sont corrigés par le serveur ; l'instructeur suit les résultats.": "Training tests are graded by the server; the instructor follows the results.",
@@ -27,6 +30,7 @@
 "Libellés": "Labels",
 "Libellés des flux (sinon : ceux du bloc choisi)": "Flow labels (otherwise: those of the chosen block)",
 "Libre : 2 à 10 lettres majuscules ou chiffres.": "Free: 2 to 10 uppercase letters or digits.",
+"Licences et logiciels": "Licenses & software",
 "Lien": "Link",
 "Lien copié aussi : si ": "Link also copied: if ",
 "Lien copié. ": "Link copied. ",
@@ -270,6 +274,10 @@
 "Matériaux et procédés de mise en forme ; fixations et assemblages ; tolérancement ; dessin technique ; normes ISO de dessin.": "Materials and forming processes; fasteners and joints; tolerancing; technical drawing; ISO drawing standards.",
 "Matériaux stables aux UV, à l'humidité et aux produits ménagers": "Materials stable against UV, humidity and household products",
 "Matériaux, aspect et conformité": "Materials, appearance and compliance",
+"Matériel": "Material",
+"Matériel et services (non-RH)": "Material and services (non-HR)",
+"Matériel, services, sous-traitance… avec leur tag : ils s'additionnent dans la Synthèse.": "Material, services, subcontracting… with their tag: they add up in the Synthesis.",
+"Matériel, services… de la task (détail de la task)": "Material, services… of the task (task details)",
 "Maîtrise ou cours avancés en mécanique des solides ; formation au solveur ; vérification et validation de modèles.": "Master's or advanced courses in solid mechanics; solver training; model verification and validation.",
 "Maîtriser un procédé spécial : soudure, brasage, encapsulation, collage.": "Master a special process: welding, brazing, potting, bonding.",
 "Mechanical design and assembly ; casing et enclosure ; brackets et supports ; drawings 2D cotés ; BOM mécanique ; stack-up de tolérances.": "Mechanical design and assembly; casing and enclosure; brackets and supports; dimensioned 2D drawings; mechanical BOM; tolerance stack-up.",
@@ -605,6 +613,7 @@
 "Non recommandée": "Not recommended",
 "Non renseigné.": "Not provided.",
 "Non requis pour un need.": "Not required for a need.",
+"Non-RH": "Non-HR",
 "Non-volatile memory protégée par CRC, écritures limitées à la write endurance de la memory": "Non-volatile memory protected by CRC, writes limited to the memory's endurance",
 "Normal : seules les lignes à comment_id vide sont ajoutées.": "Normal: only the lines with an empty comment_id are added.",
 "Normalisée": "Standardized",
@@ -1450,10 +1459,5 @@
 "Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)",
 "Questions fréquentes": "FAQ",
 "Questions fréquentes : voir la sous-page « ": "Frequently asked questions: see the sub-page “ ",
-"Questions fréquentes sur ": "Frequently asked questions about ",
-"Questions ouvertes (?)": "Open questions (?)",
-"Qui a fait Dynamite | Agile, et comment": "Who made Dynamite | Agile, and how",
-"Qui contacter ?": "Who to contact?",
-"Qui dans l'équipe": "Who in the team",
-"Qui et combien de temps": "Who and for how long"
+"Questions fréquentes sur ": "Frequently asked questions about "
 }

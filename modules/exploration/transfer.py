@@ -13,14 +13,15 @@ from core import db, uploads
 from core.errors import ApiError
 from core.files import RawFile
 
-from . import countries, critical, fields, people as people_mod, plan, xlsx
+from . import countries, critical, fields, nonhr, people as people_mod, plan, xlsx
 
 # (header, key) -- key None = computed, exported only.
 COLUMNS = [("ID", "code"), ("Phase", "phase"), ("Task", "title"), ("Description", "description"),  # D-B-085: English
            ("Owner", "owner"), ("Country", "country"), ("Skill", "skill"), ("Effort (h)", "effort_hours"),  # 0.60.137
            ("Predecessors", "predecessors"), ("Duration (wk)", "duration_weeks"),
            ("Start No Earlier Than", "start_date"), ("Start", None), ("Finish", None), ("Status", "status"),
-           ("Progress (%)", "progress"), ("Status Note", "note"), ("HR Cost", None)]  # 0.60.139: computed
+           ("Progress (%)", "progress"), ("Status Note", "note"), ("HR Cost", None),  # 0.60.139: computed
+           ("Non-HR Cost", None)]  # 0.60.140: computed, the lines are on the « Costs » sheet
 ALIASES = {
     "code": ["id", "code", "no", "n°", "#"],
     "phase": ["phase", "lot", "etape", "workstream", "groupe"],
@@ -88,6 +89,10 @@ def _readme(project, start, people, assignees=None, settings=None):
         ("Status", " / ".join(STATUS_LABELS) + "."),
         ("Progress (%)", "0 à 100. « Done » vaut 100."),
         ("Status Note", "Texte court (500 caractères) mis à jour par l'owner."),
+        ("Non-HR Cost", "Calculé (ignoré à l'import) : somme des coûts non-RH de la task (matériel, services…), détaillés "
+                        "sur la feuille « Costs » : Task ID, Tag (" + ", ".join(fr for fr, _en in nonhr.CATEGORIES.values())
+                        + "), Description, Amount. Une feuille « Costs » à l'import remplace tous les coûts non-RH ; sans "
+                        "elle (ou en CSV), ils restent tels quels."),
         ("HR Cost", "Calculé (ignoré à l'import) : effort × taux horaire du pays de la task (partagé à parts égales entre "
                     "ses pays) ; taux par pays et taux par défaut réglés dans la Synthèse du plan."),
         ("Colonnes semaines", "Le Gantt : barre violette = planifiée, verte = terminée, rouge = en retard, "
@@ -134,10 +139,10 @@ def export_xlsx(conn, project):
                   {"f": "MAX({})".format(",".join(refs)), "v": xlsx.date_serial(begin), "s": xlsx.DATE},
                   {"f": "{0}{2}+ROUND({1}{2}*7,0)".format(col["Start"], col["duration_weeks"], r),
                    "v": xlsx.date_serial(end), "s": xlsx.DATE},
-                  t["status_label"], t["progress"], (t["note"], xlsx.WRAP), t["cost"])
+                  t["status_label"], t["progress"], (t["note"], xlsx.WRAP), t["cost"], t["non_hr"])
     n = len(tasks) + 1
     sheet.widths = {0: 7, 1: 18, 2: 38, 3: 48, 4: 20, 5: 9, 6: 16, 7: 10, 8: 14, 9: 10, 10: 12, 11: 11, 12: 11,
-                    13: 11, 14: 12, 15: 30, 16: 12}
+                    13: 11, 14: 12, 15: 30, 16: 12, 17: 12}
     sheet.widths.update({FIRST_WEEK_COL + w: 3.2 for w in range(weeks)})
     sheet.freeze = "D2"
     sheet.landscape_fit = True
@@ -158,7 +163,8 @@ def export_xlsx(conn, project):
     if names and len(",".join(names)) < 250:
         sheet.validations.append(("{0}2:{0}{1}".format(col["owner"], rows), names))
     project_row = conn.execute("SELECT key, name FROM projects WHERE id = ?", (project["id"],)).fetchone()
-    return xlsx.write([sheet, _readme(project_row, start, people, fields.assignees(conn, project["id"]), settings)])
+    return xlsx.write([sheet, nonhr.sheet(xlsx, tasks, settings["currency"]),  # 0.60.140 (D-O-153)
+                       _readme(project_row, start, people, fields.assignees(conn, project["id"]), settings)])
 
 
 def export_csv(conn, project_id):
@@ -170,7 +176,7 @@ def export_csv(conn, project_id):
     for t in tasks:
         writer.writerow([t["code"], t["phase"], t["title"], t["description"], _owner_label(t), t["country"],
                          t["skill"], t["effort_hours"] if t["effort_hours"] is not None else "", ", ".join(t["predecessors"]), t["duration_weeks"], t["start_date"] or "", t["start"],
-                         t["end"], t["status_label"], t["progress"], t["note"], t["cost"]])
+                         t["end"], t["status_label"], t["progress"], t["note"], t["cost"], t["non_hr"]])
     return out.getvalue()
 
 
@@ -201,8 +207,9 @@ def _map_headers(header):
 
 
 def read_file(data, filename=""):
-    """Bytes of an .xlsx or .csv -> (rows as dicts with their line number, plan start or None)."""
-    start = None
+    """Bytes of an .xlsx or .csv -> (rows as dicts with their line number, plan start or None, rows of the « Costs »
+    sheet or None when the file has none)."""
+    start, costs = None, None
     if data[:2] == b"PK":
         try:
             sheets = xlsx.read(data)
@@ -211,6 +218,7 @@ def read_file(data, filename=""):
         name = next((n for n in sheets if plan.norm(n) == "plan"), None) or next(iter(sheets), None)
         table = sheets.get(name) or []
         readme = next((sheets[n] for n in sheets if plan.norm(n) in ("lisez-moi", "readme", "parametres")), [])
+        costs = next((sheets[n] for n in sheets if plan.norm(n) in nonhr.SHEET_NAMES), None)  # 0.60.140
         for row in readme:
             if len(row) > 1 and plan.norm(row[0]) in ("debut du plan", "plan start"):
                 start = plan.parse_date(row[1])
@@ -241,7 +249,7 @@ def read_file(data, filename=""):
             rows.append((offset, values))
     if len(rows) > plan.MAX_TASKS:
         raise ApiError(413, "{} tasks au maximum ({} lues).".format(plan.MAX_TASKS, len(rows)))
-    return rows, start
+    return rows, start, costs
 
 
 def _progress(text):
@@ -309,9 +317,11 @@ def validate_rows(conn, project_id, rows):
 
 def import_plan(ctx, project_id, data, dry_run):
     conn = ctx.conn
-    rows, start = read_file(data)
+    rows, start, cost_table = read_file(data)
     report, tasks = validate_rows(conn, project_id, rows)
     problems = []
+    cost_lines, cost_problems = nonhr.read_sheet(cost_table, {t["code"] for _, t in tasks})  # 0.60.140 (D-O-153)
+    problems += cost_problems
     try:
         plan.schedule([dict(t, predecessors=plan.split_codes(t["predecessors"])) for _, t in tasks],
                       start or dt.date.today())
@@ -344,6 +354,8 @@ def import_plan(ctx, project_id, data, dry_run):
     refused = sum(1 for r in report if r["action"] == "refusée")
     summary = {a: sum(1 for r in report if r["action"] == a)
                for a in ("créée", "mise à jour", "inchangée", "supprimée", "refusée")}
+    if cost_table is not None:  # D-O-153: the « Costs » sheet replaces every non-HR cost of the plan
+        summary["coûts non-RH"] = sum(len(v) for v in cost_lines.values())
     result = {"dry_run": dry_run, "report": report, "summary": summary, "problems": problems,
               "start_date": start.isoformat() if start else None, "applied": False}
     if dry_run or refused or problems:
@@ -368,6 +380,10 @@ def import_plan(ctx, project_id, data, dry_run):
             conn.execute("UPDATE exploration_tasks SET position = ?, {}, updated_by = ?, updated_at = ? WHERE id = ?"
                          .format(", ".join("{} = ?".format(f) for f in cols)),
                          (position,) + tuple(task[f] for f in cols) + (ctx.user["id"], now, current["id"]))
+    if cost_table is not None:
+        ids = {r["code"]: r["id"] for r in conn.execute("SELECT id, code FROM exploration_tasks WHERE project_id = ?", (project_id,))}
+        for code, task_id in ids.items():
+            nonhr.replace(conn, project_id, task_id, cost_lines.get(code, []))
     if start:
         plan.set_start(conn, project_id, start)
     plan.log(ctx, "exploration_import", project_id, summary)

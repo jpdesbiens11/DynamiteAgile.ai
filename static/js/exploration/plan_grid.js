@@ -100,15 +100,16 @@
     const s = data.settings || {};
     const one = country && country !== "-" ? country : null;
     const rate = one ? ((s.country_rates || {})[one] ?? s.hourly_rate ?? 0) : 0;
-    let hours = 0, cost = 0;
+    let hours = 0, cost = 0, other = 0;
     list.forEach((t) => {
-      if (!one) { hours += t.effort || 0; cost += t.cost || 0; return; }
-      const codes = EX.list(t.country);
-      const share = (t.effort || 0) / Math.max(1, codes.length);
-      hours += share; cost += share * rate;
+      if (!one) { hours += t.effort || 0; cost += t.cost || 0; other += t.non_hr || 0; return; }
+      const n = Math.max(1, EX.list(t.country).length);
+      hours += (t.effort || 0) / n; cost += (t.effort || 0) / n * rate; other += (t.non_hr || 0) / n;
     });
-    return el("span", { class: cls, title: one ? "Part de " + EX.countryName(data, one) + " (taux de ce pays)" : "Effort et coût RH (taux de chaque pays)" },
-      "Σ " + EX.num(hours, 0) + " h" + (cost ? " · " + EX.money(cost, s.currency) : ""));
+    // 0.60.140 (D-O-153): « Σ 120 h · RH 15 400 $ · non-RH 3 000 $ »
+    return el("span", { class: cls, title: one ? "Part de " + EX.countryName(data, one) + " (taux de ce pays ; non-RH partagé entre les pays de la task)"
+      : "Effort, coût RH (taux de chaque pays) et coûts non-RH" },
+    "Σ " + EX.num(hours, 0) + " h" + (cost ? " · RH " + EX.money(cost, s.currency) : "") + (other ? " · non-RH " + EX.money(other, s.currency) : ""));
   }
 
   /* Handle on the right edge of the « Task » title: drag to widen or narrow the task name column (per browser). */

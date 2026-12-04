@@ -1,4 +1,9 @@
 {
+"Empreinte SHA-256 : ": "SHA-256 fingerprint: ",
+"Empreinte SHA-256 de la révision": "SHA-256 fingerprint of the revision",
+"Empreinte SHA-256 du fichier de données différente de la fiche : fichier modifié.": "SHA-256 fingerprint of the data file differs from the record: file modified.",
+"En attente : relancer ce qui dort (ECN au CCB, questions sans réponse, fournisseurs).": "Waiting: chase what is sleeping (ECNs at the CCB, unanswered questions, suppliers).",
+"En attente du client": "Waiting for the customer",
 "En attente du départ": "Waiting to start",
 "En cours": "In progress",
 "En dernier. Musk a reconnu publiquement que la première ligne de la Model 3 avait été trop automatisée trop tôt, avant les étapes 1 à 4.": "Last. Musk publicly acknowledged that the Model 3's first line had been automated too much, too early, before steps 1 to 4.",
@@ -135,6 +140,7 @@
 "Essais d'environnement IEC 60068 planifiés tôt (chaleur humide, froid, vibration de transport)": "IEC 60068 environmental tests planned early (damp heat, cold, transport vibration)",
 "Essais de validation du Test Plan": "Test Plan validation tests",
 "Essais et validation": "Tests and validation",
+"Essais externes": "External testing",
 "Essayer tôt, beaucoup, jusqu'à la rupture": "Test early, a lot, until it breaks",
 "Essayez sur une copie bon marché (modèle, simulation, maquette imprimée) avant le vrai matériel.": "Try it on a cheap copy (model, simulation, printed mockup) before the real hardware.",
 "Essentiel": "Essential",
@@ -291,6 +297,7 @@
 "Feuille renvoyée.": "Sheet returned.",
 "Feuille rouverte.": "Sheet reopened.",
 "Feuille suivante": "Next sheet",
+"Feuille « Costs » : colonnes « Task ID » et « Amount » introuvables. Correctif : partez d'un export.": "« Costs » sheet: « Task ID » and « Amount » columns not found. Fix: start from an export.",
 "Feuilles de concept": "Concept sheets",
 "Feuilles de concept (": "Concept sheets (",
 "Feuilles de l'équipe": "Team timesheets",
@@ -1452,8 +1459,5 @@
 "Les règles de conception de SpaceX et Tesla": "The design rules of SpaceX and Tesla",
 "Les règles officielles de Scrum en 13 pages : rôles, événements, artefacts.": "The official Scrum rules in 13 pages: roles, events, artifacts.",
 "Les scènes en Word, une par page comme une bande dessinée : titre, scène, texte": "The scenes in Word, one per page like a comic strip: title, scene, text",
-"Les scènes, dans l'ordre": "The scenes, in order",
-"Les semaines de Nina, Léa, Hugo et Alexis, par étape du PDP, approuvées par le gestionnaire. De quoi justifier les heures d'un projet financé, automatiquement.": "The weeks of Nina, Léa, Hugo and Alexis, by PDP step, approved by the manager. Enough to justify the hours of a funded project, automatically.",
-"Les standards sont cités par leur titre et leurs sections, jamais reproduits ; les numéros de section sont à vérifier sur l'exemplaire de l'équipe.": "Standards are cited by their title and sections, never reproduced; section numbers must be checked against the team's copy.",
-"Les substances interdites dans l'électronique, une exigence de fait pour l'export.": "The substances banned in electronics, a de facto requirement for export."
+"Les scènes, dans l'ordre": "The scenes, in order"
 }

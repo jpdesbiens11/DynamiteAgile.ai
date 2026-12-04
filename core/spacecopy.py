@@ -69,7 +69,8 @@ def _tables_of(part, infra):
     if part == "diamond":
         return DIAMOND
     if part == "exploration":
-        return ("exploration_plans", "exploration_people", "exploration_tasks", "exploration_counters")  # 0.60.138: people
+        return ("exploration_plans", "exploration_people", "exploration_tasks", "exploration_counters",  # 0.60.138: people
+                "exploration_costs")  # 0.60.140: non-HR costs
     if part == "tools":
         return tuple(t for t in ("tools_ideation", "tools_ideation_people", "tools_ideas", "tools_idea_votes", "tools_idea_stars",
                                  "tools_idea_links", "tools_kt", "tools_kt_criteria", "tools_kt_alts", "tools_kt_scores", "tools_kt_risks"))

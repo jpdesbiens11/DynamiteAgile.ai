@@ -197,7 +197,7 @@
 .ex-c-title .link-btn { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ex-meeting .ex-grid.data td { height: 36px; }
 .ex-c-status select { width: 100%; }
-.modal:has(.ex-form) { max-width: 860px; width: 96vw; }  /* wide rather than tall (D-B-118) */
+.modal:has(.ex-form) { max-width: 1240px; width: 97vw; }  /* wide rather than tall (D-B-118) */
 .ex-row3 > .field { flex: 1 1 200px; min-width: 0; }
 .ex-row3 textarea { min-height: 2.6rem; }
 .ex-settings .field { margin: 0; }
@@ -282,3 +282,25 @@ html.ex-full-doc, html.ex-full-doc body { overflow: hidden; }
 .ex-phase-total { margin-left: auto; padding-right: .5rem; font-size: .76rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ex-chip-total { font-variant-numeric: tabular-nums; }
 .ex-rate-label { display: inline-flex; align-items: center; gap: .2rem; }
+/* 0.60.140 (D-O-153): the synthesis in groups -- HR, material and services, program, schedule. */
+.ex-kpi-groups { display: grid; gap: .55rem; }
+.ex-kpi-head { margin: 0 0 .25rem; font-size: .74rem; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.ex-kpi-tag { border-left: 3px solid color-mix(in srgb, var(--dynamite) 70%, transparent); }
+.ex-kpi-sub { border-color: var(--dynamite); }
+/* 0.60.140 (D-O-153): task dialog in two columns -- the fields, then the non-HR costs of the task. */
+.ex-form-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); gap: 1.2rem; align-items: start; }
+@media (max-width: 1000px) { .ex-form-cols { grid-template-columns: 1fr; } }
+.ex-costs-panel { display: grid; gap: .45rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--surface-2); }
+.ex-costs-panel h3 { margin: 0; font-size: .95rem; }
+.ex-costs-hint { margin: 0; font-size: .78rem; }
+.ex-costs { display: grid; gap: .3rem; }
+.ex-cost-line { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 5.2rem auto; gap: .3rem; align-items: center; }
+.ex-cost-line select, .ex-cost-line input { min-width: 0; padding: .3rem .4rem; font-size: .82rem; }
+.ex-cost-line input[type="number"] { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+  color: var(--ink); font: inherit; font-size: .82rem; }
+.ex-costs-total { display: grid; gap: .15rem; margin-top: .2rem; padding-top: .4rem; border-top: 1px solid var(--line); font-size: .85rem; }
+.ex-costs-total > div { display: flex; justify-content: space-between; gap: .5rem; font-variant-numeric: tabular-nums; }
+.ex-costs-grand { font-size: .95rem; }
+.ex-c-nonhr { font-size: .8rem; text-align: right; font-variant-numeric: tabular-nums; }
+.ex-synth-table th, .ex-synth-table td { white-space: nowrap; }

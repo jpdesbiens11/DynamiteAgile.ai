@@ -277,8 +277,8 @@ class GanttTest(unittest.TestCase):
         self.assertTrue(sm["priced"])
         with self.admin.opener.open(self.url + self.base + "/export.csv") as resp:
             text = resp.read().decode("utf-8-sig")
-        self.assertTrue(text.splitlines()[0].endswith(",Status Note,HR Cost"))
-        self.assertIn(",5400.0", text)
+        self.assertTrue(text.splitlines()[0].endswith(",Status Note,HR Cost,Non-HR Cost"))  # 0.60.140: Non-HR Cost
+        self.assertIn(",5400.0,0", text)
         with self.admin.opener.open(self.url + self.base + "/export.xlsx") as resp:
             book = xlsx.read(resp.read())
         self.assertIn(["Hourly Rate CH", "160 CHF/h (Suisse)"], [r[:2] for r in book["Lisez-moi"]])
@@ -286,6 +286,59 @@ class GanttTest(unittest.TestCase):
             self.admin.delete(self.base + "/tasks/{}".format(t["id"]))
         js = (JS / "plan_grid.js").read_text("utf-8") + (JS / "plan_summary.js").read_text("utf-8")
         for text in ("country_rates", "0.60.139-country-rate", "ex-phase-total"):
+            self.assertIn(text, js)
+
+
+    def test_10_non_hr_costs(self):
+        """0.60.140 (D-O-153): material, services… on the tasks, by tag, in the program total and in Excel."""
+        tasks = {t["code"]: t for t in self.plan()["tasks"]}
+        a, b = tasks["A"], tasks["B"]
+        self.admin.patch(self.base + "/tasks/{}".format(a["id"]), {"costs": [
+            {"category": "Matériel", "label": "Cellules 21700", "amount": "12 500"},
+            {"category": "SRV", "label": "Analyse thermique", "amount": 8000}, {"category": "MAT", "label": "", "amount": ""}]})
+        self.admin.patch(self.base + "/tasks/{}".format(b["id"]), {"costs": [{"category": "prototypes", "label": "Proto P1", "amount": 25000}]})
+        with self.assertRaises(ApiFailure) as bad:
+            self.admin.patch(self.base + "/tasks/{}".format(a["id"]), {"costs": [{"category": "Fusées", "amount": 1}]})
+        self.assertEqual(bad.exception.status, 400)
+        nora_id = next(m["id"] for m in self.plan()["members"] if m["username"] == "nora")
+        self.admin.patch(self.base + "/tasks/{}".format(b["id"]), {"owner_id": nora_id, "assignee_id": None})
+        with self.assertRaises(ApiFailure) as denied:  # the owner follows up, the administrators shape the costs
+            self.nora.patch(self.base + "/tasks/{}".format(b["id"]), {"costs": []})
+        self.assertEqual(denied.exception.status, 403)
+        plan = self.plan()
+        tasks = {t["code"]: t for t in plan["tasks"]}
+        self.assertEqual((tasks["A"]["non_hr"], len(tasks["A"]["costs"])), (20500.0, 2))  # the empty line is dropped
+        sm, s = plan["summary"], plan["settings"]
+        self.assertEqual(sm["non_hr"], 45500.0)
+        self.assertEqual([(g["code"], g["amount"]) for g in sm["non_hr_by_tag"]], [("MAT", 12500.0), ("SRV", 8000.0), ("PRO", 25000.0)])
+        self.assertEqual(sm["program"], round(sm["cost"] + 45500, 2))
+        self.assertEqual(sm["cost_total"], round(sm["program"] * (1 + s["cost_contingency_pct"] / 100), 2))  # reserve on the program
+        self.assertEqual([c["code"] for c in plan["cost_tags"]][:2], ["MAT", "SRV"])
+        # Excel: « Costs » sheet out, and back in (a file with the sheet replaces the costs; a CSV leaves them)
+        with self.admin.opener.open(self.url + self.base + "/export.xlsx") as resp:
+            data = resp.read()
+        book = xlsx.read(data)
+        self.assertEqual(book["Costs"][0], ["Task ID", "Tag", "Description", "Amount"])
+        self.assertIn(["A", "Matériel", "Cellules 21700", "12500"], [[str(c) if not isinstance(c, float) else "{:g}".format(c)
+                                                                       for c in r] for r in book["Costs"]])
+        self.assertIn("Non-HR Cost", book["Plan"][0])
+        self.admin.patch(self.base + "/tasks/{}".format(a["id"]), {"costs": []})
+        applied = self.admin.upload(self.base + "/import?dry_run=0", data, filename="plan.xlsx")
+        self.assertTrue(applied["applied"], applied)
+        self.assertEqual(applied["summary"]["coûts non-RH"], 3)
+        self.assertEqual({t["code"]: t for t in self.plan()["tasks"]}["A"]["non_hr"], 20500.0)
+        csv_text = self.admin.opener.open(self.url + self.base + "/export.csv").read()
+        self.admin.upload(self.base + "/import?dry_run=0", csv_text, filename="plan.csv")
+        self.assertEqual(self.plan()["summary"]["non_hr"], 45500.0)  # CSV: costs untouched
+        # A task removed: its costs go with it
+        made = self.admin.post(self.base + "/tasks", {"code": "X9", "title": "Achat", "duration_weeks": 1,
+                                                       "costs": [{"category": "EQP", "label": "Banc", "amount": 999}]})
+        self.assertEqual(self.plan()["summary"]["non_hr"], 46499.0)
+        self.admin.delete(self.base + "/tasks/{}".format(made["id"]))
+        self.assertEqual(self.plan()["summary"]["non_hr"], 45500.0)
+        self.assertIn('"exploration_costs"', (BASE_DIR / "core" / "spacecopy.py").read_text("utf-8"))
+        js = "".join((JS / n).read_text("utf-8") for n in ("plan_costs.js", "plan_summary.js", "plan_dialog.js"))
+        for text in ("0.60.140-task-costs", "0.60.140-non-hr", "costs: costs.value()"):
             self.assertIn(text, js)
 
 

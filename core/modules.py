@@ -70,7 +70,7 @@ MODULE_MANIFEST = [
     {"key": "exploration", "label": "Exploration", "phase": "3.4", "module": exploration,
      "scripts": ["/js/exploration/gantt.js", "/js/exploration/plan_tools.js", "/js/exploration/plan_pick.js",
                  "/js/exploration/plan_pan.js", "/js/exploration/plan_grid.js", "/js/exploration/plan_summary.js",
-                 "/js/exploration/plan_edit.js", "/js/exploration/plan_dialog.js", "/js/exploration/plan_people.js",
+                 "/js/exploration/plan_edit.js", "/js/exploration/plan_costs.js", "/js/exploration/plan_dialog.js", "/js/exploration/plan_people.js",
                  "/js/exploration/exploration.js", "/js/exploration/exploration_io.js"],
      "styles": ["/css/exploration.css"]},
     # D-B-065: « Tools » takes Generator's place in the top bar; Generator lives inside it (placement "tools").

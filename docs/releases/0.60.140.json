@@ -1,0 +1,59 @@
+{
+  "version": "0.60.140",
+  "date": "2026-12-04",
+  "summary": {
+    "fr": "Exploration : coûts non-RH (matériel, services, sous-traitance…) tagués dans le détail des tasks ; la Synthèse donne le programme complet : RH, puis matériel et services par tag, puis le total avec réserve.",
+    "en": "Exploration: non-HR costs (material, services, subcontracting…) tagged in the task details; the Synthesis gives the whole program: HR, then material and services by tag, then the total with reserve."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Exploration : les coûts non-RH (matériel, services…) dans le détail des tasks et dans la vue d'ensemble du programme",
+      "why": "La Synthèse ne comptait que le coût RH. Chaque task peut maintenant porter des lignes de coûts non-RH avec un tag (Matériel, Services, Sous-traitance, Équipement, Prototypes, Essais externes, Certification, Licences, Déplacements, Autre), saisies et changées dans son détail. La Synthèse les compile par tag juste sous le résumé RH, puis donne le coût du programme (RH + non-RH), la réserve et le total. Le Gantt montre une colonne Non-RH et l'ajoute aux totaux de phase ; l'Excel exporte et relit une feuille « Costs ». Migration exploration 7 (additive).",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "core/modules.py",
+        "core/spacecopy.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.140.json",
+        "modules/exploration/__init__.py",
+        "modules/exploration/critical.py",
+        "modules/exploration/nonhr.py",
+        "modules/exploration/plan.py",
+        "modules/exploration/transfer.py",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "static/css/exploration.css",
+        "static/i18n/en_1.json",
+        "static/i18n/en_2.json",
+        "static/i18n/en_3.json",
+        "static/i18n/en_4.json",
+        "static/i18n/en_5.json",
+        "static/i18n/en_6.json",
+        "static/js/exploration/exploration.js",
+        "static/js/exploration/plan_costs.js",
+        "static/js/exploration/plan_dialog.js",
+        "static/js/exploration/plan_grid.js",
+        "static/js/exploration/plan_summary.js",
+        "static/js/exploration/plan_tools.js",
+        "tests/test_exploration_gantt.py",
+        "tests/test_open_v060.py"
+      ]
+    }
+  ]
+}

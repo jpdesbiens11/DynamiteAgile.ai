@@ -1,4 +1,8 @@
 {
+"Bienvenue, barre du haut et réglages": "Welcome, top bar and settings",
+"Bilan Build-Measure-Learn (persévérer ou pivoter)": "Build-Measure-Learn review (persevere or pivot)",
+"Bilan d'ensemble, points forts, axes de progrès…": "Overall review, strengths, areas for improvement…",
+"Bilan de puissance avec une marge d'au moins 20 % sur chaque rail d'alimentation": "Power budget with a margin of at least 20% on each supply rail",
 "Bilan du MVP 0 : persévérer ou pivoter": "MVP 0 review: persevere or pivot",
 "Bilan du MVP 1 : persévérer ou pivoter": "MVP 1 review: persevere or pivot",
 "Bilan du MVP 2": "MVP 2 review",
@@ -150,6 +154,7 @@
 "Cale d'épaisseur": "Feeler shim",
 "Cale de 2,0 mm, réglage à la main": "2.0 mm shim, set by hand",
 "Cale oubliée": "Shim forgotten",
+"Calendrier": "Schedule",
 "Calibration annuel": "Yearly calibration",
 "Calibration de # s au « Prêt »": "# s calibration at “Ready”",
 "Calibration de 2 s au « Prêt »": "2 s calibration at “Ready”",
@@ -920,6 +925,8 @@
 "Coût unitaire selon le volume": "Unit cost by volume",
 "Coûts": "Costs",
 "Coûts et budget": "Costs and budget",
+"Coûts non-RH": "Non-HR costs",
+"Coûts non-RH des tasks du pays (une task de deux pays : moitié chacun)": "Non-HR costs of the country's tasks (a task of two countries: half each)",
 "Coûts · NRE": "Costs · NRE",
 "Coûts · pièces et lignes": "Costs · parts and lines",
 "Cpk # par jour": "Cpk # per day",
@@ -1336,6 +1343,7 @@
 "Dépassé": "Overdue",
 "Dépend de l'encombrement Wi-Fi du lieu, pas d'une caractéristique du produit ; l'arrêt sur perte de liaison (F28) protège.": "Depends on the Wi-Fi congestion of the place, not on a product characteristic; the stop on link loss (F28) protects.",
 "Déplacement impossible : une page ne peut pas aller sous sa propre sous-page. Correctif : choisissez un parent hors de cette branche.": "Move impossible: a page cannot go under its own sub-page. Fix: choose a parent outside this branch.",
+"Déplacements": "Travel",
 "Déplacer": "Move",
 "Déplacer ": "Move ",
 "Déplacer / Copier": "Move / Copy",
@@ -1429,6 +1437,7 @@
 "Effort invalide. Correctif : un nombre d'heures, ou vide (durée x heures par semaine).": "Invalid effort. Fix: a number of hours, or empty (duration x hours per week).",
 "Effort total": "Total effort",
 "Effort × taux horaire de son pays (Synthèse)": "Effort × hourly rate of its country (Synthesis)",
+"Effort, coût RH (taux de chaque pays) et coûts non-RH": "Effort, HR cost (rate of each country) and non-HR costs",
 "Electrical Safety": "Electrical safety",
 "Electronics and Software": "Electronics and software",
 "Electronics enclosure avec joint": "Electronics enclosure with seal",
@@ -1450,10 +1459,5 @@
 "Employé introuvable ou inactif.": "Employee not found or inactive.",
 "Employé introuvable.": "Employee not found.",
 "Employés": "Employees",
-"Empreinte": "Fingerprint",
-"Empreinte SHA-256 : ": "SHA-256 fingerprint: ",
-"Empreinte SHA-256 de la révision": "SHA-256 fingerprint of the revision",
-"Empreinte SHA-256 du fichier de données différente de la fiche : fichier modifié.": "SHA-256 fingerprint of the data file differs from the record: file modified.",
-"En attente : relancer ce qui dort (ECN au CCB, questions sans réponse, fournisseurs).": "Waiting: chase what is sleeping (ECNs at the CCB, unanswered questions, suppliers).",
-"En attente du client": "Waiting for the customer"
+"Empreinte": "Fingerprint"
 }

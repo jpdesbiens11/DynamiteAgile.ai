@@ -77,28 +77,45 @@
           el("span", { class: "ex-chip" }, fmt(sm.start) + " → " + fmt(sm.finish_with_contingency)),
           sm.critical_count ? el("span", { class: "ex-chip ex-chip-late" }, sm.critical_count + " task(s) critique(s)") : null)));
     details.addEventListener("toggle", () => { st.synthOpen = details.open; });
-    const kpis = el("div", { class: "ex-kpis" },
-      tile("Effort total", num(sm.hours, 0) + " h", num(sm.person_weeks) + " semaines-personne"),
-      tile("Coût RH", sm.priced ? money(sm.cost, cur) : "—", sm.priced ? rateLine(s, cur) : "Saisissez les taux horaires (par pays)"),
-      tile("Réserve (contingence coût)", sm.priced ? money(sm.cost_contingency, cur) : "—", num(s.cost_contingency_pct, 0) + " % du coût RH"),
-      tile("Coût total avec contingence", sm.priced ? money(sm.cost_total, cur) : "—", null, "ex-kpi-main"),
-      tile("Début", fmt(sm.start)),
-      tile("Fin prévue", fmt(sm.finish), num(sm.weeks) + " semaines"),
-      tile("Contingence calendrier", "+ " + num(sm.buffer_weeks) + " sem.", num(s.contingency_pct, 0) + " % de la durée"),
-      tile("Fin avec contingence", fmt(sm.finish_with_contingency), num(sm.weeks_with_contingency) + " semaines au total", "ex-kpi-main"));
+    /* 0.60.140 (D-O-153): the whole program -- HR, then material and services by tag just under it, then the program
+       (HR + non-HR) with its reserve, then the schedule. */
+    const group = (title, ...tiles) => el("div", { class: "ex-kpi-group" }, el("h3", { class: "ex-kpi-head" }, title),
+      el("div", { class: "ex-kpis" }, tiles));
+    const tags = sm.non_hr_by_tag || [];
+    const kpis = el("div", { class: "ex-kpi-groups" },
+      group("Ressources humaines",
+        tile("Effort total", num(sm.hours, 0) + " h", num(sm.person_weeks) + " semaines-personne"),
+        tile("Coût RH", sm.priced ? money(sm.cost, cur) : "—", sm.priced ? rateLine(s, cur) : "Saisissez les taux horaires (par pays)")),
+      el("div", { class: "ex-kpi-group", "data-new": "0.60.140-non-hr" }, el("h3", { class: "ex-kpi-head" }, "Matériel et services (non-RH)"),
+        el("div", { class: "ex-kpis" },
+          tags.length ? tags.map((g) => tile(g.label, money(g.amount, cur), g.lines + " ligne(s) · " + g.tasks + " task(s)", "ex-kpi-tag"))
+            : tile("Aucun coût non-RH", "—", "Ajoutez-les dans le détail d'une task (« Coûts non-RH »)"),
+          tile("Total non-RH", money(sm.non_hr, cur), tags.length ? tags.length + " tag(s)" : null, "ex-kpi-sub"))),
+      group("Programme",
+        tile("Coût du programme", sm.priced ? money(sm.program, cur) : "—", "RH " + money(sm.cost, cur) + " + non-RH " + money(sm.non_hr, cur)),
+        tile("Réserve (contingence coût)", sm.priced ? money(sm.cost_contingency, cur) : "—", num(s.cost_contingency_pct, 0) + " % du programme"),
+        tile("Coût total avec contingence", sm.priced ? money(sm.cost_total, cur) : "—", null, "ex-kpi-main")),
+      group("Calendrier",
+        tile("Début", fmt(sm.start)),
+        tile("Fin prévue", fmt(sm.finish), num(sm.weeks) + " semaines"),
+        tile("Contingence calendrier", "+ " + num(sm.buffer_weeks) + " sem.", num(s.contingency_pct, 0) + " % de la durée"),
+        tile("Fin avec contingence", fmt(sm.finish_with_contingency), num(sm.weeks_with_contingency) + " semaines au total", "ex-kpi-main")));
     const rows = (sm.by_country || []).map((g) => el("tr", null,
       el("td", null, EX.flag(g.code, g.label), " ", g.label), el("td", { class: "ex-num" }, String(g.tasks)),
       el("td", { class: "ex-num" }, num(g.hours, 0) + " h"),
       el("td", { class: "ex-num" }, num(g.rate, 2) + " /h"),
-      el("td", { class: "ex-num" }, sm.priced ? money(g.cost, cur) : "—")));
+      el("td", { class: "ex-num" }, sm.priced ? money(g.cost, cur) : "—"),
+      el("td", { class: "ex-num" }, g.non_hr ? money(g.non_hr, cur) : "—")));
     details.append(el("div", { class: "ex-synth-body" }, settingsForm(ctx, reload), kpis,
       rows.length ? el("table", { class: "data ex-synth-table" },
-        el("thead", null, el("tr", null, el("th", null, "Pays"), el("th", null, "Tasks"), el("th", null, "Effort"), el("th", null, "Taux"), el("th", null, "Coût RH"))),
+        el("thead", null, el("tr", null, el("th", null, "Pays"), el("th", null, "Tasks"), el("th", null, "Effort"), el("th", null, "Taux"), el("th", null, "Coût RH"),
+          el("th", { title: "Coûts non-RH des tasks du pays (une task de deux pays : moitié chacun)" }, "Non-RH"))),
         el("tbody", null, rows)) : null));
     return details;
   }
 
   EX.synthesis = panel;
   EX.money = money;
+  EX.costTag = (data, code) => ((data.cost_tags || []).find((c) => c.code === code) || {}).fr || code;  // 0.60.140
   EX.num = num;
 })();
