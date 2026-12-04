@@ -71,7 +71,8 @@
       { key: "skill", label: "Skill", w: edit ? 110 : 92 },
       { key: "duration", label: "Duration", w: 66 },
       money ? { key: "effort", label: "Effort", w: 62, title: "Heures de la task (saisies, ou durée × heures par semaine)" } : null,
-      money ? { key: "cost", label: "Coût", w: 86, title: "Effort × taux horaire de son pays (Synthèse)" } : null,
+      money ? { key: "cost", label: "Coût RH", w: 86, title: "Effort × taux horaire de son pays (Synthèse)" } : null,
+      money ? { key: "nonhr", label: "Non-RH", w: 82, title: "Matériel, services… de la task (détail de la task)" } : null,  // 0.60.140
       { key: "start", label: "Start", w: 72 },
       { key: "finish", label: "Finish", w: 72 },
       { key: "status", label: "Status", w: 106 },

@@ -197,6 +197,10 @@
         effort: el("span", { class: t.effort_auto ? "ex-auto" : null, title: t.effort_auto ? "Calculé : durée × heures par semaine"
           : "Saisi sur la task" }, EX.num(t.effort, 0) + " h"),
         cost: el("span", { title: EX.num(t.effort, 1) + " h × " + EX.num(t.rate, 2) + " /h" }, t.cost ? EX.money(t.cost, (data.settings || {}).currency) : "—"),
+        // 0.60.140 (D-O-153): the non-HR lines of the task, one per line in the tooltip
+        nonhr: el("span", { class: t.non_hr ? null : "ex-auto", title: (t.costs || []).map((x) => EX.costTag(data, x.category) + " · "
+          + (x.label || "—") + " : " + EX.money(x.amount, (data.settings || {}).currency)).join("\n") || "Aucun coût non-RH" },
+        t.non_hr ? EX.money(t.non_hr, (data.settings || {}).currency) : "—"),
         start: el("span", { title: fmt(t.start) }, short(t.start)),
         finish: el("span", { class: t.late ? "ex-late-text" : null, title: fmt(t.end) }, short(t.end)),
         status: statusControl(ctx, t, reload),

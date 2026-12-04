@@ -79,6 +79,20 @@ MIGRATIONS = [
         -- 0.60.139 (D-O-152): an hourly rate per country, {"CA": 110, "CH": 160}; the plan's rate stays the default.
         ALTER TABLE exploration_plans ADD COLUMN country_rates TEXT NOT NULL DEFAULT '{}';
     """),
+    (7, """
+        -- 0.60.140 (D-O-153): non-HR costs of a task (material, services…), each with its tag, for the program total.
+        CREATE TABLE exploration_costs (
+            id         INTEGER PRIMARY KEY,
+            project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            task_id    INTEGER NOT NULL REFERENCES exploration_tasks(id) ON DELETE CASCADE,
+            category   TEXT NOT NULL DEFAULT 'OTH',
+            label      TEXT NOT NULL DEFAULT '',
+            amount     REAL NOT NULL DEFAULT 0,
+            position   INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL
+        );
+        CREATE INDEX idx_exploration_costs_task ON exploration_costs(project_id, task_id, position);
+    """),
 ]
 
 

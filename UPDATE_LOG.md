@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.139
+# Journal de mise à jour — 0.60.140
+
+- **Version :** 0.60.139 → 0.60.140 (2026-12-04)
+- **Changements :**
+  1. **Exploration : les coûts non-RH (matériel, services…) dans le détail des tasks et dans la vue d'ensemble du programme** (D-O-153).
+- **Base de données :** migration exploration 7 (additive : table `exploration_costs`).
+- **Champs [new] :** `0.60.140-task-costs`, `0.60.140-non-hr`.
+- **Tests :** `tests/test_exploration_gantt.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.139
 
 - **Version :** 0.60.138 → 0.60.139 (2026-12-01)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** migration exploration 6 (additive : `exploration_plans.country_rates`).
 - **Champs [new] :** `0.60.139-country-rate`, `0.60.139-money-columns`.
 - **Tests :** `tests/test_exploration_gantt.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.138
 

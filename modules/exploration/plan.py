@@ -14,7 +14,7 @@ import unicodedata
 from core import audit, db, permissions, validate
 from core.errors import ApiError
 
-from . import countries, critical, fields
+from . import countries, critical, fields, nonhr
 
 STATUSES = {"todo": "To Do", "doing": "In Progress", "done": "Done", "blocked": "Blocked"}
 STATUS_ALIASES = {"a faire": "todo", "todo": "todo", "to do": "todo", "planifie": "todo", "": "todo",
@@ -163,6 +163,7 @@ def load(conn, project_id):
         r["status_label"] = STATUSES.get(r["status"], r["status"])
         r["late"] = r["status"] != "done" and e < today
     critical.mark_critical(rows)  # 0.60.137 (D-O-150): slack_days, critical
+    nonhr.attach(conn, project_id, rows)  # 0.60.140 (D-O-153): costs, non_hr
     return start, rows
 
 
@@ -172,7 +173,7 @@ def api_plan(ctx):
     settings = critical.read_settings(ctx.conn, project_id)
     return {"start_date": start.isoformat(), "tasks": tasks, "members": members(ctx.conn, project_id),
             "settings": settings, "summary": critical.summary(tasks, start, settings),  # 0.60.137 (D-O-150)
-            "countries": countries.listing(), "currencies": list(critical.CURRENCIES),
+            "countries": countries.listing(), "currencies": list(critical.CURRENCIES), "cost_tags": nonhr.listing(),
             "assignees": fields.assignees(ctx.conn, project_id), "skills": fields.skill_catalog(ctx.conn, project_id),
             "role": role, "can_admin": role == "admin", "me": ctx.user["id"],
             "statuses": [{"key": k, "label": v} for k, v in STATUSES.items()], "today": dt.date.today().isoformat()}
@@ -351,7 +352,10 @@ def api_create(ctx):
             position = last + 1
     conn.execute("UPDATE exploration_tasks SET position = position + 1 WHERE project_id = ? AND position >= ?",
                  (project_id, position))
+    lines = nonhr.clean(body["costs"]) if "costs" in body else None  # 0.60.140 (D-O-153): checked before any write
     task_id = insert(ctx, project_id, values, position)
+    if lines:
+        nonhr.replace(conn, project_id, task_id, lines)
     log(ctx, "exploration_task_create", task_id, {"code": values["code"], "title": values["title"]})
     return {"id": task_id, "code": values["code"]}
 
@@ -391,10 +395,18 @@ def api_update(ctx):
                         changes["code"] if c == row["code"] else c for c in codes), other["id"]))
     if "position" in ctx.body and admin:
         move(conn, project_id, row, validate.int_param({"p": ctx.body["position"]}, "p"))
+    if "costs" in ctx.body:  # 0.60.140 (D-O-153): non-HR cost lines, all at once (administrators: not a follow-up field)
+        lines = nonhr.clean(ctx.body["costs"])
+        before = [dict(category=r["category"], label=r["label"], amount=r["amount"]) for r in conn.execute(
+            "SELECT category, label, amount FROM exploration_costs WHERE task_id = ? ORDER BY position, id", (row["id"],))]
+        if lines != before:
+            nonhr.replace(conn, project_id, row["id"], lines)
+            changes["costs"] = None  # journalled below, not a column
     if changes:
-        conn.execute("UPDATE exploration_tasks SET {}, updated_by = ?, updated_at = ? WHERE id = ?".format(
-            ", ".join("{} = ?".format(k) for k in changes)),
-            tuple(changes.values()) + (ctx.user["id"], db.utc_now(), row["id"]))
+        columns = {k: v for k, v in changes.items() if k != "costs"}
+        conn.execute("UPDATE exploration_tasks SET {}updated_by = ?, updated_at = ? WHERE id = ?".format(
+            "".join("{} = ?, ".format(k) for k in columns)),
+            tuple(columns.values()) + (ctx.user["id"], db.utc_now(), row["id"]))
         log(ctx, "exploration_task_update", row["id"], {"code": row["code"], "fields": sorted(changes)})
     return {"ok": True, "changed": sorted(changes)}
 

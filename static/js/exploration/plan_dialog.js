@@ -56,6 +56,7 @@
     const progress = el("input", { type: "number", min: 0, max: 100, step: 5, value: t.progress, disabled: !follow });
     const note = el("textarea", { rows: 2, maxlength: 500, disabled: !follow }, t.note);
     const error = el("p", { class: "form-error", role: "alert" });
+    const costs = EX.costsPanel(data, task, admin);  // 0.60.140 (D-O-153): non-HR costs, to the right of the fields
     const phases = el("datalist", { id: "ex-phases" }, [...new Set(data.tasks.map((x) => x.phase).filter(Boolean))].map((p) => el("option", { value: p })));
 
     let close = null;
@@ -64,7 +65,8 @@
       error.textContent = "";
       const body = follow && !admin ? {} : Object.assign({ code: code.value, phase: phase.value, title: title.value,
         description: description.value, duration_weeks: weeks.value, start_date: imposed.value || null, predecessors: preds.value,
-        country: country.value(), skill: skill.value(), effort_hours: effort.value === "" ? null : effort.value },
+        country: country.value(), skill: skill.value(), effort_hours: effort.value === "" ? null : effort.value,
+        costs: costs.value() },
       EX.ownerBody(owner.value));
       if (follow) Object.assign(body, { status: status.value, progress: progress.value, note: note.value });
       try {
@@ -82,6 +84,7 @@
     const form = el("form", { class: "ex-form", onsubmit: submit },
       !admin ? el("p", { class: "muted" }, follow ? "Vous suivez cette task : status, avancement et note. La structure du plan "
         + "est gérée par un administrateur." : "Lecture seule : seul le responsable ou un administrateur modifie cette task.") : null,
+      el("div", { class: "ex-form-cols" }, el("div", { class: "ex-form-main" },
       el("div", { class: "form-row ex-row3" }, field("ID", code), field("Phase", phase), field("Pays responsable", country.node)),
       field("Task", title), field("Description", description), phases,
       el("div", { class: "form-row ex-row3" },
@@ -94,7 +97,8 @@
         + (task.late ? " — en retard" : "") + (task.critical ? " — sur le chemin critique" : " — marge " + task.slack_days + " j") + ".",
       // 0.60.139 (D-O-152): the cost of this line at the rate of its country
       " Effort " + EX.num(task.effort, 1) + " h × " + EX.num(task.rate, 2) + " /h = " + EX.money(task.cost, (data.settings || {}).currency) + ".") : null,
-      el("div", { class: "form-row ex-row3" }, field("Status", status), field("Progress (%)", progress), field("Note de suivi", note)),
+      el("div", { class: "form-row ex-row3" }, field("Status", status), field("Progress (%)", progress), field("Note de suivi", note))),
+      costs.node),
       error,
       el("div", { class: "form-actions" },
         task && admin ? el("button", { type: "button", class: "btn btn-danger", onclick: remove }, "Retirer") : null,
