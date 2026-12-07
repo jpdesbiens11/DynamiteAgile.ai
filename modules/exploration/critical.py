@@ -121,6 +121,10 @@ def effort(task, settings):
     return float(task.get("duration_weeks") or 0) * settings["hours_per_week"]
 
 
+def _group(groups, code):
+    return groups.setdefault(code, {"code": code, "tasks": 0, "hours": 0.0, "cost": 0.0, "non_hr": 0.0, "moved": 0.0, "tags": {}})
+
+
 def summary(tasks, start, settings):
     """Totals for the folding « Synthèse » panel at the top of the Gantt."""
     groups = {}
@@ -132,12 +136,20 @@ def summary(tasks, start, settings):
         cost = 0.0
         for code in codes:
             share = t["effort"] / len(codes)
-            g = groups.setdefault(code, {"code": code, "tasks": 0, "hours": 0.0, "cost": 0.0, "non_hr": 0.0})
+            g = _group(groups, code)
             g["tasks"] += 1
             g["hours"] += share
             g["cost"] += share * rate_of(code, settings)
-            g["non_hr"] += (t.get("non_hr") or 0) / len(codes)
             cost += share * rate_of(code, settings)
+        for x in t.get("costs") or []:  # 0.60.141 (D-O-154): non-HR per country, line by line
+            targets = [x["country"]] if x.get("country") else codes
+            for code in targets:
+                g = _group(groups, code)
+                part = x["amount"] / len(targets)
+                g["non_hr"] += part
+                g["tags"][x["category"]] = g["tags"].get(x["category"], 0.0) + part
+                if x.get("country") and x["country"] not in codes:
+                    g["moved"] += part  # borne by this country for a task of another country
         t["cost"] = round(cost, 2)
         t["rate"] = round(cost / t["effort"], 2) if t["effort"] else rate_of(codes[0], settings)
     hours = sum(t["effort"] for t in tasks)
@@ -148,12 +160,16 @@ def summary(tasks, start, settings):
     cost = sum(t["cost"] for t in tasks)
     non_hr = round(sum(t.get("non_hr") or 0 for t in tasks), 2)
     program = cost + non_hr
-    by_country = sorted(groups.values(), key=lambda g: (g["code"] == "", -g["hours"]))
+    by_country = sorted(groups.values(), key=lambda g: (g["code"] == "", -(g["cost"] + g["non_hr"])))
     for g in by_country:
         g["label"] = countries.label(g["code"]) or "Sans pays"
         g["hours"] = round(g["hours"], 1)
         g["cost"] = round(g["cost"], 2)
         g["non_hr"] = round(g["non_hr"], 2)
+        g["moved"] = round(g["moved"], 2)
+        g["total"] = round(g["cost"] + g["non_hr"], 2)
+        g["tags"] = [{"code": c, "label": nonhr.CATEGORIES[c][0], "amount": round(g["tags"][c], 2)}
+                     for c in nonhr.CATEGORIES if g["tags"].get(c)]
         g["rate"] = rate_of(g["code"], settings)
     critical = [t for t in tasks if t.get("critical")]
     return {"hours": round(hours, 1), "person_weeks": round(hours / settings["hours_per_week"], 1),

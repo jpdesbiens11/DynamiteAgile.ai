@@ -318,9 +318,9 @@ class GanttTest(unittest.TestCase):
         with self.admin.opener.open(self.url + self.base + "/export.xlsx") as resp:
             data = resp.read()
         book = xlsx.read(data)
-        self.assertEqual(book["Costs"][0], ["Task ID", "Tag", "Description", "Amount"])
+        self.assertEqual(book["Costs"][0], ["Task ID", "Tag", "Description", "Amount", "Country"])  # Country: 0.60.141
         self.assertIn(["A", "Matériel", "Cellules 21700", "12500"], [[str(c) if not isinstance(c, float) else "{:g}".format(c)
-                                                                       for c in r] for r in book["Costs"]])
+                                                                       for c in r[:4]] for r in book["Costs"]])
         self.assertIn("Non-HR Cost", book["Plan"][0])
         self.admin.patch(self.base + "/tasks/{}".format(a["id"]), {"costs": []})
         applied = self.admin.upload(self.base + "/import?dry_run=0", data, filename="plan.xlsx")
@@ -339,6 +339,42 @@ class GanttTest(unittest.TestCase):
         self.assertIn('"exploration_costs"', (BASE_DIR / "core" / "spacecopy.py").read_text("utf-8"))
         js = "".join((JS / n).read_text("utf-8") for n in ("plan_costs.js", "plan_summary.js", "plan_dialog.js"))
         for text in ("0.60.140-task-costs", "0.60.140-non-hr", "costs: costs.value()"):
+            self.assertIn(text, js)
+
+
+    def test_11_non_hr_per_country(self):
+        """0.60.141 (D-O-154): a non-HR line may name the country that bears it; the synthesis adds up per country and tag."""
+        tasks = {t["code"]: t for t in self.plan()["tasks"]}
+        a, c = tasks["A"], tasks["C"]  # A: Canada ; C: another country
+        self.admin.patch(self.base + "/tasks/{}".format(a["id"]), {"costs": [
+            {"category": "SUB", "label": "Essais confiés à la Suisse", "amount": 30000, "country": "Suisse"},
+            {"category": "MAT", "label": "Pièces", "amount": 4000}]})
+        with self.assertRaises(ApiFailure) as bad:
+            self.admin.patch(self.base + "/tasks/{}".format(a["id"]), {"costs": [{"category": "MAT", "amount": 1, "country": "Atlantide"}]})
+        self.assertEqual(bad.exception.status, 400)
+        plan = self.plan()
+        tasks = {t["code"]: t for t in plan["tasks"]}
+        self.assertEqual([x["country"] for x in tasks["A"]["costs"]], ["CH", ""])
+        by = {g["code"]: g for g in plan["summary"]["by_country"]}
+        ch, ca = by["CH"], by["CA"]
+        self.assertEqual(ch["moved"], 30000.0)  # borne by Switzerland for a Canadian task
+        self.assertIn({"code": "SUB", "label": "Sous-traitance", "amount": 30000.0}, ch["tags"])
+        self.assertIn({"code": "MAT", "label": "Matériel", "amount": 4000.0}, ca["tags"])
+        self.assertEqual(ca["moved"], 0.0)
+        for g in by.values():
+            self.assertEqual(g["total"], round(g["cost"] + g["non_hr"], 2))
+            self.assertEqual(round(sum(t["amount"] for t in g["tags"]), 2), g["non_hr"])
+        self.assertEqual(round(sum(g["non_hr"] for g in by.values()), 2), plan["summary"]["non_hr"])
+        with self.admin.opener.open(self.url + self.base + "/export.xlsx") as resp:
+            data = resp.read()
+        rows = xlsx.read(data)["Costs"]
+        self.assertIn(["A", "Sous-traitance", "Essais confiés à la Suisse", "CH"], [[r[0], r[1], r[2], r[4]] for r in rows if len(r) > 4])
+        self.admin.patch(self.base + "/tasks/{}".format(a["id"]), {"costs": []})
+        self.admin.upload(self.base + "/import?dry_run=0", data, filename="plan.xlsx")  # the Country column comes back
+        self.assertEqual([x["country"] for x in {t["code"]: t for t in self.plan()["tasks"]}["A"]["costs"]], ["CH", ""])
+        self.admin.patch(self.base + "/tasks/{}".format(a["id"]), {"costs": []})
+        js = (JS / "plan_summary.js").read_text("utf-8") + (JS / "plan_costs.js").read_text("utf-8")
+        for text in ("0.60.141-by-country", "0.60.141-cost-country", "tiles.flat()", "ex-country-card"):
             self.assertIn(text, js)
 
 

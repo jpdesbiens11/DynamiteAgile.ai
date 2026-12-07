@@ -60,7 +60,7 @@
       lab("Devise", currency),
       lab("Heures / semaine", hours, "Effort d'une task sans estimation : durée × ces heures (une personne à temps plein)"),
       lab("Contingence calendrier (%)", cont, "Pourcentage de la durée du plan ajouté après la fin prévue"),
-      lab("Contingence coût (%)", costCont, "Pourcentage du coût RH ajouté en réserve"),
+      lab("Contingence coût (%)", costCont, "Pourcentage du programme (RH + non-RH) ajouté en réserve"),
       admin ? el("button", { type: "submit", class: "btn btn-primary btn-small" }, "Appliquer") :
         el("span", { class: "muted ex-set-note" }, "Réglé par un administrateur du Space."));
   }
@@ -80,17 +80,21 @@
     /* 0.60.140 (D-O-153): the whole program -- HR, then material and services by tag just under it, then the program
        (HR + non-HR) with its reserve, then the schedule. */
     const group = (title, ...tiles) => el("div", { class: "ex-kpi-group" }, el("h3", { class: "ex-kpi-head" }, title),
-      el("div", { class: "ex-kpis" }, tiles));
+      el("div", { class: "ex-kpis" }, tiles.flat()));
     const tags = sm.non_hr_by_tag || [];
+    const lands = (sm.by_country || []).filter((g) => g.hours || g.non_hr);
     const kpis = el("div", { class: "ex-kpi-groups" },
+      // 0.60.141 (D-O-154): the HR cost of each country, in evidence, right after the HR totals
       group("Ressources humaines",
         tile("Effort total", num(sm.hours, 0) + " h", num(sm.person_weeks) + " semaines-personne"),
-        tile("Coût RH", sm.priced ? money(sm.cost, cur) : "—", sm.priced ? rateLine(s, cur) : "Saisissez les taux horaires (par pays)")),
+        tile("Coût RH", sm.priced ? money(sm.cost, cur) : "—", sm.priced ? rateLine(s, cur) : "Saisissez les taux horaires (par pays)"),
+        lands.filter((g) => g.hours).map((g) => countryTile(g, cur))),
       el("div", { class: "ex-kpi-group", "data-new": "0.60.140-non-hr" }, el("h3", { class: "ex-kpi-head" }, "Matériel et services (non-RH)"),
         el("div", { class: "ex-kpis" },
           tags.length ? tags.map((g) => tile(g.label, money(g.amount, cur), g.lines + " ligne(s) · " + g.tasks + " task(s)", "ex-kpi-tag"))
             : tile("Aucun coût non-RH", "—", "Ajoutez-les dans le détail d'une task (« Coûts non-RH »)"),
           tile("Total non-RH", money(sm.non_hr, cur), tags.length ? tags.length + " tag(s)" : null, "ex-kpi-sub"))),
+      byCountry(lands, sm, cur),
       group("Programme",
         tile("Coût du programme", sm.priced ? money(sm.program, cur) : "—", "RH " + money(sm.cost, cur) + " + non-RH " + money(sm.non_hr, cur)),
         tile("Réserve (contingence coût)", sm.priced ? money(sm.cost_contingency, cur) : "—", num(s.cost_contingency_pct, 0) + " % du programme"),
@@ -100,18 +104,33 @@
         tile("Fin prévue", fmt(sm.finish), num(sm.weeks) + " semaines"),
         tile("Contingence calendrier", "+ " + num(sm.buffer_weeks) + " sem.", num(s.contingency_pct, 0) + " % de la durée"),
         tile("Fin avec contingence", fmt(sm.finish_with_contingency), num(sm.weeks_with_contingency) + " semaines au total", "ex-kpi-main")));
-    const rows = (sm.by_country || []).map((g) => el("tr", null,
-      el("td", null, EX.flag(g.code, g.label), " ", g.label), el("td", { class: "ex-num" }, String(g.tasks)),
-      el("td", { class: "ex-num" }, num(g.hours, 0) + " h"),
-      el("td", { class: "ex-num" }, num(g.rate, 2) + " /h"),
-      el("td", { class: "ex-num" }, sm.priced ? money(g.cost, cur) : "—"),
-      el("td", { class: "ex-num" }, g.non_hr ? money(g.non_hr, cur) : "—")));
-    details.append(el("div", { class: "ex-synth-body" }, settingsForm(ctx, reload), kpis,
-      rows.length ? el("table", { class: "data ex-synth-table" },
-        el("thead", null, el("tr", null, el("th", null, "Pays"), el("th", null, "Tasks"), el("th", null, "Effort"), el("th", null, "Taux"), el("th", null, "Coût RH"),
-          el("th", { title: "Coûts non-RH des tasks du pays (une task de deux pays : moitié chacun)" }, "Non-RH"))),
-        el("tbody", null, rows)) : null));
+    details.append(el("div", { class: "ex-synth-body" }, settingsForm(ctx, reload), kpis));
     return details;
+  }
+
+  /* 0.60.141 (D-O-154): the HR cost of a country, as a tile of the HR group. */
+  function countryTile(g, cur) {
+    return el("div", { class: "ex-kpi ex-kpi-country" },
+      el("span", { class: "ex-kpi-label", title: "Coût RH de " + g.label }, EX.flag(g.code, g.label), " " + g.label),
+      el("strong", { class: "ex-kpi-value" }, money(g.cost, cur)),
+      el("span", { class: "ex-kpi-hint muted" }, num(g.hours, 0) + " h × " + num(g.rate, 2) + " /h · " + g.tasks + " task(s)"));
+  }
+
+  /* 0.60.141 (D-O-154): per country, HR and non-HR side by side -- the non-HR by tag, line by line (a line may name the
+     country that bears it: « dont transféré » = lines of tasks of another country), and the total of the country. */
+  function byCountry(lands, sm, cur) {
+    if (!lands.length) return null;
+    const row = (label, value, cls) => el("div", { class: "ex-cc-row" + (cls ? " " + cls : "") }, el("span", null, label), el("strong", null, value));
+    return el("div", { class: "ex-kpi-group", "data-new": "0.60.141-by-country" },
+      el("h3", { class: "ex-kpi-head" }, "Par pays — RH et non-RH"),
+      el("div", { class: "ex-country-cards" }, lands.map((g) => el("section", { class: "ex-country-card" },
+        el("header", null, EX.flag(g.code, g.label), el("strong", null, g.label), el("span", { class: "ex-cc-total" }, money(g.total, cur))),
+        row("Coût RH", money(g.cost, cur), "ex-cc-hr"),
+        el("div", { class: "ex-cc-hint muted" }, num(g.hours, 0) + " h × " + num(g.rate, 2) + " /h"),
+        row("Non-RH", g.non_hr ? money(g.non_hr, cur) : "—", "ex-cc-nonhr"),
+        (g.tags || []).map((t) => row(t.label, money(t.amount, cur), "ex-cc-tag")),
+        g.moved ? row("dont transféré d'autres pays", money(g.moved, cur), "ex-cc-moved") : null,
+        el("div", { class: "ex-cc-share muted" }, sm.program ? num(100 * g.total / sm.program, 1) + " % du programme" : "")))));
   }
 
   EX.synthesis = panel;

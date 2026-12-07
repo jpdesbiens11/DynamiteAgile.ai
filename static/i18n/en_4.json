@@ -1,6 +1,4 @@
 {
-"Les semaines de Nina, Léa, Hugo et Alexis, par étape du PDP, approuvées par le gestionnaire. De quoi justifier les heures d'un projet financé, automatiquement.": "The weeks of Nina, Léa, Hugo and Alexis, by PDP step, approved by the manager. Enough to justify the hours of a funded project, automatically.",
-"Les standards sont cités par leur titre et leurs sections, jamais reproduits ; les numéros de section sont à vérifier sur l'exemplaire de l'équipe.": "Standards are cited by their title and sections, never reproduced; section numbers must be checked against the team's copy.",
 "Les substances interdites dans l'électronique, une exigence de fait pour l'export.": "The substances banned in electronics, a de facto requirement for export.",
 "Les tables des codes de temps n'existent pas encore. Correctif : redémarrez l'outil, puis relancez « Commencer ».": "The time code tables do not exist yet. Fix: restart the tool, then run “Start” again.",
 "Les termes techniques (en anglais) et leur équivalent français ; le vocabulaire de l'analyse fonctionnelle.": "The technical terms (in English) and their French equivalent; the vocabulary of functional analysis.",
@@ -943,6 +941,7 @@
 "Panneau…": "Panel…",
 "Par": "By",
 "Par ": "By ",
+"Par pays — RH et non-RH": "By country — HR and non-HR",
 "Par petits lots : filtrez (phase, category, criticité, status, Need Status, texte…) ; le bandeau bleu compte la sélection et « Exporter la sélection » n'envoie que ces lignes.": "In small batches: filter (phase, category, criticality, status, Need Status, text…); the blue banner counts the selection and “Export selection” sends only those rows.",
 "Paragraphe": "Paragraph",
 "Paramètre invalide : limit.": "Invalid parameter: limit.",
@@ -999,6 +998,8 @@
 "Passez d'abord le problème à « In Analysis »": "First move the problem to “In Analysis”",
 "Passez à « In Analysis » pour analyser le problème.": "Move to “In Analysis” to analyze the problem.",
 "Pays": "Country",
+"Pays du coût": "Country of the cost",
+"Pays qui porte ce coût ; « Task » = le pays de la task": "Country that bears this cost; « Task » = the task's country",
 "Pays responsable": "Responsible country",
 "Pays responsable de la task": "Country responsible for the task",
 "Pays responsable de la task (code ou nom) : ": "Country responsible for the task (code or name): ",
@@ -1229,6 +1230,7 @@
 "Pour « Mot de passe oublié ? ». Vide : pas de récupération par courriel pour ce compte.": "For « Forgot password? ». Empty: no recovery by e-mail for this account.",
 "Pourcentage de la durée du plan ajouté après la fin prévue": "Percentage of the plan duration added after the planned finish",
 "Pourcentage du coût RH ajouté en réserve": "Percentage of the HR cost added as a reserve",
+"Pourcentage du programme (RH + non-RH) ajouté en réserve": "Percentage of the program (HR + non-HR) added as a reserve",
 "Pourquoi": "Why",
 "Pourquoi 3 idées et 5 minutes ?": "Why 3 ideas and 5 minutes?",
 "Pourquoi : score, risques acceptés, actions de maîtrise": "Why: score, accepted risks, control actions",
@@ -1458,6 +1460,5 @@
 "Questions / réponses client": "Customer Q&A",
 "Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)",
 "Questions fréquentes": "FAQ",
-"Questions fréquentes : voir la sous-page « ": "Frequently asked questions: see the sub-page “ ",
-"Questions fréquentes sur ": "Frequently asked questions about "
+"Questions fréquentes : voir la sous-page « ": "Frequently asked questions: see the sub-page “ "
 }

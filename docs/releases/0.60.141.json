@@ -1,0 +1,52 @@
+{
+  "version": "0.60.141",
+  "date": "2026-12-07",
+  "summary": {
+    "fr": "Exploration : la Synthèse lisible — coût RH de chaque pays en évidence, cartes RH et non-RH par pays (par tag, coûts transférés) ; une ligne non-RH peut nommer le pays qui la porte.",
+    "en": "Exploration: a readable Synthesis — HR cost of each country in evidence, HR and non-HR cards per country (by tag, transferred costs); a non-HR line may name the country that bears it."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Exploration : la Synthèse lisible, les coûts RH et non-RH par pays",
+      "why": "Le tableau par pays à droite de la Synthèse débordait et sa colonne Non-RH était illisible. La Synthèse tient maintenant sur une colonne : le coût RH de chaque pays est en évidence juste après les totaux RH, puis des cartes « Par pays » donnent pour chacun le coût RH, le non-RH détaillé par tag, les coûts transférés d'autres pays et le total. Chaque ligne de coût non-RH d'une task peut nommer le pays qui la porte (par défaut, celui de la task) ; la feuille « Costs » de l'export Excel a une colonne Country. Migration exploration 8 (additive).",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.141.json",
+        "modules/exploration/__init__.py",
+        "modules/exploration/critical.py",
+        "modules/exploration/nonhr.py",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "static/css/exploration.css",
+        "static/i18n/en_1.json",
+        "static/i18n/en_2.json",
+        "static/i18n/en_3.json",
+        "static/i18n/en_4.json",
+        "static/i18n/en_5.json",
+        "static/i18n/en_6.json",
+        "static/js/exploration/exploration.js",
+        "static/js/exploration/plan_costs.js",
+        "static/js/exploration/plan_summary.js",
+        "tests/test_exploration_gantt.py",
+        "tests/test_open_v060.py"
+      ]
+    }
+  ]
+}

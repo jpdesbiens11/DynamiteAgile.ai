@@ -93,6 +93,10 @@ MIGRATIONS = [
         );
         CREATE INDEX idx_exploration_costs_task ON exploration_costs(project_id, task_id, position);
     """),
+    (8, """
+        -- 0.60.141 (D-O-154): the country that bears a non-HR cost line ('' = the task's country).
+        ALTER TABLE exploration_costs ADD COLUMN country TEXT NOT NULL DEFAULT '';
+    """),
 ]
 
 
