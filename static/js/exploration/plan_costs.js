@@ -32,8 +32,13 @@
         disabled: !admin, "aria-label": "Description" });
       const amount = el("input", { type: "number", min: 0, step: "1", value: x ? x.amount : "", placeholder: "0", disabled: !admin,
         "aria-label": "Montant (" + cur + ")" });
-      const line = { tag, label, amount };
-      const row = el("div", { class: "ex-cost-line" }, tag, label, amount,
+      // 0.60.141 (D-O-154): the country that bears the line -- empty = the task's country (a cost transferred to CH…)
+      const land = el("select", { "aria-label": "Pays du coût", disabled: !admin,
+        title: "Pays qui porte ce coût ; « Task » = le pays de la task" },
+      el("option", { value: "" }, "Task"),
+      (data.countries || []).map((c) => el("option", { value: c.code, selected: x && x.country === c.code }, c.code)));
+      const line = { tag, label, amount, land };
+      const row = el("div", { class: "ex-cost-line" }, tag, label, amount, land,
         admin ? el("button", { type: "button", class: "icon-btn", title: "Retirer cette ligne", "aria-label": "Retirer cette ligne",
           onclick: () => { lines.splice(lines.indexOf(line), 1); row.remove(); paintTotal(); } }, "×") : null);
       amount.addEventListener("input", paintTotal);
@@ -47,11 +52,12 @@
       el("h3", null, "Coûts non-RH"),
       el("p", { class: "muted ex-costs-hint" }, "Matériel, services, sous-traitance… avec leur tag : ils s'additionnent dans la Synthèse."),
       lines.length || admin ? list : el("p", { class: "muted" }, "Aucun coût non-RH."),
-      admin ? el("button", { type: "button", class: "btn btn-small", onclick: () => { addLine(null).label.focus(); paintTotal(); } }, "+ Coût non-RH") : null,
+      admin ? el("button", { type: "button", class: "btn btn-small", "data-new": "0.60.141-cost-country",
+        onclick: () => { addLine(null).label.focus(); paintTotal(); } }, "+ Coût non-RH") : null,
       totals);
     return {
       node,
-      value: () => lines.map((l) => ({ category: l.tag.value, label: l.label.value, amount: l.amount.value }))
+      value: () => lines.map((l) => ({ category: l.tag.value, label: l.label.value, amount: l.amount.value, country: l.land.value }))
         .filter((l) => l.label.trim() || String(l.amount).trim()),
     };
   }

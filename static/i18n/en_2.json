@@ -1,5 +1,4 @@
 {
-"Bienvenue, barre du haut et réglages": "Welcome, top bar and settings",
 "Bilan Build-Measure-Learn (persévérer ou pivoter)": "Build-Measure-Learn review (persevere or pivot)",
 "Bilan d'ensemble, points forts, axes de progrès…": "Overall review, strengths, areas for improvement…",
 "Bilan de puissance avec une marge d'au moins 20 % sur chaque rail d'alimentation": "Power budget with a margin of at least 20% on each supply rail",
@@ -908,6 +907,7 @@
 "Coût": "Cost",
 "Coût (DTC)": "Cost (DTC)",
 "Coût RH": "HR cost",
+"Coût RH de ": "HR cost of ",
 "Coût complet = pièces + NRE répartis sur le volume. Le programme = NRE + volume × pièces.": "Full cost = parts + NRE spread over the volume. The program = NRE + volume × parts.",
 "Coût complet par unité": "Full cost per unit",
 "Coût d'un prototype": "Cost of a prototype",
@@ -1459,5 +1459,6 @@
 "Employé introuvable ou inactif.": "Employee not found or inactive.",
 "Employé introuvable.": "Employee not found.",
 "Employés": "Employees",
-"Empreinte": "Fingerprint"
+"Empreinte": "Fingerprint",
+"Empreinte SHA-256 : ": "SHA-256 fingerprint: "
 }

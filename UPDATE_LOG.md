@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.140
+# Journal de mise à jour — 0.60.141
+
+- **Version :** 0.60.140 → 0.60.141 (2026-12-07)
+- **Changements :**
+  1. **Exploration : la Synthèse lisible, les coûts RH et non-RH par pays** (D-O-154).
+- **Base de données :** migration exploration 8 (additive : `exploration_costs.country`).
+- **Champs [new] :** `0.60.141-by-country`, `0.60.141-cost-country`.
+- **Tests :** `tests/test_exploration_gantt.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.140
 
 - **Version :** 0.60.139 → 0.60.140 (2026-12-04)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** migration exploration 7 (additive : table `exploration_costs`).
 - **Champs [new] :** `0.60.140-task-costs`, `0.60.140-non-hr`.
 - **Tests :** `tests/test_exploration_gantt.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.139
 

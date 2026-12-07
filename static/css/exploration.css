@@ -207,11 +207,7 @@
 .ex-settings .field { flex: 0 1 170px; min-width: 130px; }
 .ex-settings { align-items: flex-end; }
 .ex-settings > .btn, .ex-settings > .ex-set-note { margin-bottom: .2rem; }
-@media (min-width: 1200px) {
-  .ex-synth-body { grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); align-items: start; }
-  .ex-synth-body > .ex-settings { grid-column: 1 / -1; }
-  .ex-synth-table { max-width: none; }
-}
+/* 0.60.141: the synthesis in one column -- no table squeezed on the right any more */
 
 /* 0.60.138 (D-O-151): moving in the box -- the pan bar at the top of the time part (frozen header, sticky to the
    right of the task columns), zoom − / +, thick scroll bars, « Plein écran ». */
@@ -288,14 +284,14 @@ html.ex-full-doc, html.ex-full-doc body { overflow: hidden; }
 .ex-kpi-tag { border-left: 3px solid color-mix(in srgb, var(--dynamite) 70%, transparent); }
 .ex-kpi-sub { border-color: var(--dynamite); }
 /* 0.60.140 (D-O-153): task dialog in two columns -- the fields, then the non-HR costs of the task. */
-.ex-form-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); gap: 1.2rem; align-items: start; }
+.ex-form-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 1.2rem; align-items: start; }
 @media (max-width: 1000px) { .ex-form-cols { grid-template-columns: 1fr; } }
 .ex-costs-panel { display: grid; gap: .45rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-lg);
   background: var(--surface-2); }
 .ex-costs-panel h3 { margin: 0; font-size: .95rem; }
 .ex-costs-hint { margin: 0; font-size: .78rem; }
 .ex-costs { display: grid; gap: .3rem; }
-.ex-cost-line { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 5.2rem auto; gap: .3rem; align-items: center; }
+.ex-cost-line { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr) 5rem 4.4rem auto; gap: .3rem; align-items: center; }
 .ex-cost-line select, .ex-cost-line input { min-width: 0; padding: .3rem .4rem; font-size: .82rem; }
 .ex-cost-line input[type="number"] { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
   color: var(--ink); font: inherit; font-size: .82rem; }
@@ -304,3 +300,21 @@ html.ex-full-doc, html.ex-full-doc body { overflow: hidden; }
 .ex-costs-grand { font-size: .95rem; }
 .ex-c-nonhr { font-size: .8rem; text-align: right; font-variant-numeric: tabular-nums; }
 .ex-synth-table th, .ex-synth-table td { white-space: nowrap; }
+/* 0.60.141 (D-O-154): HR cost per country in evidence; HR and non-HR per country, by tag. */
+.ex-kpi-country { border-color: color-mix(in srgb, var(--exploration) 55%, var(--line)); box-shadow: inset 3px 0 0 var(--exploration); }
+.ex-kpi-country .ex-kpi-label { display: flex; align-items: center; gap: .3rem; color: var(--ink); font-weight: 600; }
+.ex-country-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .6rem; }
+.ex-country-card { display: grid; gap: .2rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.ex-country-card header { display: flex; align-items: center; gap: .45rem; margin-bottom: .2rem; font-size: .95rem; }
+.ex-country-card header .ex-flag { width: 24px; height: 16px; }
+.ex-cc-total { margin-left: auto; font-family: var(--mono); font-weight: 700; font-size: 1.05rem; }
+.ex-cc-row { display: flex; justify-content: space-between; gap: .8rem; font-size: .86rem; }
+.ex-cc-row strong { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.ex-cc-hr, .ex-cc-nonhr { font-size: .92rem; }
+.ex-cc-nonhr { margin-top: .25rem; padding-top: .3rem; border-top: 1px dashed var(--line); }
+.ex-cc-tag { padding-left: .9rem; font-size: .8rem; color: var(--muted); }
+.ex-cc-tag strong { font-weight: 500; color: var(--ink); }
+.ex-cc-moved { padding-left: .9rem; font-size: .8rem; color: var(--warn); }
+.ex-cc-hint, .ex-cc-share { font-size: .76rem; }
+.ex-cc-share { margin-top: .2rem; text-align: right; }

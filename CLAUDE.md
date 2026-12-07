@@ -173,6 +173,10 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.141** (2026-12-07) : Exploration — **coûts par pays** (D-O-154, migration exploration 8 `exploration_costs.country`) : une ligne
+  non-RH peut nommer le pays qui la porte (vide = le pays de la task) ; Synthèse sur une colonne : coût RH de chaque pays en tuiles dans
+  Ressources humaines, cartes « Par pays — RH et non-RH » (non-RH par tag, « dont transféré d'autres pays », total, % du programme) ;
+  colonne Country de la feuille « Costs ».
 - **0.60.140** (2026-12-04) : Exploration — **coûts non-RH** (D-O-153, `modules/exploration/nonhr.py`, migration exploration 7
   `exploration_costs`) : lignes taguées (Matériel, Services, Sous-traitance, Équipement, Prototypes, Essais externes, Certification, Licences,
   Déplacements, Autre) dans le détail d'une task (`static/js/exploration/plan_costs.js`, `costs` du PATCH / POST) ; Synthèse en groupes RH →

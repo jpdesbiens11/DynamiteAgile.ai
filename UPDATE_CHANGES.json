@@ -2,23 +2,19 @@
   "changes": [
     {
       "id": "C1",
-      "title": "Exploration : les coûts non-RH (matériel, services…) dans le détail des tasks et dans la vue d'ensemble du programme",
-      "why": "La Synthèse ne comptait que le coût RH. Chaque task peut maintenant porter des lignes de coûts non-RH avec un tag (Matériel, Services, Sous-traitance, Équipement, Prototypes, Essais externes, Certification, Licences, Déplacements, Autre), saisies et changées dans son détail. La Synthèse les compile par tag juste sous le résumé RH, puis donne le coût du programme (RH + non-RH), la réserve et le total. Le Gantt montre une colonne Non-RH et l'ajoute aux totaux de phase ; l'Excel exporte et relit une feuille « Costs ». Migration exploration 7 (additive).",
+      "title": "Exploration : la Synthèse lisible, les coûts RH et non-RH par pays",
+      "why": "Le tableau par pays à droite de la Synthèse débordait et sa colonne Non-RH était illisible. La Synthèse tient maintenant sur une colonne : le coût RH de chaque pays est en évidence juste après les totaux RH, puis des cartes « Par pays » donnent pour chacun le coût RH, le non-RH détaillé par tag, les coûts transférés d'autres pays et le total. Chaque ligne de coût non-RH d'une task peut nommer le pays qui la porte (par défaut, celui de la task) ; la feuille « Costs » de l'export Excel a une colonne Country. Migration exploration 8 (additive).",
       "files": [
         "CLAUDE.md",
         "UPDATE_CHANGES.json",
         "UPDATE_LOG.md",
         "core/__init__.py",
-        "core/modules.py",
-        "core/spacecopy.py",
         "docs/DECISIONS.md",
         "docs/ETAT_PROJET.md",
-        "docs/releases/0.60.140.json",
+        "docs/releases/0.60.141.json",
         "modules/exploration/__init__.py",
         "modules/exploration/critical.py",
         "modules/exploration/nonhr.py",
-        "modules/exploration/plan.py",
-        "modules/exploration/transfer.py",
         "site/en/guide.html",
         "site/en/home.html",
         "site/en/index.html",
@@ -41,10 +37,7 @@
         "static/i18n/en_6.json",
         "static/js/exploration/exploration.js",
         "static/js/exploration/plan_costs.js",
-        "static/js/exploration/plan_dialog.js",
-        "static/js/exploration/plan_grid.js",
         "static/js/exploration/plan_summary.js",
-        "static/js/exploration/plan_tools.js",
         "tests/test_exploration_gantt.py",
         "tests/test_open_v060.py"
       ]

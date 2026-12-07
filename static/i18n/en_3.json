@@ -1,5 +1,4 @@
 {
-"Empreinte SHA-256 : ": "SHA-256 fingerprint: ",
 "Empreinte SHA-256 de la révision": "SHA-256 fingerprint of the revision",
 "Empreinte SHA-256 du fichier de données différente de la fiche : fichier modifié.": "SHA-256 fingerprint of the data file differs from the record: file modified.",
 "En attente : relancer ce qui dort (ECN au CCB, questions sans réponse, fournisseurs).": "Waiting: chase what is sleeping (ECNs at the CCB, unanswered questions, suppliers).",
@@ -1459,5 +1458,7 @@
 "Les règles de conception de SpaceX et Tesla": "The design rules of SpaceX and Tesla",
 "Les règles officielles de Scrum en 13 pages : rôles, événements, artefacts.": "The official Scrum rules in 13 pages: roles, events, artifacts.",
 "Les scènes en Word, une par page comme une bande dessinée : titre, scène, texte": "The scenes in Word, one per page like a comic strip: title, scene, text",
-"Les scènes, dans l'ordre": "The scenes, in order"
+"Les scènes, dans l'ordre": "The scenes, in order",
+"Les semaines de Nina, Léa, Hugo et Alexis, par étape du PDP, approuvées par le gestionnaire. De quoi justifier les heures d'un projet financé, automatiquement.": "The weeks of Nina, Léa, Hugo and Alexis, by PDP step, approved by the manager. Enough to justify the hours of a funded project, automatically.",
+"Les standards sont cités par leur titre et leurs sections, jamais reproduits ; les numéros de section sont à vérifier sur l'exemplaire de l'équipe.": "Standards are cited by their title and sections, never reproduced; section numbers must be checked against the team's copy."
 }
