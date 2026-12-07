@@ -21,7 +21,9 @@ COLUMNS = [("ID", "code"), ("Phase", "phase"), ("Task", "title"), ("Description"
            ("Predecessors", "predecessors"), ("Duration (wk)", "duration_weeks"),
            ("Start No Earlier Than", "start_date"), ("Start", None), ("Finish", None), ("Status", "status"),
            ("Progress (%)", "progress"), ("Status Note", "note"), ("HR Cost", None),  # 0.60.139: computed
-           ("Non-HR Cost", None)]  # 0.60.140: computed, the lines are on the « Costs » sheet
+           ("Non-HR Cost", None),  # 0.60.140: computed, the lines are on the « Costs » sheet
+           ("Type", "kind"), ("Order (wk)", "burst_weeks"), ("Lead Time (wk)", "lead_weeks"),  # 0.60.142 (D-O-155)
+           ("Receipt (wk)", "receipt_weeks")]
 ALIASES = {
     "code": ["id", "code", "no", "n°", "#"],
     "phase": ["phase", "lot", "etape", "workstream", "groupe"],
@@ -38,8 +40,13 @@ ALIASES = {
     "effort_hours": ["effort (h)", "effort", "effort (heures)", "heures", "hours", "effort hours"],
     "progress": ["avancement (%)", "avancement", "avancement %", "progress", "%", "progress (%)"],
     "note": ["status note", "note de suivi", "note", "commentaire", "comment", "notes"],
+    "kind": ["type", "kind", "task type", "type de task"],  # 0.60.142 (D-O-155)
+    "burst_weeks": ["order (wk)", "order", "commande", "commande (sem.)", "burst"],
+    "lead_weeks": ["lead time (wk)", "lead time", "delai fournisseur", "delai fournisseur (sem.)", "delai"],
+    "receipt_weeks": ["receipt (wk)", "receipt", "reception", "reception / inspection", "inspection"],
 }
-OPTIONAL = ("country", "skill", "effort_hours")  # columns added in 0.60.137: absent from a file = unchanged
+# Columns added since 0.60.137 (0.60.142: purchase): absent from a file = unchanged.
+OPTIONAL = ("country", "skill", "effort_hours", "kind", "burst_weeks", "lead_weeks", "receipt_weeks")
 STATUS_LABELS = list(plan.STATUSES.values())
 MAX_WEEK_COLUMNS = 156
 FIRST_WEEK_COL = len(COLUMNS)
@@ -47,6 +54,12 @@ FIRST_WEEK_COL = len(COLUMNS)
 
 def _owner_label(task):
     return task.get("owner_name") or ""
+
+
+def _buy(task):  # 0.60.142 (D-O-155): the four purchase columns
+    if task.get("kind") != fields.BUY:
+        return ["", "", "", ""]
+    return ["Achat"] + [task.get(k) if task.get(k) is not None else "" for k in fields.BUY_FIELDS]
 
 
 # --------------------------------------------------------------------------
@@ -83,7 +96,8 @@ def _readme(project, start, people, assignees=None, settings=None):
                        "plein). Sert à la synthèse effort et coût RH."),
         ("Predecessors", "ID des tasks qui doivent être finies avant de commencer, séparés par des virgules "
                           "(fin → début). Pas de boucle."),
-        ("Duration (wk)", "Nombre de semaines (décimales permises). 0 = milestone."),
+        ("Duration (wk)", "Nombre de semaines (décimales permises). 0 = milestone. Pour un achat : calculée "
+                          "(commande + délai fournisseur + réception)."),
         ("Start No Earlier Than", "Optionnel, AAAA-MM-JJ : la task ne commence pas avant cette date."),
         ("Start / Finish", "Calculés (formules) : ignorés à l'import, recalculés par l'interface."),
         ("Status", " / ".join(STATUS_LABELS) + "."),
@@ -95,8 +109,14 @@ def _readme(project, start, people, assignees=None, settings=None):
                         "elle (ou en CSV), ils restent tels quels."),
         ("HR Cost", "Calculé (ignoré à l'import) : effort × taux horaire du pays de la task (partagé à parts égales entre "
                     "ses pays) ; taux par pays et taux par défaut réglés dans la Synthèse du plan."),
+        ("Type / Order / Lead Time / Receipt", "Achat avec délai fournisseur : Type « Achat », puis les semaines de "
+                                                "commande (soumission, bon de commande ; défaut 1), de délai fournisseur "
+                                                "(attente : aucune heure, aucun coût RH) et de réception / inspection "
+                                                "(défaut 0,4, finit sur un jalon). Effort = commande + réception. Type vide "
+                                                "= task normale. Avec Type « Achat » sans les trois colonnes, la durée "
+                                                "donne le délai fournisseur."),
         ("Colonnes semaines", "Le Gantt : barre violette = planifiée, verte = terminée, rouge = en retard, "
-                              "orange = milestone. Ne pas y saisir de données."),
+                              "orange = milestone, violet pâle = délai fournisseur d'un achat. Ne pas y saisir de données."),
         ("Pour un agent IA", "Garder exactement ces en-têtes (l'ordre peut changer), une task par ligne, dates "
                              "AAAA-MM-JJ, status et owners tels que listés ici. Un CSV avec les mêmes "
                              "colonnes est aussi accepté."),
@@ -139,10 +159,10 @@ def export_xlsx(conn, project):
                   {"f": "MAX({})".format(",".join(refs)), "v": xlsx.date_serial(begin), "s": xlsx.DATE},
                   {"f": "{0}{2}+ROUND({1}{2}*7,0)".format(col["Start"], col["duration_weeks"], r),
                    "v": xlsx.date_serial(end), "s": xlsx.DATE},
-                  t["status_label"], t["progress"], (t["note"], xlsx.WRAP), t["cost"], t["non_hr"])
+                  t["status_label"], t["progress"], (t["note"], xlsx.WRAP), t["cost"], t["non_hr"], *_buy(t))
     n = len(tasks) + 1
     sheet.widths = {0: 7, 1: 18, 2: 38, 3: 48, 4: 20, 5: 9, 6: 16, 7: 10, 8: 14, 9: 10, 10: 12, 11: 11, 12: 11,
-                    13: 11, 14: 12, 15: 30, 16: 12, 17: 12}
+                    13: 11, 14: 12, 15: 30, 16: 12, 17: 12, 18: 9, 19: 10, 20: 13, 21: 11}
     sheet.widths.update({FIRST_WEEK_COL + w: 3.2 for w in range(weeks)})
     sheet.freeze = "D2"
     sheet.landscape_fit = True
@@ -156,6 +176,10 @@ def export_xlsx(conn, project):
              xlsx.DXF_MILESTONE),
             ('AND({},${}2="Done")'.format(within, col["status"]), xlsx.DXF_DONE),
             ('AND({},${}2<TODAY(),${}2<>"Done")'.format(within, col["Finish"], col["status"]), xlsx.DXF_LATE),
+            # 0.60.142 (D-O-155): the weeks of a purchase's supplier lead time, lighter
+            ('AND({w},${k}2="Achat",{c}$1>=${s}2+ROUND(${b}2*7,0),{c}$1+7<=${e}2-ROUND(${r}2*7,0))'.format(
+                w=within, k=col["kind"], c=c0, s=col["Start"], e=col["Finish"], b=col["burst_weeks"], r=col["receipt_weeks"]),
+             xlsx.DXF_LEAD),
             ("AND({})".format(within), xlsx.DXF_BAR)]))
     rows = max(n + 50, 100)
     sheet.validations = [("{0}2:{0}{1}".format(col["status"], rows), STATUS_LABELS)]
@@ -176,7 +200,7 @@ def export_csv(conn, project_id):
     for t in tasks:
         writer.writerow([t["code"], t["phase"], t["title"], t["description"], _owner_label(t), t["country"],
                          t["skill"], t["effort_hours"] if t["effort_hours"] is not None else "", ", ".join(t["predecessors"]), t["duration_weeks"], t["start_date"] or "", t["start"],
-                         t["end"], t["status_label"], t["progress"], t["note"], t["cost"], t["non_hr"]])
+                         t["end"], t["status_label"], t["progress"], t["note"], t["cost"], t["non_hr"], *_buy(t)])
     return out.getvalue()
 
 
@@ -304,7 +328,8 @@ def validate_rows(conn, project_id, rows):
         kept = tuple(k for k in OPTIONAL if k not in values  # 0.60.137: an older file keeps country, skill, effort
                      and not (k == "country" and clean.get("country")))  # 0.60.138: unless a [Ca] tag gave it
         clean = dict({"phase": "", "description": "", "start_date": None, "predecessors": "", "status": "todo",
-                      "progress": 0, "note": "", "country": "", "skill": "", "effort_hours": None}, **clean)
+                      "progress": 0, "note": "", "country": "", "skill": "", "effort_hours": None, "kind": "",
+                      "burst_weeks": None, "lead_weeks": None, "receipt_weeks": None}, **clean)
         if person and person["country"] and not clean["country"] and "country" not in values:
             clean["country"] = person["country"]
         entry.update(code=clean["code"], title=clean.get("title", ""), detail=" ".join(warnings))
@@ -330,7 +355,8 @@ def import_plan(ctx, project_id, data, dry_run):
     existing = {r["code"]: r for r in conn.execute("SELECT * FROM exploration_tasks WHERE project_id = ?",
                                                    (project_id,)).fetchall()}
     cols = ("phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
-            "status", "progress", "note", "country", "skill", "effort_hours", "assignee_id")
+            "status", "progress", "note", "country", "skill", "effort_hours", "assignee_id", "kind", "burst_weeks",
+            "lead_weeks", "receipt_weeks")
     for position, (entry, task) in enumerate(tasks):
         current = existing.get(task["code"])
         task["_new_person"] = entry.pop("_new_person", None)  # kept out of the report

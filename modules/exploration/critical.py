@@ -118,6 +118,8 @@ def effort(task, settings):
     """Hours of a task: its own estimate, otherwise duration x hours per week (a milestone weighs 0)."""
     if task.get("effort_hours") not in (None, ""):
         return float(task["effort_hours"])
+    if task.get("kind") == "buy":  # 0.60.142 (D-O-155): the supplier lead time costs no hours
+        return float((task.get("burst_weeks") or 0) + (task.get("receipt_weeks") or 0)) * settings["hours_per_week"]
     return float(task.get("duration_weeks") or 0) * settings["hours_per_week"]
 
 

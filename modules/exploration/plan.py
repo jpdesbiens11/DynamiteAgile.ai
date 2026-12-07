@@ -213,7 +213,8 @@ def set_start(conn, project_id, start):
 # --------------------------------------------------------------------------
 # Task writes
 # --------------------------------------------------------------------------
-STRUCTURE = ("code", "phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
+STRUCTURE = ("kind", "burst_weeks", "lead_weeks", "receipt_weeks",  # 0.60.142 (D-O-155)
+             "code", "phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
              "country", "skill", "effort_hours", "assignee_id")
 FOLLOW_UP = ("status", "progress", "note")
 
@@ -336,7 +337,8 @@ def api_create(ctx):
         body["code"] = next_code(conn, project_id)
     values = dict({"phase": "", "description": "", "owner_id": None, "duration_weeks": 1, "start_date": None,
                    "predecessors": "", "status": "todo", "progress": 0, "note": "", "country": "", "skill": "",
-                   "effort_hours": None, "assignee_id": None},
+                   "effort_hours": None, "assignee_id": None, "kind": "", "burst_weeks": None, "lead_weeks": None,
+                   "receipt_weeks": None},
                   **fields.follow_assignee(body, clean(body, members(conn, project_id), None, fields.extra(conn, project_id)),
                                            fields.assignees(conn, project_id)))
     if not values.get("title"):
@@ -362,8 +364,9 @@ def api_create(ctx):
 
 def insert(ctx, project_id, values, position):
     cols = ("code", "phase", "title", "description", "owner_id", "duration_weeks", "start_date", "predecessors",
-            "status", "progress", "note", "country", "skill", "effort_hours", "assignee_id")
-    values = dict(values, country=values.get("country") or "", skill=values.get("skill") or "")
+            "status", "progress", "note", "country", "skill", "effort_hours", "assignee_id", "kind", "burst_weeks", "lead_weeks",
+            "receipt_weeks")
+    values = dict(values, country=values.get("country") or "", skill=values.get("skill") or "", kind=values.get("kind") or "")
     return ctx.conn.execute(
         "INSERT INTO exploration_tasks (project_id, position, {}, updated_by, updated_at) VALUES (?, ?, {}, ?, ?)"
         .format(", ".join(cols), ", ".join("?" for _ in cols)),

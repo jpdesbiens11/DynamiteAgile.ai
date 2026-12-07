@@ -277,8 +277,9 @@ class GanttTest(unittest.TestCase):
         self.assertTrue(sm["priced"])
         with self.admin.opener.open(self.url + self.base + "/export.csv") as resp:
             text = resp.read().decode("utf-8-sig")
-        self.assertTrue(text.splitlines()[0].endswith(",Status Note,HR Cost,Non-HR Cost"))  # 0.60.140: Non-HR Cost
-        self.assertIn(",5400.0,0", text)
+        self.assertIn(",Status Note,HR Cost,Non-HR Cost,", text.splitlines()[0])  # 0.60.140: Non-HR Cost
+        self.assertTrue(text.splitlines()[0].endswith(",Type,Order (wk),Lead Time (wk),Receipt (wk)"))  # 0.60.142
+        self.assertIn(",5400.0,0,", text)
         with self.admin.opener.open(self.url + self.base + "/export.xlsx") as resp:
             book = xlsx.read(resp.read())
         self.assertIn(["Hourly Rate CH", "160 CHF/h (Suisse)"], [r[:2] for r in book["Lisez-moi"]])
@@ -375,6 +376,57 @@ class GanttTest(unittest.TestCase):
         self.admin.patch(self.base + "/tasks/{}".format(a["id"]), {"costs": []})
         js = (JS / "plan_summary.js").read_text("utf-8") + (JS / "plan_costs.js").read_text("utf-8")
         for text in ("0.60.141-by-country", "0.60.141-cost-country", "tiles.flat()", "ex-country-card"):
+            self.assertIn(text, js)
+
+    def test_12_purchase_with_lead_time(self):
+        """0.60.142 (D-O-155): « Achat — délai fournisseur »: order, supplier lead time (no hours), receipt, on one line."""
+        made = self.admin.post(self.base + "/tasks", {"code": "P1", "title": "Commande moteurs", "kind": "Achat",
+                                                      "lead_weeks": "8", "predecessors": "A"})
+        task_id = made["task"]["id"] if "task" in made else made["id"]
+        url = self.base + "/tasks/{}".format(task_id)
+        p1 = lambda: {t["code"]: t for t in self.plan()["tasks"]}["P1"]  # noqa: E731
+        t = p1()
+        self.assertEqual((t["kind"], t["burst_weeks"], t["lead_weeks"], t["receipt_weeks"], t["duration_weeks"]),
+                         ("buy", 1.0, 8.0, 0.4, 9.4))
+        self.assertEqual(t["effort"], 56.0)  # (1 + 0.4) x 40 h: the lead time costs no hours
+        with self.assertRaises(ApiFailure) as bad:
+            self.admin.post(self.base + "/tasks", {"code": "P9", "title": "Sans délai", "kind": "buy"})
+        self.assertEqual(bad.exception.status, 400)
+        self.admin.patch(url, {"duration_weeks": 12})  # a duration typed in the grid moves the lead time
+        self.assertEqual((p1()["lead_weeks"], p1()["duration_weeks"]), (10.6, 12.0))
+        with self.assertRaises(ApiFailure):
+            self.admin.patch(url, {"duration_weeks": 1})
+        self.admin.patch(url, {"kind": ""})  # back to a normal task: same duration, all of it is work
+        t = p1()
+        self.assertEqual((t["kind"], t["duration_weeks"], t["effort"]), ("", 12.0, 480.0))
+        self.admin.patch(url, {"kind": "buy", "burst_weeks": "2", "lead_weeks": "6", "receipt_weeks": "0,5"})
+        t = p1()
+        self.assertEqual((t["duration_weeks"], t["effort"]), (8.5, 100.0))
+        with self.admin.opener.open(self.url + self.base + "/export.xlsx") as resp:
+            data = resp.read()
+        sheet = xlsx.read(data)["Plan"]
+        head = sheet[0]
+        row = next(r for r in sheet if r and r[0] == "P1")
+        self.assertEqual([row[head.index(h)] for h in ("Type", "Order (wk)", "Lead Time (wk)", "Receipt (wk)")],
+                         ["Achat", "2", "6", "0.5"])
+        done = self.admin.upload(self.base + "/import?dry_run=0", data, filename="plan.xlsx")
+        self.assertEqual(next(r for r in done["report"] if r["code"] == "P1")["action"], "inchangée")
+        # A file with Type « Achat » and empty part cells: the duration gives the supplier lead time.
+        csv_text = self.admin.opener.open(self.url + self.base + "/export.csv").read().decode("utf-8-sig")
+        lines = csv_text.splitlines()
+        cols = lines[0].split(",")
+        extra = [""] * len(cols)
+        for name, value in (("ID", "P2"), ("Task", "Bancs d'essai"), ("Duration (wk)", "10"), ("Type", "Achat")):
+            extra[cols.index(name)] = value
+        self.admin.upload(self.base + "/import?dry_run=0", (csv_text + ",".join(extra) + "\r\n").encode("utf-8"),
+                          filename="plan.csv")
+        p2 = {t["code"]: t for t in self.plan()["tasks"]}["P2"]
+        self.assertEqual((p2["kind"], p2["burst_weeks"], p2["lead_weeks"], p2["receipt_weeks"]), ("buy", 1.0, 8.6, 0.4))
+        for code in ("P1", "P2"):
+            tid = {t["code"]: t for t in self.plan()["tasks"]}[code]["id"]
+            self.admin.delete(self.base + "/tasks/{}".format(tid))
+        js = (JS / "gantt.js").read_text("utf-8") + (JS / "plan_dialog.js").read_text("utf-8")
+        for text in ("0.60.142-buy", "buyBar", "ex-buy-lead", "ex-buy-receipt", "workWeeks"):
             self.assertIn(text, js)
 
 

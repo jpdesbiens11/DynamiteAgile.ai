@@ -173,6 +173,10 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.142** (2026-12-07) : Exploration — **task « Achat — délai fournisseur »** (D-O-155, migration exploration 9
+  `kind`, `burst_weeks`, `lead_weeks`, `receipt_weeks`, `fields.clean_buy`) : commande (travail), délai fournisseur (attente : aucune
+  heure, aucun coût RH), réception / inspection finie par un jalon, sur une seule ligne ; durée = la somme, effort = commande + réception ;
+  barre en trois segments (`gantt.buyBar`), filtre « Achats », colonnes Type / Order / Lead Time / Receipt de l'Excel et du CSV.
 - **0.60.141** (2026-12-07) : Exploration — **coûts par pays** (D-O-154, migration exploration 8 `exploration_costs.country`) : une ligne
   non-RH peut nommer le pays qui la porte (vide = le pays de la task) ; Synthèse sur une colonne : coût RH de chaque pays en tuiles dans
   Ressources humaines, cartes « Par pays — RH et non-RH » (non-RH par tag, « dont transféré d'autres pays », total, % du programme) ;

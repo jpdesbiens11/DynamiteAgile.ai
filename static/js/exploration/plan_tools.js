@@ -107,7 +107,8 @@
 
   const NEAR_DAYS = 5;
   const VIEWS = [["all", "Toutes les tasks"], ["critical", "Chemin critique"], ["near", "Quasi critique (marge ≤ 5 j)"],
-    ["blocking", "Bloquantes (critique, bloquée ou en retard)"], ["blocked", "Bloquées"], ["late", "En retard"]];
+    ["blocking", "Bloquantes (critique, bloquée ou en retard)"], ["blocked", "Bloquées"], ["late", "En retard"],
+    ["buy", "Achats (délai fournisseur)"]];  // 0.60.142 (D-O-155)
 
   function matches(t, f) {
     if (f.country && (f.country === "-" ? t.country : !list(t.country).includes(f.country))) return false;
@@ -116,6 +117,7 @@
     if (f.view === "critical") return !!t.critical;
     if (f.view === "near") return t.status !== "done" && t.slack_days <= NEAR_DAYS;
     if (f.view === "blocked") return t.status === "blocked";
+    if (f.view === "buy") return t.kind === "buy";
     if (f.view === "late") return !!t.late;
     if (f.view === "blocking") return t.status !== "done" && (t.critical || t.status === "blocked" || t.late);
     return true;

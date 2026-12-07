@@ -31,7 +31,7 @@ MAX_CELLS = 2_000_000
 TEXT, HEADER, DATE, WRAP, WEEK, PERCENT, TITLE = 0, 1, 2, 3, 4, 5, 6
 INPUT, LOCKED = 7, 8  # yellow cell to fill in / grey read-only cell (Goldmine client package, D-B-037)
 # Differential styles for conditional formatting (dxfs order).
-DXF_BAR, DXF_DONE, DXF_MILESTONE, DXF_LATE = 0, 1, 2, 3
+DXF_BAR, DXF_DONE, DXF_MILESTONE, DXF_LATE, DXF_LEAD = 0, 1, 2, 3, 4  # LEAD: supplier lead time (0.60.142)
 
 
 def col_name(index):
@@ -155,11 +155,12 @@ STYLES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xf numFmtId="0" fontId="0" fillId="4" borderId="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
-<dxfs count="4">
+<dxfs count="5">
 <dxf><fill><patternFill patternType="solid"><bgColor rgb="FF7446B0"/></patternFill></fill></dxf>
 <dxf><fill><patternFill patternType="solid"><bgColor rgb="FF2E9E5B"/></patternFill></fill></dxf>
 <dxf><fill><patternFill patternType="solid"><bgColor rgb="FFEE6A10"/></patternFill></fill></dxf>
 <dxf><fill><patternFill patternType="solid"><bgColor rgb="FFD64545"/></patternFill></fill></dxf>
+<dxf><fill><patternFill patternType="solid"><bgColor rgb="FFE3DAF0"/></patternFill></fill></dxf>
 </dxfs>
 </styleSheet>""".format(ns=NS)
 

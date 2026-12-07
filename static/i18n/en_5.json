@@ -1,4 +1,6 @@
 {
+"Questions fréquentes": "FAQ",
+"Questions fréquentes : voir la sous-page « ": "Frequently asked questions: see the sub-page “ ",
 "Questions fréquentes sur ": "Frequently asked questions about ",
 "Questions ouvertes (?)": "Open questions (?)",
 "Qui a fait Dynamite | Agile, et comment": "Who made Dynamite | Agile, and how",
@@ -447,6 +449,7 @@
 "Ré-étalonner, refaire l'essai, noter": "Recalibrate, redo the test, record",
 "Réactiver": "Reactivate",
 "Réalise ": "Performs ",
+"Réception / inspection (sem.)": "Receipt / inspection (wk)",
 "Réception de « ": "Receiving “",
 "Réception des pièces": "Parts reception",
 "Réception et étapes d'assemblage, par configuration de ligne ; Cpk et Ppk des mesures.": "Reception and assembly steps, per line configuration; Cpk and Ppk of the measurements.",
@@ -830,6 +833,7 @@
 "Soumise : en attente d'approbation. Vous pouvez la retirer pour la modifier.": "Submitted: awaiting approval. You can withdraw it to edit.",
 "Soumises et approuvées": "Submitted and approved",
 "Soumission bloquée : ": "Submission blocked: ",
+"Soumission, bon de commande : du travail": "Quote, purchase order: work",
 "Source (traçabilité)": "Source (traceability)",
 "Sources : David Allen, « Getting Things Done » (édition révisée 2015) et le site gettingthingsdone.com (règle des 2 minutes, choix selon contexte / temps / énergie / priority, Weekly Review). Résumé avec nos mots ; les pépites viennent de l'expérience des équipes de conception.": "Sources: David Allen, “Getting Things Done” (revised 2015 edition) and the gettingthingsdone.com site (2-minute rule, choice by context / time / energy / priority, Weekly Review). Summarized in our own words; the nuggets come from the experience of design teams.",
 "Sources : méthodes décrites publiquement par Elon Musk, SpaceX et Tesla (entrevues, visite de Starbase de #), et principes inventifs de TRIZ (G. Altshuller). Résumés écrits pour la formation, pas des citations.": "Sources: methods publicly described by Elon Musk, SpaceX and Tesla (interviews, # Starbase tour), and the inventive principles of TRIZ (G. Altshuller). Summaries written for training, not quotations.",
@@ -1406,6 +1410,8 @@
 "Type de flux": "Flow type",
 "Type de lien": "Link type",
 "Type de pièce": "Part type",
+"Type de task": "Task type",
+"Type de task inconnu. Correctif : « normale » ou « achat ».": "Unknown task type. Fix: « normale » or « achat ».",
 "Types de documents — référence rapide": "Document types — quick reference",
 "Types de tickets": "Ticket types",
 "Tâche": "Task",
@@ -1458,7 +1464,5 @@
 "Un cookie volé ne s'ouvre pas depuis un autre poste": "A stolen cookie does not open from another workstation",
 "Un coolant circule dans une cold plate en aluminium collée sous le module.": "A coolant flows in an aluminium cold plate bonded under the module.",
 "Un doigt, une appli": "One finger, one app",
-"Un essai qui casse apprend plus qu'une analyse qui rassure.": "A test that breaks teaches more than an analysis that reassures.",
-"Un exemple complet sur un vrai produit : bête à cornes, pieuvre, SADT (A-0) et FAST.": "A complete example on a real product: bête à cornes, pieuvre, SADT (A-0) and FAST.",
-"Un exemple concret…": "A concrete example…"
+"Un essai qui casse apprend plus qu'une analyse qui rassure.": "A test that breaks teaches more than an analysis that reassures."
 }
