@@ -193,7 +193,9 @@
           title: t.title + (t.predecessors.length ? "\nAprès " + t.predecessors.join(", ") : "") + (t.description ? "\n" + t.description : "") }, t.title),
         owner: t.owner_name || el("span", { class: "muted" }, "—"),
         skill: EX.skills(data, t.skill, true),
-        duration: Number(t.duration_weeks) === 0 ? el("span", { title: "Milestone" }, "◆") : t.duration_weeks + " sem.",
+        duration: Number(t.duration_weeks) === 0 ? el("span", { title: "Milestone" }, "◆")
+          : t.kind === "buy" ? el("span", { class: "ex-buy-dur", title: EX.gantt.buyText(t) }, t.duration_weeks + " sem.")  // 0.60.142
+            : t.duration_weeks + " sem.",
         effort: el("span", { class: t.effort_auto ? "ex-auto" : null, title: t.effort_auto ? "Calculé : durée × heures par semaine"
           : "Saisi sur la task" }, EX.num(t.effort, 0) + " h"),
         cost: el("span", { title: EX.num(t.effort, 1) + " h × " + EX.num(t.rate, 2) + " /h" }, t.cost ? EX.money(t.cost, (data.settings || {}).currency) : "—"),
@@ -260,7 +262,10 @@
       item("ex-today-sw", "Aujourd'hui"), el("span", { class: "ex-legend-item", "data-new": "0.60.138-critical-links",
         title: "Chaque task critique part de la fin de la task critique qui la fait commencer" },
       el("span", { class: "ex-swatch ex-crit-sw" }), "Chemin critique"), item("ex-finish-sw", "Fin prévue"),
-      item("ex-buffer-sw", "Contingence calendrier"));
+      item("ex-buffer-sw", "Contingence calendrier"),
+      el("span", { class: "ex-legend-item", "data-new": "0.60.142-buy-legend",  // 0.60.142 (D-O-155)
+        title: "Achat : commande, puis délai fournisseur sans heure ni coût RH, puis réception / inspection" },
+      el("span", { class: "ex-swatch ex-buy-sw" }), "Délai fournisseur"));
   }
 
   EX.base = base;

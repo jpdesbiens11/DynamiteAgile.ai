@@ -73,7 +73,58 @@ def skills_key(value, catalog):
     return ", ".join(out)
 
 
+BUY = "buy"  # 0.60.142 (D-O-155): a purchase with a supplier lead time
+BUY_DEFAULTS = {"burst_weeks": 1.0, "receipt_weeks": 0.4}
+BUY_FIELDS = ("burst_weeks", "lead_weeks", "receipt_weeks")
+
+
+def clean_buy(body, out, current=None):
+    """« Achat — délai fournisseur » (0.60.142, D-O-155): a burst of work (quote, order), a supplier lead time with no
+    hours and no HR cost, then a short receipt / inspection that ends on a milestone. The task's duration is the sum of
+    the three, so the schedule and the critical path keep working on durations; the effort counts only the burst and the
+    receipt. Back to « normale »: the duration stays as it was, the three parts are kept for a later switch. A duration
+    given without any part (grid, file whose three cells are empty) on a purchase moves its supplier lead time; an empty
+    part keeps its value (or its default)."""
+    old = (lambda k: current[k] if current is not None and k in current.keys() else None)
+    given = {}
+    for k in BUY_FIELDS:
+        if k in body:
+            raw = str(body.get(k) if body.get(k) is not None else "").replace(",", ".").strip()
+            try:
+                given[k] = round(float(raw), 2) if raw else None
+            except ValueError:
+                raise ApiError(400, "Achat : nombre de semaines invalide « {} ».".format(body.get(k)))
+            if given[k] is not None and not 0 <= given[k] <= 520:
+                raise ApiError(400, "Achat : de 0 à 520 semaines.")
+    typed = "duration_weeks" in out and all(v is None for v in given.values())
+    if "kind" not in body and not given and not (typed and old("kind") == BUY):
+        return out
+    kind = str(body.get("kind") if "kind" in body else (old("kind") or "")).strip().lower()
+    kind = {"achat": BUY, "buy": BUY, "purchase": BUY, "procurement": BUY, "normale": "", "normal": "", "": ""}.get(kind)
+    if kind is None:
+        raise ApiError(400, "Type de task inconnu. Correctif : « normale » ou « achat ».")
+    out["kind"] = kind
+    if kind != BUY:
+        out.update(given)
+        return out
+    parts = {k: given[k] if given.get(k) is not None else old(k) for k in BUY_FIELDS}
+    for k, default in BUY_DEFAULTS.items():
+        if parts[k] is None:
+            parts[k] = default
+    if typed:
+        parts["lead_weeks"] = round(out["duration_weeks"] - parts["burst_weeks"] - parts["receipt_weeks"], 2)
+        if parts["lead_weeks"] <= 0:
+            raise ApiError(400, "Achat : la durée ({:g} sem.) doit dépasser commande + réception ({:g} sem.).".format(
+                out["duration_weeks"], parts["burst_weeks"] + parts["receipt_weeks"]))
+    if not parts["lead_weeks"]:
+        raise ApiError(400, "Achat : le délai fournisseur (semaines) est obligatoire. Correctif : ex. 8.")
+    out.update(parts)
+    out["duration_weeks"] = round(sum(parts.values()), 2)
+    return out
+
+
 def clean_extra(body, out, lists, current=None):
+    clean_buy(body, out, current)
     if "skill" in body:
         out["skill"] = skills_key(body.get("skill"), lists.get("skills"))
     if "country" in body:

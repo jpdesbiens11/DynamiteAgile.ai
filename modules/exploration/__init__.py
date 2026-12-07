@@ -97,6 +97,13 @@ MIGRATIONS = [
         -- 0.60.141 (D-O-154): the country that bears a non-HR cost line ('' = the task's country).
         ALTER TABLE exploration_costs ADD COLUMN country TEXT NOT NULL DEFAULT '';
     """),
+    (9, """
+        -- 0.60.142 (D-O-155): « Achat — délai fournisseur »: order burst, supplier lead time (no hours, no $), receipt.
+        ALTER TABLE exploration_tasks ADD COLUMN kind TEXT NOT NULL DEFAULT '';
+        ALTER TABLE exploration_tasks ADD COLUMN burst_weeks REAL;
+        ALTER TABLE exploration_tasks ADD COLUMN lead_weeks REAL;
+        ALTER TABLE exploration_tasks ADD COLUMN receipt_weeks REAL;
+    """),
 ]
 
 

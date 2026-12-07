@@ -1,4 +1,8 @@
 {
+"Les scènes en Word, une par page comme une bande dessinée : titre, scène, texte": "The scenes in Word, one per page like a comic strip: title, scene, text",
+"Les scènes, dans l'ordre": "The scenes, in order",
+"Les semaines de Nina, Léa, Hugo et Alexis, par étape du PDP, approuvées par le gestionnaire. De quoi justifier les heures d'un projet financé, automatiquement.": "The weeks of Nina, Léa, Hugo and Alexis, by PDP step, approved by the manager. Enough to justify the hours of a funded project, automatically.",
+"Les standards sont cités par leur titre et leurs sections, jamais reproduits ; les numéros de section sont à vérifier sur l'exemplaire de l'équipe.": "Standards are cited by their title and sections, never reproduced; section numbers must be checked against the team's copy.",
 "Les substances interdites dans l'électronique, une exigence de fait pour l'export.": "The substances banned in electronics, a de facto requirement for export.",
 "Les tables des codes de temps n'existent pas encore. Correctif : redémarrez l'outil, puis relancez « Commencer ».": "The time code tables do not exist yet. Fix: restart the tool, then run “Start” again.",
 "Les termes techniques (en anglais) et leur équivalent français ; le vocabulaire de l'analyse fonctionnelle.": "The technical terms (in English) and their French equivalent; the vocabulary of functional analysis.",
@@ -592,6 +596,7 @@
 "Nom, initiales ou fichier": "Name, initials or file",
 "Nombre": "Number",
 "Nombre de semaines (décimales permises). 0 = milestone.": "Number of weeks (decimals allowed). 0 = milestone.",
+"Nombre de semaines (décimales permises). 0 = milestone. Pour un achat : calculée (commande + délai fournisseur + réception).": "Number of weeks (decimals allowed). 0 = milestone. For a purchase: computed (order + supplier lead time + receipt).",
 "Nombre de tours": "Number of rounds",
 "Nomenclature (norme vs. équipe)": "Bill of materials (standard vs. team)",
 "Nominal et tolérance": "Nominal and tolerance",
@@ -614,6 +619,7 @@
 "Non-RH": "Non-HR",
 "Non-volatile memory protégée par CRC, écritures limitées à la write endurance de la memory": "Non-volatile memory protected by CRC, writes limited to the memory's endurance",
 "Normal : seules les lignes à comment_id vide sont ajoutées.": "Normal: only the lines with an empty comment_id are added.",
+"Normale": "Normal",
 "Normalisée": "Standardized",
 "Norme": "Standard",
 "Norme confirmée": "Standard confirmed",
@@ -1458,7 +1464,5 @@
 "Question à laquelle il répond": "Question it answers",
 "Questionner et supprimer": "Question and delete",
 "Questions / réponses client": "Customer Q&A",
-"Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)",
-"Questions fréquentes": "FAQ",
-"Questions fréquentes : voir la sous-page « ": "Frequently asked questions: see the sub-page “ "
+"Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)"
 }

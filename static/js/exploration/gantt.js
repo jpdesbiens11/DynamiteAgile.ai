@@ -121,7 +121,8 @@
     const x0 = x(r, scale, s), x1 = x(r, scale, e);
     const tip = task.code + " — " + task.title + "\n" + task.start + " → " + task.end + " · " + task.status_label
       + (task.late ? " · en retard" : "") + (task.owner_name ? " · " + task.owner_name : "")
-      + (task.critical ? " · chemin critique" : task.slack_days ? " · marge " + task.slack_days + " j" : "");
+      + (task.critical ? " · chemin critique" : task.slack_days ? " · marge " + task.slack_days + " j" : "")
+      + (task.kind === "buy" ? "\n" + buyText(task) : "");
     const crit = task.critical ? " ex-crit" : "";
     if (Number(task.duration_weeks) === 0) {
       const cx = x0, cy = ROW_H / 2, k = 7;
@@ -130,6 +131,7 @@
       return root;
     }
     const bw = Math.max(3, x1 - x0);
+    if (task.kind === "buy") return buyBar(root, task, r, scale, { x0, x1, s, e, tip, crit });
     const g = svg("g", { class: "ex-bar ex-" + stateOf(task) + crit },
       svg("rect", { class: "ex-bar-bg", x: x0, y: 7, width: bw, height: ROW_H - 14, rx: 4 }),
       task.progress > 0 && task.status !== "done"
@@ -139,6 +141,37 @@
     root.append(g);
     if (bw > 60 && task.owner_name) {
       root.append(svg("text", { class: "ex-bar-label", x: x0 + 6, y: ROW_H / 2 + 4 }, task.owner_name.split(" ")[0]));
+    }
+    return root;
+  }
+
+  /* 0.60.142 (D-O-155): « Achat — délai fournisseur » -- the order burst (full bar), the supplier lead time (outline
+     only, dashed: no hours, no HR cost) and the receipt / inspection (full bar) that ends on a small milestone. */
+  const wk = (v) => String(Math.round(Number(v || 0) * 10) / 10).replace(".", ",");
+  function buyText(t) {
+    return "Achat : commande " + wk(t.burst_weeks) + " sem. → délai fournisseur " + wk(t.lead_weeks)
+      + " sem. (aucune heure, aucun coût RH) → réception / inspection " + wk(t.receipt_weeks) + " sem.";
+  }
+  function buyBar(root, task, r, scale, b) {
+    const shift = (d, weeks, sign) => x(r, scale, new Date(d.getTime() + sign * Math.round(Number(weeks || 0) * 7) * DAY));
+    const xb = Math.min(b.x1, shift(b.s, task.burst_weeks, 1));
+    const xr = Math.max(xb, shift(b.e, task.receipt_weeks, -1));
+    const y = 7, h = ROW_H - 14, cy = ROW_H / 2, k = 5;
+    const g = svg("g", { class: "ex-bar ex-buy ex-" + stateOf(task) + b.crit },
+      svg("rect", { class: "ex-buy-lead", x: xb, y: cy - 4, width: Math.max(0, xr - xb), height: 8, rx: 2 }),
+      svg("rect", { class: "ex-bar-bg", x: b.x0, y, width: Math.max(2, xb - b.x0), height: h, rx: 3 }),
+      svg("rect", { class: "ex-bar-bg", x: xr, y, width: Math.max(2, b.x1 - xr), height: h, rx: 3 }),
+      task.progress > 0 && task.status !== "done"
+        ? svg("rect", { class: "ex-bar-progress", x: b.x0, y: cy - 1.5, width: Math.max(2, (b.x1 - b.x0) * task.progress / 100), height: 3 })
+        : null,
+      svg("path", { class: "ex-buy-receipt", d: "M" + b.x1 + " " + (cy - k) + " L" + (b.x1 + k) + " " + cy + " L" + b.x1 + " "
+        + (cy + k) + " L" + (b.x1 - k) + " " + cy + " Z" }),
+      svg("title", null, b.tip));
+    root.append(g);
+    if (xr - xb > 70) {
+      // above the middle: the critical path runs along the middle of the bar (plan_grid.criticalPath)
+      root.append(svg("text", { class: "ex-buy-label", x: (xb + xr) / 2, y: cy - 5.5, "text-anchor": "middle" },
+        "délai " + wk(task.lead_weeks) + " sem."));
     }
     return root;
   }
@@ -157,5 +190,5 @@
   }
 
   DA.exploration = Object.assign(DA.exploration || {}, { gantt: { range, header, bar, phaseBar, SCALES, stateOf, saveZoom,
-    x, width, parse, ROW_H, svg } });
+    x, width, parse, ROW_H, svg, buyText } });
 })();

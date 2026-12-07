@@ -1,4 +1,10 @@
 {
+"Employé : pas encore signé": "Employee: not signed yet",
+"Employé introuvable ou inactif.": "Employee not found or inactive.",
+"Employé introuvable.": "Employee not found.",
+"Employés": "Employees",
+"Empreinte": "Fingerprint",
+"Empreinte SHA-256 : ": "SHA-256 fingerprint: ",
 "Empreinte SHA-256 de la révision": "SHA-256 fingerprint of the revision",
 "Empreinte SHA-256 du fichier de données différente de la fiche : fichier modifié.": "SHA-256 fingerprint of the data file differs from the record: file modified.",
 "En attente : relancer ce qui dort (ECN au CCB, questions sans réponse, fournisseurs).": "Waiting: chase what is sleeping (ECNs at the CCB, unanswered questions, suppliers).",
@@ -400,6 +406,7 @@
 "Fin prévue": "Planned finish",
 "Fin prévue : ": "Planned end: ",
 "Finish → Start, séparés par des virgules": "Finish → Start, separated by commas",
+"Finit sur un jalon de réception": "Ends on a receipt milestone",
 "Firmware ; architecture logicielle ; tests unitaires et d'intégration ; protocole de communication ; release notes.": "Firmware; software architecture; unit and integration tests; communication protocol; release notes.",
 "Fixation des deux coquilles d'un pistolet à colle : vis, clips, collage, ultrasons ; Criteria = assemblage, réparation, fin de vie. Les clips dominent ; le collage est éliminé (démontage).": "Fastening the two shells of a glue gun: screws, clips, gluing, ultrasonic welding; Criteria = assembly, repair, end of life. Clips dominate; gluing is eliminated (disassembly).",
 "Fixations : couple spécifié, frein-filet ou rondelle, inserts métalliques dans le plastique": "Fasteners: specified torque, thread locker or washer, metal inserts in plastic",
@@ -1125,6 +1132,7 @@
 "Le DFMEA reprend exactement les fonctions de l'arbre : sans fonction, il n'y a rien à analyser.": "The DFMEA takes exactly the functions of the tree: without a function, there is nothing to analyze.",
 "Le Dashboard rassemble vos tickets, requirements, tâches du plan et messages (@mentions), dans tous vos Spaces.": "The Dashboard gathers your tickets, requirements, plan tasks and messages (@mentions), across all your Spaces.",
 "Le FMEA du procédé : S héritée du DFMEA, causes en 5M, brouillons de l'IA revus un par un.": "The process FMEA: S inherited from the DFMEA, causes in 5M, AI drafts reviewed one by one.",
+"Le Gantt : barre violette = planifiée, verte = terminée, rouge = en retard, orange = milestone, violet pâle = délai fournisseur d'un achat. Ne pas y saisir de données.": "The Gantt: purple bar = planned, green = done, red = late, orange = milestone, pale purple = supplier lead time of a purchase. Do not type data there.",
 "Le Gantt : barre violette = planifiée, verte = terminée, rouge = en retard, orange = milestone. Ne pas y saisir de données.": "The Gantt: purple bar = planned, green = done, red = late, orange = milestone. Do not enter data in it.",
 "Le Gantt prend toute la fenêtre (Échap pour revenir)": "The Gantt fills the window (Esc to go back)",
 "Le Lean Canvas par son auteur : problème, segments, proposition de valeur, métriques, avantage déloyal.": "The Lean Canvas by its author: problem, segments, value proposition, metrics, unfair advantage.",
@@ -1456,9 +1464,5 @@
 "Les risques projet cochés « À détailler dans le DFMEA »": "The project risks checked “To detail in the DFMEA”",
 "Les règles d'une exigence bien écrite (nécessaire, non ambiguë, vérifiable), avec des exemples.": "The rules of a well-written requirement (necessary, unambiguous, verifiable), with examples.",
 "Les règles de conception de SpaceX et Tesla": "The design rules of SpaceX and Tesla",
-"Les règles officielles de Scrum en 13 pages : rôles, événements, artefacts.": "The official Scrum rules in 13 pages: roles, events, artifacts.",
-"Les scènes en Word, une par page comme une bande dessinée : titre, scène, texte": "The scenes in Word, one per page like a comic strip: title, scene, text",
-"Les scènes, dans l'ordre": "The scenes, in order",
-"Les semaines de Nina, Léa, Hugo et Alexis, par étape du PDP, approuvées par le gestionnaire. De quoi justifier les heures d'un projet financé, automatiquement.": "The weeks of Nina, Léa, Hugo and Alexis, by PDP step, approved by the manager. Enough to justify the hours of a funded project, automatically.",
-"Les standards sont cités par leur titre et leurs sections, jamais reproduits ; les numéros de section sont à vérifier sur l'exemplaire de l'équipe.": "Standards are cited by their title and sections, never reproduced; section numbers must be checked against the team's copy."
+"Les règles officielles de Scrum en 13 pages : rôles, événements, artefacts.": "The official Scrum rules in 13 pages: roles, events, artifacts."
 }

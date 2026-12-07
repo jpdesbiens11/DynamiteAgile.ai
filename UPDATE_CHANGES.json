@@ -2,8 +2,8 @@
   "changes": [
     {
       "id": "C1",
-      "title": "Exploration : la Synthèse lisible, les coûts RH et non-RH par pays",
-      "why": "Le tableau par pays à droite de la Synthèse débordait et sa colonne Non-RH était illisible. La Synthèse tient maintenant sur une colonne : le coût RH de chaque pays est en évidence juste après les totaux RH, puis des cartes « Par pays » donnent pour chacun le coût RH, le non-RH détaillé par tag, les coûts transférés d'autres pays et le total. Chaque ligne de coût non-RH d'une task peut nommer le pays qui la porte (par défaut, celui de la task) ; la feuille « Costs » de l'export Excel a une colonne Country. Migration exploration 8 (additive).",
+      "title": "Exploration : la task « Achat — délai fournisseur » (commande, délai sans heure ni coût, réception)",
+      "why": "Une task peut maintenant être un achat : une commande (soumission, bon de commande : du travail), un délai fournisseur (attente : aucune heure, aucun coût RH) et une réception / inspection qui finit sur un jalon, sur une seule ligne au lieu de trois. La durée est la somme des trois, si bien que l'ordonnancement et le chemin critique restent justes ; l'effort ne compte que la commande et la réception. Le Gantt dessine la barre en trois segments (le délai en pointillé), un filtre « Achats » les retrouve, et l'export Excel / CSV a les colonnes Type, Order, Lead Time et Receipt, relues à l'import. Migration exploration 9 (additive).",
       "files": [
         "CLAUDE.md",
         "UPDATE_CHANGES.json",
@@ -11,10 +11,13 @@
         "core/__init__.py",
         "docs/DECISIONS.md",
         "docs/ETAT_PROJET.md",
-        "docs/releases/0.60.141.json",
+        "docs/releases/0.60.142.json",
         "modules/exploration/__init__.py",
         "modules/exploration/critical.py",
-        "modules/exploration/nonhr.py",
+        "modules/exploration/fields.py",
+        "modules/exploration/plan.py",
+        "modules/exploration/transfer.py",
+        "modules/exploration/xlsx.py",
         "site/en/guide.html",
         "site/en/home.html",
         "site/en/index.html",
@@ -36,8 +39,9 @@
         "static/i18n/en_5.json",
         "static/i18n/en_6.json",
         "static/js/exploration/exploration.js",
-        "static/js/exploration/plan_costs.js",
-        "static/js/exploration/plan_summary.js",
+        "static/js/exploration/gantt.js",
+        "static/js/exploration/plan_dialog.js",
+        "static/js/exploration/plan_tools.js",
         "tests/test_exploration_gantt.py",
         "tests/test_open_v060.py"
       ]

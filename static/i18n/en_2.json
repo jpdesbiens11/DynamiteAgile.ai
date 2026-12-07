@@ -1,4 +1,11 @@
 {
+"Besoins (Needs)": "Needs",
+"Besoins des étudiants": "Student needs",
+"Besoins et requirements « en or », tracés jusqu'à leur essai": "Gold-grade needs and requirements, traced to their test",
+"Besoins, fonctions des briques, d'estime et contraintes, requirements A et B": "Needs, functions of the building blocks, esteem functions and constraints, requirements A and B",
+"Bienvenue dans DEMO !": "Welcome to DEMO!",
+"Bienvenue dans la mine": "Welcome to the mine",
+"Bienvenue, barre du haut et réglages": "Welcome, top bar and settings",
 "Bilan Build-Measure-Learn (persévérer ou pivoter)": "Build-Measure-Learn review (persevere or pivot)",
 "Bilan d'ensemble, points forts, axes de progrès…": "Overall review, strengths, areas for improvement…",
 "Bilan de puissance avec une marge d'au moins 20 % sur chaque rail d'alimentation": "Power budget with a margin of at least 20% on each supply rail",
@@ -589,6 +596,7 @@
 "Color, gloss et texture fixés par des master samples et des appearance tolerances": "Hue, gloss and texture set by master samples and appearance tolerances",
 "Combien coûte le produit, et combien coûte le projet. Les NRE (coûts uniques : outillage, moules, essais, certification, gabarits…), le coût de chaque pièce en prototype puis en production, le temps de l'équipe (heures de Timesheet) : le budget se calcule seul. La synthèse est la page à montrer aux investisseurs ou au département.": "How much the product costs, and how much the project costs. NRE (one-time costs: tooling, molds, tests, certification, fixtures…), the cost of each part in prototype then in production, the team's time (Timesheet hours): the budget calculates itself. The summary is the page to show to investors or the department.",
 "Combien d'idées viser ?": "How many ideas to aim for?",
+"Commande (sem.)": "Order (wk)",
 "Commande reçue en moins de 300 ms à 10 m": "Command received in under 300 ms at 10 m",
 "Commander la lampe": "Order the lamp",
 "Commandes de moteurs électroniques": "Electronic motor controls",
@@ -1313,6 +1321,8 @@
 "Déjà payé : ": "Already paid: ",
 "Déjà pris": "Already taken",
 "Déjà supprimée : seule une sauvegarde du Space peut la rendre.": "Already deleted: only a backup of the Space can bring it back.",
+"Délai fournisseur": "Supplier lead time",
+"Délai fournisseur (sem.)": "Supplier lead time (wk)",
 "Délais": "Lead times",
 "Délais de remise, format des données brutes, conservation des échantillons, confidentialité.": "Delivery deadlines, raw data format, sample retention, confidentiality.",
 "Déléguer = assigner le ticket à la personne. Elle le voit dans son Dashboard.": "Delegate = assign the ticket to the person. They see it on their Dashboard.",
@@ -1454,11 +1464,5 @@
 "Employee: pas encore signé": "Employee: not yet signed",
 "Employeur": "Employer",
 "Employé": "Employee",
-"Employé : ": "Employee: ",
-"Employé : pas encore signé": "Employee: not signed yet",
-"Employé introuvable ou inactif.": "Employee not found or inactive.",
-"Employé introuvable.": "Employee not found.",
-"Employés": "Employees",
-"Empreinte": "Fingerprint",
-"Empreinte SHA-256 : ": "SHA-256 fingerprint: "
+"Employé : ": "Employee: "
 }

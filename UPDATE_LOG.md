@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.141
+# Journal de mise à jour — 0.60.142
+
+- **Version :** 0.60.141 → 0.60.142 (2026-12-07)
+- **Changements :**
+  1. **Exploration : la task « Achat — délai fournisseur »** (D-O-155).
+- **Base de données :** migration exploration 9 (additive : `exploration_tasks.kind`, `burst_weeks`, `lead_weeks`, `receipt_weeks`).
+- **Champs [new] :** `0.60.142-buy`, `0.60.142-buy-legend`.
+- **Tests :** `tests/test_exploration_gantt.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.141
 
 - **Version :** 0.60.140 → 0.60.141 (2026-12-07)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** migration exploration 8 (additive : `exploration_costs.country`).
 - **Champs [new] :** `0.60.141-by-country`, `0.60.141-cost-country`.
 - **Tests :** `tests/test_exploration_gantt.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.140
 
