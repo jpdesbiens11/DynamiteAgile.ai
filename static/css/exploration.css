@@ -6,8 +6,7 @@
 .ex-head h1 { margin-bottom: .2rem; }
 
 .ex-toolbar { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: .4rem 0 .8rem; }
-.ex-inline { display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--muted); }
-.ex-spacer { flex: 1; }
+.ex-inline { display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--muted); white-space: nowrap; }
 .ex-summary { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .8rem; }
 .ex-chip { padding: .2rem .6rem; border-radius: 999px; background: var(--surface-2); font-size: .82rem; }
 .ex-chip-done { color: var(--ok); }
@@ -60,7 +59,6 @@
 .ex-fold:hover, .ex-fold:focus-visible { background: color-mix(in srgb, var(--exploration) 18%, transparent); }
 .ex-crit-tag { margin-left: .5rem; padding: 0 .4rem; border-radius: 999px; font-size: .7rem; color: var(--danger);
   border: 1px solid color-mix(in srgb, var(--danger) 50%, transparent); }
-.ex-fold-all { display: inline-flex; gap: .3rem; }
 
 /* Pan bar of the timeline. */
 .ex-pan { display: flex; align-items: center; gap: .3rem; }
@@ -335,3 +333,12 @@ html.ex-full-doc, html.ex-full-doc body { overflow: hidden; }
   background: color-mix(in srgb, var(--exploration) 6%, transparent); }
 .ex-buy-row[hidden] { display: none; }
 .ex-form input.ex-computed { background: var(--surface-2); color: var(--muted); }
+/* 0.60.143 (D-O-156): the toolbar in two rows -- the plan and its actions, then the display of the Gantt in small groups;
+   « Exporter : Excel · PDF », and the dialog of the PDF. */
+.ex-btn-group { display: inline-flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+.ex-actions-right { margin-left: auto; display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: .5rem .7rem; }
+.ex-viewbar { gap: .5rem 1.2rem; margin-top: -.35rem; }
+.ex-pdf-dialog { display: grid; gap: .15rem; max-width: 36rem; }
+.ex-pdf-dialog > .check { white-space: normal; }
+.ex-pdf-hint { margin: -.45rem 0 .2rem 1.65rem; }
+.ex-pdf-langs { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem 1rem; }

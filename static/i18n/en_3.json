@@ -1,6 +1,4 @@
 {
-"Employé : pas encore signé": "Employee: not signed yet",
-"Employé introuvable ou inactif.": "Employee not found or inactive.",
 "Employé introuvable.": "Employee not found.",
 "Employés": "Employees",
 "Empreinte": "Fingerprint",
@@ -211,6 +209,8 @@
 "Exporter en Word — spécification de requirements": "Export to Word — requirements specification",
 "Exporter en Word — spécification de tests": "Export to Word — test specification",
 "Exporter la page": "Export the page",
+"Exporter le plan": "Export the plan",
+"Exporter le plan en PDF": "Export the plan as PDF",
 "Exporter les changements": "Export the changes",
 "Exporter les changements (CSV)": "Export the changes (CSV)",
 "Exporter les questions": "Export the questions",
@@ -267,6 +267,7 @@
 "Fasteners : torque spécifié, threadlocker ou washer, metal inserts dans le plastic": "Fasteners: specified torque, thread locker or washer, metal inserts in plastic",
 "Fasteners M3 et standoffs": "M3 hardware and standoffs",
 "Faut-il garder les idées rejetées ?": "Should rejected ideas be kept?",
+"Fenêtre": "Window",
 "Fenêtre « Créer un ticket »": "“Create a ticket” window",
 "Fenêtre « Démarrer Sprint 1 »": "“Start Sprint 1” window",
 "Fermer": "Close",
@@ -1112,6 +1113,7 @@
 "Langue": "Language",
 "Langue : FR | EN en haut de chaque page. Pour une autre langue, utilisez la traduction de votre navigateur ": "Language: FR | EN at the top of each page. For another language, use your browser's translation ",
 "Langue des sections": "Section language",
+"Langue du PDF": "PDF language",
 "Langue du rapport": "Report language",
 "Largeur de la colonne Task": "Width of the Task column",
 "Largeur du panneau de gauche (glisser ou flèches)": "Left panel width (drag or arrows)",
@@ -1236,6 +1238,8 @@
 "Le plan : phases, jalons, Gantt": "The plan: phases, milestones, Gantt",
 "Le plan de référence du PDP appliqué au Rover : 15 semaines, 4 étudiants, deux pistes par phase.": "The PDP reference plan applied to the Rover: 15 weeks, 4 students, two tracks per phase.",
 "Le plan du produit : phases du PDP, MVP, jalons et Gantt.": "The product plan: PDP phases, MVP, milestones and Gantt.",
+"Le plan en PDF Tabloïd paysage, à partager avec un client : la Synthèse et le Gantt, comme à l'écran": "The plan as a Tabloid landscape PDF, to share with a customer: the Summary and the Gantt, as on screen",
+"Le plan en classeur Excel (.xlsx)": "The plan as an Excel workbook (.xlsx)",
 "Le plan se prépare et se revoit en équipe dans Excel (souvent avec un agent IA), se charge ici, puis chacun suit ses tasks dans l'interface.": "The plan is prepared and reviewed as a team in Excel (often with an AI agent), loaded here, then everyone tracks their tasks in the interface.",
 "Le poids du socle tient la lampe stable.": "The weight of the base keeps the lamp stable.",
 "Le point d'accès ne démarre pas": "The access point does not start",
@@ -1463,6 +1467,5 @@
 "Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui <conséquence> ». Probabilité × impact de 1 à 5, une stratégie, une action, un responsable, puis le risque résiduel. Les risques techniques se détaillent ensuite dans le DFMEA, fonction par fonction.": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which <consequence>”. Probability × impact from 1 to 5, a strategy, an action, an owner, then the residual risk. Technical risks are then detailed in the DFMEA, function by function.",
 "Les risques projet cochés « À détailler dans le DFMEA »": "The project risks checked “To detail in the DFMEA”",
 "Les règles d'une exigence bien écrite (nécessaire, non ambiguë, vérifiable), avec des exemples.": "The rules of a well-written requirement (necessary, unambiguous, verifiable), with examples.",
-"Les règles de conception de SpaceX et Tesla": "The design rules of SpaceX and Tesla",
-"Les règles officielles de Scrum en 13 pages : rôles, événements, artefacts.": "The official Scrum rules in 13 pages: roles, events, artifacts."
+"Les règles de conception de SpaceX et Tesla": "The design rules of SpaceX and Tesla"
 }

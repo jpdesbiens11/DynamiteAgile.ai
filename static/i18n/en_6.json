@@ -350,6 +350,7 @@
 "Vue générale : F#, F#, F# n'échange aucun flux — à rattacher, reformuler ou retirer de l'arbre.": "General view: F#, F#, F# exchange no flow — attach them, reword them or remove them from the tree.",
 "Vue générale : F36, F38, F39 n'échange aucun flux — à rattacher, reformuler ou retirer de l'arbre.": "General view: F36, F38, F39 exchange no flow — attach them, reword them or remove them from the tree.",
 "Vue liste": "List view",
+"Vue réunion (drapeau, ID et nom de la task seulement)": "Meeting view (flag, ID and task name only)",
 "Vues": "Views",
 "Vues Audit": "Audit views",
 "Vues des caractéristiques": "Views of the characteristics",

@@ -142,7 +142,8 @@
       onclick: () => { editMode = !editMode; reload(); } }, editMode ? "✎ Mode édition : ON" : "✎ Mode édition : OFF") : null;
     const ED = EX.editing(ctx, data, reload);
     const phases = () => [...new Set(data.tasks.map((t) => t.phase))];
-    const meetingBtn = el("button", { type: "button", class: "btn" + (st.compact ? " btn-primary" : ""), "aria-pressed": String(st.compact),
+    /* 0.60.143 (D-O-156): two rows -- the plan and its actions, then how the Gantt is shown (small buttons in groups). */
+    const meetingBtn = el("button", { type: "button", class: "btn btn-small" + (st.compact ? " btn-primary" : ""), "aria-pressed": String(st.compact),
       title: "Cache les colonnes de détail : drapeau, ID et nom de la task seulement, pour les réunions",
       "data-new": "0.60.137-meeting-view", onclick: () => { st.compact = !st.compact; meetingBtn.classList.toggle("btn-primary", st.compact);
         meetingBtn.setAttribute("aria-pressed", String(st.compact)); draw(); } }, "▤ Vue réunion");
@@ -150,27 +151,32 @@
       title: "Colonnes Effort et Coût de chaque task, totaux par phase", "data-new": "0.60.139-money-columns",
       onclick: () => { st.money = !st.money; moneyBtn.classList.toggle("btn-primary", st.money); moneyBtn.setAttribute("aria-pressed", String(st.money)); draw(); } },
     "h · $");
-    const foldBtns = el("span", { class: "ex-fold-all" },
+    const foldBtns = [
       el("button", { type: "button", class: "btn btn-small", disabled: editMode, "data-new": "0.60.137-fold-all",
         onclick: () => { st.foldAll(phases()); draw(); } }, "Replier les phases"),
-      el("button", { type: "button", class: "btn btn-small", disabled: editMode, onclick: () => { st.unfoldAll(); draw(); } }, "Tout déplier"));
-    const fullBtn = el("button", { type: "button", class: "btn", "data-new": "0.60.138-fullscreen",
+      el("button", { type: "button", class: "btn btn-small", disabled: editMode, onclick: () => { st.unfoldAll(); draw(); } }, "Tout déplier")];
+    const fullBtn = el("button", { type: "button", class: "btn btn-small", "data-new": "0.60.138-fullscreen",
       title: "Seulement le Gantt, sur tout l'écran (Échap pour revenir)" });
-    const windowBtn = alone ? null : el("button", { type: "button", class: "btn ex-not-full", "data-new": "0.60.138-gantt-window",
+    const windowBtn = alone ? null : el("button", { type: "button", class: "btn btn-small ex-not-full", "data-new": "0.60.138-gantt-window",
       title: "Ouvre seulement le Gantt dans sa propre fenêtre (un 2e écran en réunion)", onclick: () => EX.pan.openWindow(ctx.key) }, "↗ Fenêtre Gantt");
+    const group = (label, ...nodes) => el("span", { class: "ex-btn-group", role: "group", "aria-label": label }, nodes);
     const toolbar = el("div", { class: "ex-toolbar" },
       el("label", { class: "ex-inline ex-not-full" }, "Plan Start", start),
       el("label", { class: "ex-inline" }, "Échelle", scaleSel),
       el("label", { class: "check" }, mineBox, "Mes tasks"),
-      meetingBtn, moneyBtn, foldBtns, fullBtn, windowBtn,
-      el("span", { class: "ex-spacer" }), editBtn,
-      el("a", { class: "btn ex-not-full", href: base(ctx) + "/export.xlsx", download: "" }, "Exporter Excel"),
-      data.can_admin ? el("a", { class: "btn ex-not-full", href: "#/exploration/" + ctx.key + "/transfer" }, "Importer…") : null,
-      data.can_admin ? el("button", { type: "button", class: "btn btn-primary", onclick: () => taskDialog(ctx, null, reload) },
-        "+ Task") : null);
+      el("span", { class: "ex-actions-right" }, editBtn,  // one block on the right: it wraps whole on a narrow screen
+        el("span", { class: "ex-btn-group ex-not-full", role: "group", "aria-label": "Exporter le plan" },
+          el("span", { class: "ex-inline" }, "Exporter"),
+          el("a", { class: "btn btn-small", href: base(ctx) + "/export.xlsx", download: "", title: "Le plan en classeur Excel (.xlsx)" }, "Excel"),
+          EX.pdfButton(ctx, st, () => ({ edit: editMode, mine }))),  // 0.60.143 (D-O-156): right of Excel
+        data.can_admin ? el("a", { class: "btn ex-not-full", href: "#/exploration/" + ctx.key + "/transfer" }, "Importer…") : null,
+        data.can_admin ? el("button", { type: "button", class: "btn btn-primary", onclick: () => taskDialog(ctx, null, reload) },
+          "+ Task") : null));
+    const viewbar = el("div", { class: "ex-toolbar ex-viewbar", role: "toolbar", "aria-label": "Affichage du Gantt" },
+      group("Colonnes", meetingBtn, moneyBtn), group("Phases", ...foldBtns), group("Fenêtre", fullBtn, windowBtn));
     const filters = el("div");
     const holder = el("div");
-    page.append(head, EX.synthesis(ctx, st, reload), toolbar, filters, editMode ? el("p", { class: "ex-edit-help", "data-new": "0.60.138-inline-edit" },
+    page.append(head, EX.synthesis(ctx, st, reload), toolbar, viewbar, filters, editMode ? el("p", { class: "ex-edit-help", "data-new": "0.60.138-inline-edit" },
       "Mode édition : changez le pays (drapeau ▾), l'Owner et les skills directement sur la ligne. Glissez une ligne par sa poignée ⠿ "
       + "(sur une task pour la placer avant elle, sur l'en-tête d'une phase pour la mettre en tête de cette phase), ou utilisez ↑ ↓. "
       + "Au bord de sa phase, ↑ / ↓ la fait passer dans la phase voisine. Les ↑ ↓ d'une phase déplacent toute la phase. "

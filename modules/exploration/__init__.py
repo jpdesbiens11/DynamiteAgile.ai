@@ -7,7 +7,7 @@ up by the owners. Deliberately not linked to Agile tickets.
 """
 from .dashboard import dashboard  # noqa: F401  (core lot v0.10 hook)
 from .search import search, change_link  # noqa: F401  (core lot v0.7 hook)
-from . import countries, people, plan, transfer
+from . import countries, gantt_pdf, people, plan, transfer
 
 SCHEMA = ""  # tables come from MIGRATIONS
 
@@ -143,5 +143,6 @@ ROUTES = [
     ("DELETE", P + r"/people/(?P<aid>\d+)", people.api_delete, "user"),
     ("GET", P + r"/export\.xlsx", transfer.api_export_xlsx, "user"),
     ("GET", P + r"/export\.csv", transfer.api_export_csv, "user"),
+    ("GET", P + r"/export\.pdf", gantt_pdf.api_export_pdf, "user"),  # 0.60.143 (D-O-156): the plan as a PDF (Tabloid)
     ("POST", P + r"/import", transfer.api_import, "user"),
 ]

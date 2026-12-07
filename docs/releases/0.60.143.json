@@ -1,0 +1,55 @@
+{
+  "version": "0.60.143",
+  "date": "2026-12-07",
+  "summary": {
+    "fr": "Exploration : le plan en PDF Tabloïd paysage pour un client, avec l'allure de l'écran (Synthèse facultative, Gantt, chemin critique, légende), et la barre d'outils rangée en deux rangées.",
+    "en": "Exploration: the plan as a Tabloid landscape PDF for a customer, with the look of the screen (optional Summary, Gantt, critical path, legend), and the toolbar tidied into two rows."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Exploration : le plan en PDF Tabloïd pour un client, barre d'outils rangée",
+      "why": "« Exporter : Excel · PDF » : le bouton « PDF », à droite d'Excel, ouvre un petit dialogue puis télécharge le plan en PDF Tabloïd paysage (11 × 17 po) à partager avec un client, avec l'allure de l'écran : la Synthèse (facultative, car elle montre les taux horaires et les coûts internes), puis le Gantt avec ses colonnes, ses phases, ses barres (achats en trois segments), le chemin critique en escalier rouge, la légende et les drapeaux dessinés en vecteurs, sur plusieurs pages au besoin avec les titres des colonnes répétés. Il suit ce que l'écran montre : filtres, phases repliées, « Mes tasks », vue réunion, colonnes h · $ et langue FR | EN, au gabarit des documents de la plateforme (page de garde, en-tête, pied de page). GET …/export.pdf : un invité l'exporte comme l'Excel. La barre d'outils est rangée en deux rangées : le plan et ses actions (Plan Start, Échelle, Mes tasks, puis à droite Modifier, Exporter : Excel · PDF, Importer, + Task), puis l'affichage en petits groupes (Colonnes, Phases, Fenêtre). Aucune migration.",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "core/modules.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.143.json",
+        "modules/diamond/pdf_doc.py",
+        "modules/exploration/__init__.py",
+        "modules/exploration/gantt_pdf.py",
+        "modules/exploration/gantt_pdf_draw.py",
+        "modules/exploration/pdf_shapes.py",
+        "modules/exploration/pdf_synthesis.py",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "static/css/exploration.css",
+        "static/i18n/en_1.json",
+        "static/i18n/en_2.json",
+        "static/i18n/en_3.json",
+        "static/i18n/en_4.json",
+        "static/i18n/en_5.json",
+        "static/i18n/en_6.json",
+        "static/js/exploration/exploration.js",
+        "static/js/exploration/plan_pdf.js",
+        "tests/test_exploration_pdf.py",
+        "tests/test_open_v060.py"
+      ]
+    }
+  ]
+}

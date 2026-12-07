@@ -173,6 +173,11 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.143** (2026-12-07) : Exploration — **« Exporter : Excel · PDF »** (D-O-156, `modules/exploration/gantt_pdf.py`,
+  `gantt_pdf_draw.py`, `pdf_synthesis.py`, `pdf_shapes.py`, `static/js/exploration/plan_pdf.js`) : le plan en PDF Tabloïd paysage pour
+  un client, l'allure de l'écran (Synthèse facultative, Gantt avec colonnes, phases, barres, achats, chemin critique, légende, drapeaux
+  vectoriels), filtres / phases repliées / vue réunion / h · $ / FR | EN de l'écran, `GET …/export.pdf` (un invité exporte), gabarit
+  des documents (`pdf_doc.assemble`) ; barre d'outils en deux rangées (le plan et ses actions, puis l'affichage en petits groupes).
 - **0.60.142** (2026-12-07) : Exploration — **task « Achat — délai fournisseur »** (D-O-155, migration exploration 9
   `kind`, `burst_weeks`, `lead_weeks`, `receipt_weeks`, `fields.clean_buy`) : commande (travail), délai fournisseur (attente : aucune
   heure, aucun coût RH), réception / inspection finie par un jalon, sur une seule ligne ; durée = la somme, effort = commande + réception ;
