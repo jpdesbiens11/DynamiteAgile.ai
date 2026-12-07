@@ -1,5 +1,4 @@
 {
-"Besoins (Needs)": "Needs",
 "Besoins des étudiants": "Student needs",
 "Besoins et requirements « en or », tracés jusqu'à leur essai": "Gold-grade needs and requirements, traced to their test",
 "Besoins, fonctions des briques, d'estime et contraintes, requirements A et B": "Needs, functions of the building blocks, esteem functions and constraints, requirements A and B",
@@ -593,6 +592,7 @@
 "Colonnes (options)": "Columns (options)",
 "Colonnes : ": "Columns: ",
 "Colonnes Effort et Coût de chaque task, totaux par phase": "Effort and Cost columns of each task, totals per phase",
+"Colonnes h · $ (Effort, Coût RH, Non-RH et totaux des phases)": "h · $ columns (Effort, HR Cost, Non-HR and phase totals)",
 "Color, gloss et texture fixés par des master samples et des appearance tolerances": "Hue, gloss and texture set by master samples and appearance tolerances",
 "Combien coûte le produit, et combien coûte le projet. Les NRE (coûts uniques : outillage, moules, essais, certification, gabarits…), le coût de chaque pièce en prototype puis en production, le temps de l'équipe (heures de Timesheet) : le budget se calcule seul. La synthèse est la page à montrer aux investisseurs ou au département.": "How much the product costs, and how much the project costs. NRE (one-time costs: tooling, molds, tests, certification, fixtures…), the cost of each part in prototype then in production, the team's time (Timesheet hours): the budget calculates itself. The summary is the page to show to investors or the department.",
 "Combien d'idées viser ?": "How many ideas to aim for?",
@@ -1453,6 +1453,7 @@
 "Electronics enclosure avec joint": "Electronics enclosure with seal",
 "Elle est gardée avec votre nom et la date, comme chaque décision précédente.": "It is kept with your name and the date, like every earlier decision.",
 "Elle garde ses « comment » et attend hors de l'arbre": "It keeps its “hows” and waits outside the tree",
+"Elle montre les taux horaires et les coûts internes : décochez-la pour un client qui ne doit pas les voir.": "It shows the hourly rates and the internal costs: uncheck it for a customer who must not see them.",
 "Elle reçoit un message dans son": "She receives a message in her",
 "Emballage, traceability": "Packing, traceability",
 "Emballage, traçabilité": "Packing, traceability",
@@ -1464,5 +1465,7 @@
 "Employee: pas encore signé": "Employee: not yet signed",
 "Employeur": "Employer",
 "Employé": "Employee",
-"Employé : ": "Employee: "
+"Employé : ": "Employee: ",
+"Employé : pas encore signé": "Employee: not signed yet",
+"Employé introuvable ou inactif.": "Employee not found or inactive."
 }

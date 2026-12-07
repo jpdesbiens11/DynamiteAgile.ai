@@ -839,6 +839,7 @@
 "Adresse du site": "Address of the website",
 "Adresse du site invalide : https://votre-site (sans chemin).": "Invalid website address: https://your-site (no path).",
 "Adulte": "Adult",
+"Affichage du Gantt": "Gantt display",
 "Affichage du tableau": "Table display",
 "Afficher": "Show",
 "Afficher ": "Show ",
@@ -1360,6 +1361,7 @@
 "Aucune task de plan ne vous est confiée.": "No plan task is assigned to you.",
 "Aucune task ne correspond aux filtres.": "No task matches the filters.",
 "Aucune task ne vous est attribuée.": "No task is assigned to you.",
+"Aucune task à exporter avec ces filtres.": "No task to export with these filters.",
 "Aucune trace d'eau dans l'enclosure": "No trace of water in the enclosure",
 "Aucune trace d'eau dans le boîtier": "No trace of water in the enclosure",
 "Aucune transition de « ": "No transition from “",
@@ -1464,5 +1466,6 @@
 "Before drawing a single part, the team tells how the product is used, scene by scene: Sam opens the box, builds, codes, drives. « Copier pour l'IA » sends this story to an AI assistant, which drafts a first function tree in seconds.": "Before drawing a single part, the team tells how the product is used, scene by scene: Sam opens the box, builds, codes, drives. “Copy for AI” sends this story to an AI assistant, which drafts a first function tree in seconds.",
 "Belgique": "Belgium",
 "Bench B-60 et alimentation de référence": "Bench B-60 and reference power supply",
-"Bench B-60, référence": "Bench B-60, reference"
+"Bench B-60, référence": "Bench B-60, reference",
+"Besoins (Needs)": "Needs"
 }

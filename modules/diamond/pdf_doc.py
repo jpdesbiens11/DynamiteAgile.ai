@@ -332,7 +332,7 @@ def _decorate(ops, n, total, size, meta, logo):
         wr.text(W - MARGIN - width(clean(s), "R", 8), top - 14 - 12 * i, s, "R", 8, INK)
     wr.line(MARGIN, top - 44, W - MARGIN, top - 44, NAVY, 0.9)
     wr.line(MARGIN, MARGIN + 18, W - MARGIN, MARGIN + 18)
-    wr.text(MARGIN, MARGIN + 6, FOOTER, "R", 7, MUTED)
+    wr.text(MARGIN, MARGIN + 6, meta.get("footer") or FOOTER, "R", 7, MUTED)  # 0.60.143: English footer of the plan PDF
     wr.text(W - MARGIN - width(clean(MARK), "B", 7), MARGIN + 6, MARK, "B", 7, MUTED)
     return ops + wr.ops
 
@@ -341,8 +341,14 @@ def render(doc):
     size = TABLOID if doc.wide() else LETTER
     body, toc = _body(doc, size)
     pages = [None] + body.pages
+    pages[0] = _cover(doc, size, toc, len(pages))
+    return assemble(pages, size, doc.meta)
+
+
+def assemble(pages, size, meta):
+    """Pages (lists of content operators) -> the PDF file, each page with the header and the footer of the template.
+    Also used by the Gantt of Exploration (0.60.143, D-O-156)."""
     total = len(pages)
-    pages[0] = _cover(doc, size, toc, total)
     logo = _logo()
     objects = [b"<< /Type /Catalog /Pages 2 0 R >>", None]
     font_ids = {}
@@ -358,13 +364,13 @@ def render(doc):
     resources = b"<< /Font << %s >> %s >>" % (b" ".join(b"/F%s %d 0 R" % (k.encode(), v) for k, v in font_ids.items()), xobj)
     page_ids = []
     for n, ops in enumerate(pages, start=1):
-        stream = zlib.compress(b"\n".join(_decorate(ops, n, total, size, doc.meta, logo)))
+        stream = zlib.compress(b"\n".join(_decorate(ops, n, total, size, meta, logo)))
         objects.append(b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(stream) + stream + b"\nendstream")
         objects.append(b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Resources %s /Contents %d 0 R >>" % (
             size[0], size[1], resources, len(objects)))
         page_ids.append(len(objects))
     objects[1] = b"<< /Type /Pages /Kids [%s] /Count %d >>" % (b" ".join(b"%d 0 R" % i for i in page_ids), len(page_ids))
-    info = b"<< /Title %s /Producer (Dynamite | Agile) >>" % pdf_string(doc.meta.get("title", ""))
+    info = b"<< /Title %s /Producer (Dynamite | Agile) >>" % pdf_string(meta.get("title", ""))
     objects.append(info)
     out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
     offsets = []

@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.142
+# Journal de mise à jour — 0.60.143
+
+- **Version :** 0.60.142 → 0.60.143 (2026-12-07)
+- **Changements :**
+  1. **Exploration : le plan en PDF Tabloïd pour un client, barre d'outils rangée** (D-O-156).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.143-pdf`.
+- **Tests :** `tests/test_exploration_pdf.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.142
 
 - **Version :** 0.60.141 → 0.60.142 (2026-12-07)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** migration exploration 9 (additive : `exploration_tasks.kind`, `burst_weeks`, `lead_weeks`, `receipt_weeks`).
 - **Champs [new] :** `0.60.142-buy`, `0.60.142-buy-legend`.
 - **Tests :** `tests/test_exploration_gantt.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.141
 
