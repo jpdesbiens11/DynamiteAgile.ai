@@ -1,4 +1,7 @@
 {
+"Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)",
+"Questions fréquentes": "FAQ",
+"Questions fréquentes : voir la sous-page « ": "Frequently asked questions: see the sub-page “ ",
 "Questions fréquentes sur ": "Frequently asked questions about ",
 "Questions ouvertes (?)": "Open questions (?)",
 "Qui a fait Dynamite | Agile, et comment": "Who made Dynamite | Agile, and how",
@@ -1464,8 +1467,5 @@
 "Un code par étape du PDP : la feuille de temps de l'équipe montre où le temps a été passé, phase par phase (A. Discovery … D. Validation et lancement).": "One code per PDP step: the team's timesheet shows where time was spent, phase by phase (A. Discovery … D. Validation and launch).",
 "Un commentaire dans « Commentaire / suivi » (colonne M) est ajouté à l'historique signé.": "A comment in “Comment / follow-up” (column M) is added to the signed history.",
 "Un congé santé peut être accordé sous approbation, sans être déduit de la banque de vacances [à confirmer].": "Health leave can be granted with approval, without being deducted from the vacation bank [to be confirmed].",
-"Un cookie volé ne s'ouvre pas depuis un autre poste": "A stolen cookie does not open from another workstation",
-"Un coolant circule dans une cold plate en aluminium collée sous le module.": "A coolant flows in an aluminium cold plate bonded under the module.",
-"Un doigt, une appli": "One finger, one app",
-"Un essai qui casse apprend plus qu'une analyse qui rassure.": "A test that breaks teaches more than an analysis that reassures."
+"Un cookie volé ne s'ouvre pas depuis un autre poste": "A stolen cookie does not open from another workstation"
 }

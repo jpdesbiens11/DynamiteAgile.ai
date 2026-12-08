@@ -173,6 +173,10 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.144** (2026-12-08) : Exploration — **« HTML » : le Gantt en un seul fichier autonome** (D-O-157,
+  `modules/exploration/standalone.py`, `static/js/exploration/standalone.js`) : l'écran du plan en lecture seule (zoom, filtres, phases,
+  Synthèse, détail, FR | EN) à envoyer à qui n'a pas de compte ; s'ouvre dans un navigateur sans serveur ni réseau ; `GET …/export.html`,
+  inscrit au registre (`core/stamp.KINDS` + html).
 - **0.60.143** (2026-12-07) : Exploration — **« Exporter : Excel · PDF »** (D-O-156, `modules/exploration/gantt_pdf.py`,
   `gantt_pdf_draw.py`, `pdf_synthesis.py`, `pdf_shapes.py`, `static/js/exploration/plan_pdf.js`) : le plan en PDF Tabloïd paysage pour
   un client, l'allure de l'écran (Synthèse facultative, Gantt avec colonnes, phases, barres, achats, chemin critique, légende, drapeaux

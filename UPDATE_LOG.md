@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.143
+# Journal de mise à jour — 0.60.144
+
+- **Version :** 0.60.143 → 0.60.144 (2026-12-08)
+- **Changements :**
+  1. **Exploration : le Gantt en un seul fichier HTML à partager, en lecture seule** (D-O-157).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.144-gantt-html`.
+- **Tests :** `tests/test_exploration_html.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.143
 
 - **Version :** 0.60.142 → 0.60.143 (2026-12-07)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** aucune migration.
 - **Champs [new] :** `0.60.143-pdf`.
 - **Tests :** `tests/test_exploration_pdf.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.142
 

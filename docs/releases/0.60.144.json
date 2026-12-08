@@ -1,0 +1,50 @@
+{
+  "version": "0.60.144",
+  "date": "2026-12-08",
+  "summary": {
+    "fr": "Exploration : le Gantt interactif en un seul fichier HTML, en lecture seule, à envoyer à qui n'a pas de compte — il s'ouvre dans un navigateur, sans serveur, en FR | EN.",
+    "en": "Exploration: the interactive Gantt as a single read-only HTML file, to send to people without an account — it opens in a browser, with no server, in FR | EN."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Exploration : le Gantt en un seul fichier HTML à partager, en lecture seule",
+      "why": "« Exporter : Excel · PDF · HTML » : le bouton « HTML » télécharge le Gantt interactif du plan en un seul fichier .html (~400 Ko) à envoyer par courriel ou Teams à quelqu'un qui n'a pas de compte (une direction, une équipe partenaire à l'étranger). Il s'ouvre dans n'importe quel navigateur, depuis un disque ou une pièce jointe, sans serveur ni réseau : c'est l'écran du plan lui-même, en lecture seule — échelle, zoom, panoramique, filtres pays / personne / skill / chemin critique, phases repliables, vue réunion, colonnes h · $, Synthèse, plein écran, détail de chaque task, et un bouton FR | EN. Styles, scripts, plan, drapeaux, icônes des skills et la partie du dictionnaire anglais dont le plan a besoin sont dans le fichier ; aucune adresse de la plateforme, aucun identifiant de compte, aucune écriture possible. GET …/export.html (un invité l'exporte), inscrit au registre des extractions. Aucune migration.",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "core/stamp.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.144.json",
+        "modules/exploration/__init__.py",
+        "modules/exploration/standalone.py",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "static/i18n/en_2.json",
+        "static/i18n/en_3.json",
+        "static/i18n/en_4.json",
+        "static/i18n/en_5.json",
+        "static/i18n/en_6.json",
+        "static/js/exploration/exploration.js",
+        "static/js/exploration/plan_tools.js",
+        "static/js/exploration/standalone.js",
+        "tests/test_exploration_html.py",
+        "tests/test_open_v060.py"
+      ]
+    }
+  ]
+}

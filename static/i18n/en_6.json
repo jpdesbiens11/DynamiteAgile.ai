@@ -1,4 +1,7 @@
 {
+"Un coolant circule dans une cold plate en aluminium collée sous le module.": "A coolant flows in an aluminium cold plate bonded under the module.",
+"Un doigt, une appli": "One finger, one app",
+"Un essai qui casse apprend plus qu'une analyse qui rassure.": "A test that breaks teaches more than an analysis that reassures.",
 "Un exemple complet sur un vrai produit : bête à cornes, pieuvre, SADT (A-0) et FAST.": "A complete example on a real product: bête à cornes, pieuvre, SADT (A-0) and FAST.",
 "Un exemple concret…": "A concrete example…",
 "Un extrait des heures des Budget Lines cochées ci-dessus, au gabarit Word de l'outil (le même que Goldmine et Testing) : destinataire et périmètre, sommaire par Budget Line, heures par employé, détail des justifications, attestation, Definitions et Acronyms. Le destinataire personnalise la page de titre et le texte.": "An extract of the hours of the Budget Lines ticked above, in the tool's Word template (the same as Goldmine and Testing): recipient and scope, summary by Budget Line, hours per employee, detail of the justifications, attestation, Definitions and Acronyms. The recipient personalises the title page and the text.",
@@ -655,6 +658,7 @@
 "exemples : l'équipe, les besoins et requirements, les essais, les codes de temps et les premières pages.": "examples: the team, the needs and requirements, the tests, the time codes and the first pages.",
 "exigé ": "required ",
 "exigé #": "required #",
+"exporté par": "exported by",
 "faisabilité, étoilez ★ les meilleures.": "feasibility, star ★ the best ones.",
 "fait quoi. Une itération matérielle livre une pièce, un montage ou un essai, pas seulement du code.": "does what. A hardware iteration delivers a part, an assembly or a test, not just code.",
 "fermé": "closed",
@@ -1262,6 +1266,7 @@
 "Étapes du PDP — classement des documents": "PDP steps — document classification",
 "Étapes du test": "Test steps",
 "État": "State",
+"État au": "As of",
 "État avant application": "State before applying",
 "État composé « ": "Composite state “ ",
 "État invisible sur le robot": "Status not visible on the robot",

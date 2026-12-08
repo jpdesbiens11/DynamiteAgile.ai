@@ -22,7 +22,7 @@ from . import APP_VERSION, audit, baselines, prefs
 from .files import RawFile
 from .stamp_office import stamp as office_stamp
 
-KINDS = {"docx", "xlsx", "pptx", "csv", "pdf"}
+KINDS = {"docx", "xlsx", "pptx", "csv", "pdf", "html"}  # html: the stand-alone Gantt (0.60.144), registered, not stamped
 REGISTER = "extracts.jsonl"
 _lock = threading.Lock()
 

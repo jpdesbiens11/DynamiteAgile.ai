@@ -825,6 +825,7 @@
 "Copie automatique indisponible : sélectionnez le texte.": "Automatic copy unavailable: select the text.",
 "Copie complète, clé ": "Full copy, key ",
 "Copie du code actuel et point de restauration des données…": "Copy of the current code and data restore point…",
+"Copie du plan exportée de DynamiteAgile : on regarde, on filtre, on zoome ; rien n'est enregistré.": "Copy of the plan exported from DynamiteAgile: look, filter, zoom; nothing is saved.",
 "Copie désactivée par l'administrateur.": "Copy disabled by the administrator.",
 "Copie impossible : sélectionnez le chemin et copiez-le à la main.": "Cannot copy: select the path and copy it by hand.",
 "Copie impossible : sélectionnez le texte et faites Ctrl+C.": "Copy not possible: select the text and press Ctrl+C.",
@@ -1466,6 +1467,5 @@
 "Employeur": "Employer",
 "Employé": "Employee",
 "Employé : ": "Employee: ",
-"Employé : pas encore signé": "Employee: not signed yet",
-"Employé introuvable ou inactif.": "Employee not found or inactive."
+"Employé : pas encore signé": "Employee: not signed yet"
 }

@@ -1,4 +1,5 @@
 {
+"Employé introuvable ou inactif.": "Employee not found or inactive.",
 "Employé introuvable.": "Employee not found.",
 "Employés": "Employees",
 "Empreinte": "Fingerprint",
@@ -1136,6 +1137,7 @@
 "Le FMEA du procédé : S héritée du DFMEA, causes en 5M, brouillons de l'IA revus un par un.": "The process FMEA: S inherited from the DFMEA, causes in 5M, AI drafts reviewed one by one.",
 "Le Gantt : barre violette = planifiée, verte = terminée, rouge = en retard, orange = milestone, violet pâle = délai fournisseur d'un achat. Ne pas y saisir de données.": "The Gantt: purple bar = planned, green = done, red = late, orange = milestone, pale purple = supplier lead time of a purchase. Do not type data there.",
 "Le Gantt : barre violette = planifiée, verte = terminée, rouge = en retard, orange = milestone. Ne pas y saisir de données.": "The Gantt: purple bar = planned, green = done, red = late, orange = milestone. Do not enter data in it.",
+"Le Gantt interactif en un seul fichier .html, en lecture seule : à envoyer par courriel ou Teams, il s'ouvre dans un navigateur, sans compte ni serveur": "The interactive Gantt in a single read-only .html file: send it by e-mail or Teams, it opens in a browser, with no account and no server",
 "Le Gantt prend toute la fenêtre (Échap pour revenir)": "The Gantt fills the window (Esc to go back)",
 "Le Lean Canvas par son auteur : problème, segments, proposition de valeur, métriques, avantage déloyal.": "The Lean Canvas by its author: problem, segments, value proposition, metrics, unfair advantage.",
 "Le Lean Canvas, les notes d'entrevues clients et la liste des hypothèses.": "The Lean Canvas, the customer interview notes and the list of assumptions.",
@@ -1336,7 +1338,8 @@
 "Lecture du code, enregistrement": "Code reading, recording",
 "Lecture par le banc": "Read by the bench",
 "Lecture par le bench": "Read by the bench",
-"Lecture seule": "Read-only",
+"Lecture seule": "Read only",
+"Lecture seule : ce fichier est une copie du plan. Les changements se font dans DynamiteAgile.": "Read only: this file is a copy of the plan. Changes are made in DynamiteAgile.",
 "Lecture seule : chaque semaine de Nina, Léa, Hugo et Alexis, les heures par étape du PDP et leur description. Approuvée, soumise ou en brouillon : le gestionnaire décide, l'invité lit.": "Read-only: each week of Nina, Léa, Hugo and Alexis, the hours per PDP step and their description. Approved, submitted or draft: the manager decides, the guest reads.",
 "Lecture seule : il faut le rôle éditeur sur ce Space pour créer une page.": "Read-only: the editor role on this Space is required to create a page.",
 "Lecture seule : la configuration est réservée aux administrateurs.": "Read-only: configuration is restricted to administrators.",
@@ -1464,8 +1467,5 @@
 "Les requirements de ": "The requirements of ",
 "Les requirements dérivés des sous-systèmes, chacun relié à son essai.": "The requirements derived from the subsystems, each linked to its test.",
 "Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui ": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which ",
-"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui <conséquence> ». Probabilité × impact de 1 à 5, une stratégie, une action, un responsable, puis le risque résiduel. Les risques techniques se détaillent ensuite dans le DFMEA, fonction par fonction.": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which <consequence>”. Probability × impact from 1 to 5, a strategy, an action, an owner, then the residual risk. Technical risks are then detailed in the DFMEA, function by function.",
-"Les risques projet cochés « À détailler dans le DFMEA »": "The project risks checked “To detail in the DFMEA”",
-"Les règles d'une exigence bien écrite (nécessaire, non ambiguë, vérifiable), avec des exemples.": "The rules of a well-written requirement (necessary, unambiguous, verifiable), with examples.",
-"Les règles de conception de SpaceX et Tesla": "The design rules of SpaceX and Tesla"
+"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui <conséquence> ». Probabilité × impact de 1 à 5, une stratégie, une action, un responsable, puis le risque résiduel. Les risques techniques se détaillent ensuite dans le DFMEA, fonction par fonction.": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which <consequence>”. Probability × impact from 1 to 5, a strategy, an action, an owner, then the residual risk. Technical risks are then detailed in the DFMEA, function by function."
 }
