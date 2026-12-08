@@ -1,0 +1,41 @@
+{
+  "version": "0.60.146",
+  "date": "2026-12-08",
+  "summary": {
+    "fr": "Exploration : le fichier HTML du Gantt au thème Carnet de la plateforme (barre du haut, logo, surligneur d'Exploration).",
+    "en": "Exploration: the Gantt HTML file in the platform's Carnet theme (top bar, logo, Exploration highlighter)."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Exploration : le Gantt HTML au thème Carnet de la plateforme",
+      "why": "Le fichier HTML du Gantt prend le thème par défaut de DynamiteAgile, « Carnet » (croquis d'ingénieur), comme l'écran : barre du haut blanche avec son trait de crayon, logo « DynamiteAgile » en Baloo 2 avec sa marque (la police et l'image sont dans le fichier), surligneur violet d'Exploration (data-module), boutons de la plateforme. Avant, le bandeau était marine et le logo dans la police du système. Aucune migration.",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.146.json",
+        "modules/exploration/standalone.py",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "static/js/exploration/standalone.js",
+        "tests/test_exploration_html.py",
+        "tests/test_open_v060.py"
+      ]
+    }
+  ]
+}

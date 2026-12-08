@@ -76,6 +76,8 @@ class HtmlApiTest(unittest.TestCase):
         self.assertNotRegex(page, r"<link\b|<script[^>]+src=|(?:src|href)=\"/")
         self.assertIn("DA.standaloneBoot();", page)
         self.assertIn('id="k-', page)  # the competency sprite is in the page
+        self.assertIn('data-sketch="carnet" data-module="exploration"', page)  # 0.60.146: the Carnet theme
+        self.assertIn("data:font/woff2;base64,", page)  # the logo font travels in the file
         b = bundle(page)
         self.assertEqual(b["project"]["key"], "HTM")
         self.assertTrue({"A", "B"} <= {t["code"] for t in b["plan"]["tasks"]})

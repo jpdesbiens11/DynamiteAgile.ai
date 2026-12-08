@@ -117,14 +117,17 @@
   function bar() {
     const w = words();
     const lang = DA.lang();
-    const pickLang = (value, label) => el("button", { type: "button", class: "exs-lang" + (lang === value ? " on" : ""),
+    const pickLang = (value, label) => el("button", { type: "button", class: "btn btn-small" + (lang === value ? " btn-primary" : ""),
       "aria-pressed": String(lang === value), onclick: () => { try { localStorage.setItem("da.standalone.lang", value); }
         catch (e) { /* private window */ } DA.setLanguage(value); } }, label);
-    const btn = (label, title, onclick, extra) => el("button", Object.assign({ type: "button", class: "exs-btn", title, onclick }, extra || {}), label);
+    const btn = (label, title, onclick, extra) => el("button", Object.assign({ type: "button", class: "btn btn-small exs-btn", title, onclick }, extra || {}), label);
     const source = B.source ? w.source + " " + B.source.name + " · " + w.read + " " + B.source.read_on
       : w.asof + " " + B.exported_on + " · " + w.by + " " + B.exported_by;
-    return el("header", { class: "exs-bar", "data-no-i18n": "" },
-      el("span", { class: "exs-logo" }, el("span", { class: "exs-logo-a" }, "Dynamite"), el("span", { class: "exs-logo-b" }, "Agile")),
+    // 0.60.146: the platform's top bar and logo (app.js), in the Carnet theme of the file
+    return el("header", { class: "topbar exs-bar", "data-no-i18n": "" },
+      el("span", { class: "da-logo" }, el("img", { class: "brand-mark", src: DA.assetUrl("/favicon.svg"), alt: "" }),
+        el("span", { class: "brand", role: "img", "aria-label": "Dynamite Agile" },
+          el("span", { class: "brand-dynamite" }, "Dynamite"), el("span", { class: "brand-agile" }, "Agile"))),
       el("span", { class: "exs-title" }, B.project.key + " · " + B.project.name),
       el("span", { class: "exs-meta" }, source),
       el("span", { class: "exs-ro", title: w.readonlyTip }, w.badge),

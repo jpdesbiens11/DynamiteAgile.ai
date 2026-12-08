@@ -59,27 +59,20 @@ CSS = """
 /* stand-alone Gantt (0.60.144): no top bar of the platform, no Space menu, no export / import / window buttons */
 .ag-sidebar, .ex-not-full, .ex-toolbar > label.check { display: none !important; }
 .ag-layout { display: block; min-height: 0; }
-.exs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .5rem 1.2rem;
-  background: #1f2a44; color: #fff; font-size: .9rem; }
-.exs-bar * { color: inherit; }
-.exs-logo { font-weight: 800; font-size: 1.15rem; letter-spacing: -.01em; }
-.exs-bar .exs-logo-a { color: #ff8a3d; } .exs-bar .exs-logo-b { color: #8fc1ff; }
-.exs-title { font-weight: 600; } .exs-meta { opacity: .8; }
-.exs-ro { border: 1px solid rgba(255,255,255,.5); border-radius: 999px; padding: .05rem .6rem; font-size: .8rem; }
+/* 0.60.146: the bar is the platform's own top bar in the Carnet theme (white, pencil line, Baloo 2 logo) */
+.topbar.exs-bar { height: auto; min-height: 60px; flex-wrap: wrap; gap: .45rem 1.1rem; padding: .45rem 1.25rem; font-size: .9rem; }
+.exs-title { font-weight: 650; } .exs-meta { color: var(--text-muted, #5e6c84); }
+.exs-ro { border: 1.5px solid currentColor; border-radius: var(--r-hand, 999px); padding: .05rem .6rem; font-size: .78rem;
+  color: var(--text-muted, #5e6c84); }
 .exs-langs { display: inline-flex; gap: 2px; }
 .exs-actions { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: .35rem; }
-.exs-bar .exs-btn { background: #fff; color: #1f2a44; border: 0; border-radius: 4px; padding: .2rem .65rem; font: inherit;
-  font-size: .82rem; font-weight: 600; cursor: pointer; }
-.exs-bar .exs-btn:hover { background: #ffe3cf; }
 .exs-notice { position: relative; margin: .6rem 1.2rem 0; padding: .6rem 2.2rem .6rem .9rem; border: 1px solid #e2a03f;
   background: #fff6e5; border-radius: 6px; font-size: .88rem; }
 .exs-notice ul { margin: .3rem 0 0 1.1rem; padding: 0; }
 .exs-close { position: absolute; top: .3rem; right: .5rem; border: 0; background: none; font-size: 1.2rem; cursor: pointer; }
 body.exs-drop::after { content: ""; position: fixed; inset: 8px; border: 3px dashed #2f6fde; border-radius: 12px;
   background: rgba(47, 111, 222, .08); pointer-events: none; z-index: 9999; }
-.exs-lang { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.45); padding: .15rem .55rem;
-  cursor: pointer; font: inherit; font-size: .8rem; }
-.exs-bar .exs-lang.on { background: #fff; color: #1f2a44; font-weight: 700; }
+
 """
 
 
@@ -168,6 +161,9 @@ def build(ctx, project, project_id, lang):
     mark = _data_uri("img/marks/exploration.svg")
     if mark:
         assets["/img/marks/exploration.svg"] = mark
+    logo = _data_uri("favicon.svg")
+    if logo:
+        assets["/favicon.svg"] = logo
     assets["/img/competencies.svg"] = ""  # the sprite is in the page: <use href="#k-…">
     scripts = [(rel, _read(rel)) for rel in _scripts()]
     corpus = "\n".join(text for rel, text in scripts if "/exploration/" in rel) + "\n" + json.dumps(data, ensure_ascii=False)
@@ -178,12 +174,14 @@ def build(ctx, project, project_id, lang):
               "excel": base64.b64encode(transfer.export_xlsx(ctx.conn, project)).decode("ascii"),
               "excel_name": "{}_exploration_{}.xlsx".format(project["key"], today), "source": None}
     styles = "\n".join(_read(rel) for rel in STYLES)
-    styles = re.sub(r"@font-face\s*\{[^}]*\}", "", styles).replace("</", "<\\/") + CSS
+    font = _data_uri("fonts/baloo2-logo.woff2", "font/woff2")  # the logo's font (D-O-040), inside the file
+    styles = styles.replace('url("/fonts/baloo2-logo.woff2")', 'url("{}")'.format(font) if font else "local(x)")
+    styles = re.sub(r"@font-face\s*\{[^}]*url\(\"/[^}]*\}", "", styles).replace("</", "<\\/") + CSS
     sprite = _read("img/competencies.svg")
     title = "{} · {} — Gantt ({})".format(project["key"], project["name"], today)
     parts = [
         "<!DOCTYPE html>",
-        '<html lang="{}" data-theme="atlassian" data-sketch="carnet">'.format("en" if lang == "en" else "fr"),
+        '<html lang="{}" data-theme="atlassian" data-sketch="carnet" data-module="exploration">'.format("en" if lang == "en" else "fr"),
         "<head>", '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
         '<meta name="generator" content="DynamiteAgile — Exploration (Gantt autonome)">',
         "<title>" + _escape(title) + "</title>",

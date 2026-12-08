@@ -173,6 +173,7 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.146** (2026-12-08) : le Gantt HTML au **thème Carnet** de la plateforme (barre du haut, logo Baloo 2 et marque dans le fichier, surligneur d'Exploration).
 - **0.60.145** (2026-12-08) : Exploration — **le Gantt HTML lit le classeur Excel du plan** (D-O-158,
   `static/js/exploration/standalone_xlsx.js`, `standalone_plan.js`, `standalone_build.js`) : « Ouvrir un Excel… » ou déposer, calcul du plan dans le
   navigateur (parité testée avec le serveur dans Node), « ↻ Recharger », « Excel », « Enregistrer ce HTML » (un seul fichier) ; Lisez-moi avec tous les réglages.

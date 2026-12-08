@@ -2,8 +2,8 @@
   "changes": [
     {
       "id": "C1",
-      "title": "Exploration : le Gantt HTML devient le lecteur du classeur Excel du plan",
-      "why": "Le fichier .html du Gantt (D-O-157) ouvre maintenant un classeur Excel du plan, au format de « Exporter : Excel » : « Ouvrir un Excel… » (ou déposer le fichier sur la page) dessine ce classeur avec le même écran — dates, prédécesseurs, achats, chemin critique, retards, coûts RH par pays et non-RH (feuille « Costs »), Synthèse — calculés dans le navigateur comme le serveur les calcule, sans serveur ni réseau. Une ligne refusée est listée et laissée de côté ; une boucle de prédécesseurs refuse le fichier. « ↻ Recharger » relit le même fichier après un changement dans Excel (Chrome, Edge). « Excel » télécharge le classeur du plan affiché (celui de l'export est maintenant dans le fichier). « Enregistrer ce HTML » écrit un nouveau fichier unique qui contient le plan affiché et son classeur. L'Excel exporté porte aussi les réglages de la Synthèse (heures par semaine, contingences, devise) dans « Lisez-moi », pour se suffire à lui-même. Aucune migration.",
+      "title": "Exploration : le Gantt HTML au thème Carnet de la plateforme",
+      "why": "Le fichier HTML du Gantt prend le thème par défaut de DynamiteAgile, « Carnet » (croquis d'ingénieur), comme l'écran : barre du haut blanche avec son trait de crayon, logo « DynamiteAgile » en Baloo 2 avec sa marque (la police et l'image sont dans le fichier), surligneur violet d'Exploration (data-module), boutons de la plateforme. Avant, le bandeau était marine et le logo dans la police du système. Aucune migration.",
       "files": [
         "CLAUDE.md",
         "UPDATE_CHANGES.json",
@@ -11,9 +11,8 @@
         "core/__init__.py",
         "docs/DECISIONS.md",
         "docs/ETAT_PROJET.md",
-        "docs/releases/0.60.145.json",
+        "docs/releases/0.60.146.json",
         "modules/exploration/standalone.py",
-        "modules/exploration/transfer.py",
         "site/en/guide.html",
         "site/en/home.html",
         "site/en/index.html",
@@ -27,17 +26,7 @@
         "site/modules.html",
         "site/versions.html",
         "static/apps/vitrine/index.html",
-        "static/i18n/en_1.json",
-        "static/i18n/en_2.json",
-        "static/i18n/en_3.json",
-        "static/i18n/en_4.json",
-        "static/i18n/en_5.json",
-        "static/i18n/en_6.json",
         "static/js/exploration/standalone.js",
-        "static/js/exploration/standalone_build.js",
-        "static/js/exploration/standalone_plan.js",
-        "static/js/exploration/standalone_xlsx.js",
-        "tests/js/standalone_plan_run.js",
         "tests/test_exploration_html.py",
         "tests/test_open_v060.py"
       ]

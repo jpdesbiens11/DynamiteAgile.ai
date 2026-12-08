@@ -1,4 +1,14 @@
-# Journal de mise à jour — 0.60.145
+# Journal de mise à jour — 0.60.146
+
+- **Version :** 0.60.145 → 0.60.146 (2026-12-08)
+- **Changements :**
+  1. **Exploration : le Gantt HTML au thème Carnet de la plateforme** (D-O-157, suite).
+- **Base de données :** aucune migration.
+- **Tests :** `tests/test_exploration_html.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.145
 
 - **Version :** 0.60.144 → 0.60.145 (2026-12-08)
 - **Changements :**
@@ -6,8 +16,6 @@
 - **Base de données :** aucune migration.
 - **Champs [new] :** `0.60.145-excel-viewer`.
 - **Tests :** `tests/test_exploration_html.py` (parité Node / serveur), suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.144
 
