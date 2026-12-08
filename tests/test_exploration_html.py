@@ -6,6 +6,8 @@ of the platform, no account name; a guest may export it; the export is written i
 """
 
 import base64
+import io
+import zipfile
 import json
 import re
 import shutil
@@ -22,7 +24,7 @@ sys.path.insert(0, str(BASE_DIR))
 
 from core import auth, db, modules, router  # noqa: E402
 from core.config import load_config  # noqa: E402
-from modules.exploration import standalone, xlsx  # noqa: E402
+from modules.exploration import standalone, transfer, xlsx  # noqa: E402
 from tools.api_client import Client  # noqa: E402
 
 
@@ -230,6 +232,36 @@ class ExcelViewerTest(unittest.TestCase):
         self.assertTrue(mine["D"]["late"])
         self.assertEqual(data["summary"], server["summary"])
         self.assertEqual(out["project"], {"name": "Viewer", "key": "XLV"})  # 0.60.147: the title follows the workbook
+
+    def test_03_workbook_written_in_the_file_is_the_export(self):
+        """0.60.149: the workbook the stand-alone file writes (its changes saved into the Excel) has the structure and
+        the cells of « Exporter : Excel », and the file reads it back as the same plan."""
+        with db.connect() as conn:  # the export before the core's revision stamp (D-B-129)
+            workbook = transfer.export_xlsx(conn, {"id": self.pid, "key": "XLV", "name": "Viewer"})
+        server = self.admin.get(self.base + "/plan")
+        b = bundle(self.admin.raw_get(self.base + "/export.html")[2].decode("utf-8"))
+        payload = json.dumps({"data": server, "project": {"name": "Viewer", "key": "XLV"}, "rules": b["rules"],
+                              "today": date.today().isoformat()})
+        done = subprocess.run(["node", str(BASE_DIR / "tests/js/standalone_write_run.js")], input=payload,
+                              capture_output=True, text=True, timeout=60)
+        self.assertNotIn("error", done.stdout[:20], done.stdout)
+        mine = base64.b64decode(done.stdout)
+        with zipfile.ZipFile(io.BytesIO(mine)) as z:
+            self.assertIsNone(z.testzip())
+            with zipfile.ZipFile(io.BytesIO(workbook)) as theirs:
+                self.assertEqual(sorted(z.namelist()), sorted(theirs.namelist()))
+                for part in ("[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/styles.xml"):
+                    self.assertEqual(z.read(part), theirs.read(part), part)
+                for i in (1, 2, 3):  # widths, frozen panes, Gantt fills, lists: byte for byte after the cells
+                    tail = lambda data: data.decode("utf-8").split("</sheetData>")[1]
+                    head = lambda data: data.decode("utf-8").split("<sheetData>")[0]
+                    name = "xl/worksheets/sheet{}.xml".format(i)
+                    self.assertEqual(tail(z.read(name)), tail(theirs.read(name)), name)
+                    self.assertEqual(head(z.read(name)), head(theirs.read(name)), name)
+        self.assertEqual(xlsx.read(mine), xlsx.read(workbook))
+        out = self.run_js(xlsx.read(mine), b["plan"], b["rules"])
+        self.assertEqual(out["report"], [])
+        self.assertEqual(out["data"]["summary"], server["summary"])
 
     def test_02_bad_rows_are_reported(self):
         page = self.admin.raw_get(self.base + "/export.html")[2].decode("utf-8")

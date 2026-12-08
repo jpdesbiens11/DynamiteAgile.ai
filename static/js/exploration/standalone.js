@@ -18,7 +18,7 @@
   const EX = DA.exploration = DA.exploration || {};
   const assets = B.assets || {};
   const words = () => B.words[DA.lang ? DA.lang() : "fr"] || B.words.fr;
-  let pristine = "", handle = null, report = null;
+  let pristine = "", report = null, editor = null, saver = null;
 
   DA.standalone = B;
   DA.assetUrl = (path) => (Object.prototype.hasOwnProperty.call(assets, path) ? assets[path] : path);
@@ -31,8 +31,11 @@
 
   const refuse = () => Promise.reject(new DA.ApiError(403, words().readonly));
   const copy = (value) => JSON.parse(JSON.stringify(value));
-  DA.api = { get: (url) => (/\/plan$/.test(url) ? Promise.resolve(copy(B.plan)) : refuse()),
-    post: refuse, put: refuse, patch: refuse, del: refuse, upload: refuse, download: refuse };
+  // 0.60.149: the plan changes in the file (standalone_edit.js answers the screen's calls)
+  const call = (method) => (url, body) => (editor ? editor.call(method, url, body)
+    : method === "get" && /\/plan$/.test(url) ? Promise.resolve(copy(B.plan)) : refuse());
+  DA.api = { get: call("get"), post: call("post"), put: call("put"), patch: call("patch"), del: call("del"),
+    upload: refuse, download: refuse };
 
   /* i18n_dom.js asks for /i18n/en_n.json and /api/i18n/spaces: the file holds what this plan needs */
   const json = (value) => Promise.resolve(new Response(JSON.stringify(value), { headers: { "Content-Type": "application/json" } }));
@@ -59,13 +62,17 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
-  async function load(file) {
+  const editable = (data) => Object.assign(data, { role: "admin", can_admin: true, me: null });
+
+  async function load(file, fileHandle) {
     const w = words();
+    if (saver && saver.state.dirty && !window.confirm(w.dropChanges)) return;
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const sheets = await EX.readXlsx(bytes);
       const out = EX.standaloneBuild(sheets, B.plan, B.rules, today());
-      B.plan = out.data;
+      B.plan = editable(out.data);
+      saver.session(fileHandle || null, file, bytes);
       B.excel = toBase64(bytes);
       B.excel_name = file.name;
       B.source = { name: file.name, read_on: today() };
@@ -93,12 +100,12 @@
   async function pick() {
     if (window.showOpenFilePicker) {
       try {
-        [handle] = await window.showOpenFilePicker({ types: [{ description: "Excel",
+        const [handle] = await window.showOpenFilePicker({ types: [{ description: "Excel",
           accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] } }] });
-        return load(await handle.getFile());
+        return load(await handle.getFile(), handle);
       } catch (err) {
         if (err && err.name === "AbortError") return null;
-        handle = null;  // file:// refused in this browser: the classic way below
+        // file:// refused in this browser: the classic way below
       }
     }
     const input = el("input", { type: "file", accept: ".xlsx", hidden: "" });
@@ -136,7 +143,7 @@
         catch (e) { /* private window */ } DA.setLanguage(value); } }, label);
     const btn = (label, title, onclick, extra) => el("button", Object.assign({ type: "button", class: "btn btn-small exs-btn", title, onclick }, extra || {}), label);
     const source = B.source ? w.source + " " + B.source.name + " · " + w.read + " " + B.source.read_on
-      : B.blank ? w.blankHint : w.asof + " " + B.exported_on + " · " + w.by + " " + B.exported_by;
+      : B.blank ? (B.plan.tasks.length ? "" : w.blankHint) : w.asof + " " + B.exported_on + " · " + w.by + " " + B.exported_by;
     // 0.60.146: the platform's top bar and logo (app.js), in the Carnet theme of the file
     return el("header", { class: "topbar exs-bar", "data-no-i18n": "" },
       el("span", { class: "da-logo" }, el("img", { class: "brand-mark", src: DA.assetUrl("/favicon.svg"), alt: "" }),
@@ -145,14 +152,22 @@
       el("span", { class: "exs-title" }, (B.project.label === undefined ? B.project.key : B.project.label)
         ? (B.project.label === undefined ? B.project.key : B.project.label) + " · " + B.project.name : B.project.name),
       el("span", { class: "exs-meta" }, source),
-      el("span", { class: "exs-ro", title: w.readonlyTip }, w.badge),
+      saver ? saver.node(reloadFile) : null,  // 0.60.149: where the changes go
       el("span", { class: "exs-actions", "data-new": "0.60.145-excel-viewer" },
         btn(w.open, w.openTip, pick),
-        handle ? btn(w.reload, w.reloadTip, async () => load(await handle.getFile())) : null,
+        saver && saver.state.handle ? btn(w.reload, w.reloadTip, reloadFile) : null,
+        saver && !saver.state.handle ? btn(w.saveExcel, w.saveExcelTip, saveExcel, { "data-new": "0.60.149-excel-save" }) : null,
         B.excel ? btn("Excel", w.excelTip, downloadExcel) : null,
         btn(w.saveHtml, w.saveTip, saveHtml)),
       el("span", { class: "exs-langs", role: "group", "aria-label": "FR | EN" }, pickLang("fr", "FR"), pickLang("en", "EN")));
   }
+
+  async function reloadFile() {
+    const h = saver.state.handle;
+    if (h) load(await h.getFile(), h);
+  }
+  const excelName = () => B.excel_name || ((B.blank && !B.source ? "Gantt" : B.project.key) + "_exploration_" + today() + ".xlsx");
+  function saveExcel() { saver.saveAs(editor.workbook(B.plan), excelName()); }
 
   function notice() {
     if (!report || (!report.rows.length && !report.problems.length)) return null;
@@ -188,6 +203,16 @@
       paint();
       if (B.blank && !B.source) DA.views.exploration(main, [B.project.key, "plan"]);  // the heading in the new language
     });
+    // 0.60.149: the plan changes here and is saved into its Excel workbook
+    saver = EX.standaloneSave(words, save, paint);
+    editor = EX.standaloneEdit(B, today, (bytes) => {
+      B.excel = toBase64(bytes);
+      B.excel_name = excelName();
+      saver.changed(bytes, B.excel_name);
+      paint();
+    });
+    editable(B.plan);
+    saver.session(null, B.excel ? { name: B.excel_name } : null, B.excel ? fromBase64(B.excel) : null);
     DA.setLanguage(lang === "en" ? "en" : "fr");
     paint();
     document.addEventListener("dragover", (ev) => { ev.preventDefault(); document.body.classList.add("exs-drop"); });
@@ -196,7 +221,7 @@
       ev.preventDefault();
       document.body.classList.remove("exs-drop");
       const file = ev.dataTransfer && ev.dataTransfer.files[0];
-      if (file) { handle = null; load(file); }
+      if (file) load(file);
     });
     DA.views.exploration(main, [B.project.key, "plan"]);
   };

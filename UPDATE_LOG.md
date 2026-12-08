@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.148
+# Journal de mise à jour — 0.60.149
+
+- **Version :** 0.60.148 → 0.60.149 (2026-12-08)
+- **Changements :**
+  1. **Exploration : le Gantt HTML se modifie et s'enregistre dans son Excel** (D-O-158, suite).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.149-excel-save`.
+- **Tests :** `tests/test_exploration_html.py` (classeur écrit par le fichier = export du serveur), suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.148
 
 - **Version :** 0.60.147 → 0.60.148 (2026-12-08)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** aucune migration.
 - **Champs [new] :** `0.60.148-gantt-blank`.
 - **Tests :** `tests/test_exploration_html.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.147
 

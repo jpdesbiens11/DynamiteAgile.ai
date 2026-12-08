@@ -65,25 +65,9 @@ def _buy(task):  # 0.60.142 (D-O-155): the four purchase columns
 # --------------------------------------------------------------------------
 # Export
 # --------------------------------------------------------------------------
-def _readme(project, start, people, assignees=None, settings=None):
-    sheet = xlsx.Sheet("Lisez-moi")
-    sheet.widths = {0: 26, 1: 90}
-    sheet.add(("Plan d'exploration — {} ({})".format(project["name"], project["key"]), xlsx.TITLE))
-    sheet.add("Exporté le", (dt.date.today(), xlsx.DATE))
-    sheet.add()
-    sheet.add(("Plan Start", xlsx.HEADER), (start, xlsx.DATE))
-    if settings:  # 0.60.139 (D-O-152): the rates of the HR Cost column
-        sheet.add(("Default Hourly Rate", xlsx.HEADER), "{:g} {}/h".format(settings["hourly_rate"], settings["currency"]))
-        for code, rate in sorted(settings.get("country_rates", {}).items()):
-            sheet.add(("Hourly Rate " + code, xlsx.HEADER), "{:g} {}/h ({})".format(rate, settings["currency"], countries.label(code)))
-        # 0.60.145 (D-O-158): the rest of the Synthèse settings, so that the workbook alone gives the whole plan (the
-        # stand-alone Gantt reads them; the import of the platform reads only Plan Start)
-        sheet.add(("Hours per Week", xlsx.HEADER), "{:g}".format(settings["hours_per_week"]))
-        sheet.add(("Schedule Contingency (%)", xlsx.HEADER), "{:g}".format(settings["contingency_pct"]))
-        sheet.add(("Cost Contingency (%)", xlsx.HEADER), "{:g}".format(settings["cost_contingency_pct"]))
-        sheet.add(("Currency", xlsx.HEADER), settings["currency"])
-    sheet.add()
-    rules = [
+def readme_rules():
+    """The rows « Colonne / règle » of the « Lisez-moi » sheet (also written by the stand-alone Gantt, 0.60.149)."""
+    return [
         ("Principe", "Une ligne = une task du plan. La feuille « Plan » est le plan complet : à l'import, les tasks "
                      "absentes du fichier sont retirées, les autres créées ou mises à jour (vérification sans "
                      "écriture d'abord)."),
@@ -127,6 +111,27 @@ def _readme(project, start, people, assignees=None, settings=None):
                              "AAAA-MM-JJ, status et owners tels que listés ici. Un CSV avec les mêmes "
                              "colonnes est aussi accepté."),
     ]
+
+
+def _readme(project, start, people, assignees=None, settings=None):
+    sheet = xlsx.Sheet("Lisez-moi")
+    sheet.widths = {0: 26, 1: 90}
+    sheet.add(("Plan d'exploration — {} ({})".format(project["name"], project["key"]), xlsx.TITLE))
+    sheet.add("Exporté le", (dt.date.today(), xlsx.DATE))
+    sheet.add()
+    sheet.add(("Plan Start", xlsx.HEADER), (start, xlsx.DATE))
+    if settings:  # 0.60.139 (D-O-152): the rates of the HR Cost column
+        sheet.add(("Default Hourly Rate", xlsx.HEADER), "{:g} {}/h".format(settings["hourly_rate"], settings["currency"]))
+        for code, rate in sorted(settings.get("country_rates", {}).items()):
+            sheet.add(("Hourly Rate " + code, xlsx.HEADER), "{:g} {}/h ({})".format(rate, settings["currency"], countries.label(code)))
+        # 0.60.145 (D-O-158): the rest of the Synthèse settings, so that the workbook alone gives the whole plan (the
+        # stand-alone Gantt reads them; the import of the platform reads only Plan Start)
+        sheet.add(("Hours per Week", xlsx.HEADER), "{:g}".format(settings["hours_per_week"]))
+        sheet.add(("Schedule Contingency (%)", xlsx.HEADER), "{:g}".format(settings["contingency_pct"]))
+        sheet.add(("Cost Contingency (%)", xlsx.HEADER), "{:g}".format(settings["cost_contingency_pct"]))
+        sheet.add(("Currency", xlsx.HEADER), settings["currency"])
+    sheet.add()
+    rules = readme_rules()
     sheet.add(("Colonne / règle", xlsx.HEADER), ("Explication", xlsx.HEADER))
     for name, text in rules:
         sheet.add(name, (text, xlsx.WRAP))

@@ -17,12 +17,14 @@ from pathlib import Path
 from core import space_i18n
 from core.files import RawFile
 
-from . import countries, critical, fields, nonhr, plan, transfer
+from . import countries, critical, fields, nonhr, plan, transfer, xlsx
 
 STATIC = Path(__file__).resolve().parent.parent.parent / "static"
 STYLES = ["css/app.css", "css/themes.css", "css/sketch.css", "css/agile.css", "css/exploration.css"]
 BEFORE = ["js/api.js", "js/tools/i18n.js", "js/tools/i18n_dom.js", "js/tools/choices.js", "js/exploration/standalone.js",
-          "js/exploration/standalone_xlsx.js", "js/exploration/standalone_plan.js", "js/exploration/standalone_build.js"]
+          "js/exploration/standalone_xlsx.js", "js/exploration/standalone_plan.js", "js/exploration/standalone_build.js",
+          "js/exploration/standalone_write.js", "js/exploration/standalone_sheets.js", "js/exploration/standalone_edit.js",
+          "js/exploration/standalone_save.js"]
 SKIP = {"/js/exploration/exploration_io.js"}  # the Import / Export screen (the export buttons are hidden by CSS)
 
 WORDS = {
@@ -42,7 +44,27 @@ WORDS = {
            "line": "Ligne", "close": "Fermer",
            # 0.60.148: the blank file -- no plan inside, a generic title until a workbook is opened
            "blankName": "Plan de projet (Gantt)",
-           "blankHint": "Aucun plan dans ce fichier : « Ouvrir un Excel… » ou déposez le classeur sur la page."},
+           "blankHint": "Aucun plan dans ce fichier : « Ouvrir un Excel… » ou déposez le classeur sur la page.",
+           # 0.60.149: the changes, saved into the Excel workbook
+           "dropChanges": "Des changements ne sont pas encore enregistrés dans l'Excel. Les abandonner et ouvrir ce classeur ?",
+           "saveExcel": "Enregistrer l'Excel…",
+           "saveExcelTip": "Choisir le fichier Excel où enregistrer le plan (une fois) : ensuite, chaque changement s'y enregistre tout seul",
+           "copied": "Copie de début de session enregistrée : #",
+           "copyAsk": "Première modification de la session : gardez d'abord une copie du classeur tel qu'il était à l'ouverture (session #).",
+           "copyBtn": "Enregistrer la copie…", "copyTip": "Une copie datée du classeur avant vos changements, à côté du fichier d'origine",
+           "copySkip": "Continuer sans copie", "copySkipTip": "Enregistrer directement dans le fichier d'origine",
+           "saved": "✓ Enregistré dans # à @", "saving": "Enregistrement…",
+           "linked": "Relié à # : chaque changement s'y enregistre",
+           "linkedTip": "Les changements faits ici remplacent le classeur Excel, dans la même structure, quelques instants après",
+           "downloaded": "✓ Excel téléchargé à @ (le navigateur ne peut pas écrire dans le fichier d'origine)",
+           "locked": "Le classeur est ouvert dans Excel (ou en lecture seule) : fermez-le, l'enregistrement reprend tout seul.",
+           "retry": "Réessayer", "permission": "Le navigateur demande la permission d'écrire dans le classeur.",
+           "allow": "Autoriser l'enregistrement",
+           "conflict": "Le classeur a changé ailleurs (Excel, un collègue) depuis sa lecture ici.",
+           "reloadTheirs": "↻ Prendre le fichier", "reloadTheirsTip": "Relire le classeur tel qu'il est maintenant (les changements faits ici sont perdus)",
+           "overwrite": "Écraser avec mes changements", "overwriteTip": "Remplacer le classeur par le plan affiché ici",
+           "failed": "Enregistrement impossible :",
+           "dirty": "● Changements non enregistrés : « Enregistrer l'Excel… »"},
     "en": {"asof": "As of", "by": "exported by", "badge": "Read only",
            "readonlyTip": "Copy of the plan: look, filter, zoom; changes are made in the plan's Excel workbook or in "
                           "DynamiteAgile.",
@@ -57,7 +79,26 @@ WORDS = {
            "loaded": "Plan read: # task(s).", "problems": "Rows left out or problems in the file:",
            "line": "Row", "close": "Close",
            "blankName": "Project plan (Gantt)",
-           "blankHint": "No plan in this file: « Open an Excel… » or drop the workbook on the page."},
+           "blankHint": "No plan in this file: « Open an Excel… » or drop the workbook on the page.",
+           "dropChanges": "Some changes are not saved into the Excel yet. Drop them and open this workbook?",
+           "saveExcel": "Save the Excel…",
+           "saveExcelTip": "Choose the Excel file to save the plan into (once): then each change is saved there by itself",
+           "copied": "Session start copy saved: #",
+           "copyAsk": "First change of the session: first keep a copy of the workbook as it was when opened (session #).",
+           "copyBtn": "Save the copy…", "copyTip": "A dated copy of the workbook before your changes, next to the original file",
+           "copySkip": "Go on without a copy", "copySkipTip": "Save straight into the original file",
+           "saved": "✓ Saved into # at @", "saving": "Saving…",
+           "linked": "Linked to #: each change is saved there",
+           "linkedTip": "Changes made here replace the Excel workbook, in the same structure, a few moments later",
+           "downloaded": "✓ Excel downloaded at @ (the browser cannot write into the original file)",
+           "locked": "The workbook is open in Excel (or read only): close it, saving goes on by itself.",
+           "retry": "Try again", "permission": "The browser asks for permission to write into the workbook.",
+           "allow": "Allow saving",
+           "conflict": "The workbook changed elsewhere (Excel, a colleague) since it was read here.",
+           "reloadTheirs": "↻ Take the file", "reloadTheirsTip": "Read the workbook as it is now (changes made here are lost)",
+           "overwrite": "Overwrite with my changes", "overwriteTip": "Replace the workbook by the plan shown here",
+           "failed": "Cannot save:",
+           "dirty": "● Unsaved changes: « Save the Excel… »"},
 }
 
 CSS = """
@@ -67,6 +108,11 @@ CSS = """
 /* 0.60.146: the bar is the platform's own top bar in the Carnet theme (white, pencil line, Baloo 2 logo) */
 .topbar.exs-bar { height: auto; min-height: 60px; flex-wrap: wrap; gap: .45rem 1.1rem; padding: .45rem 1.25rem; font-size: .9rem; }
 .exs-title { font-weight: 650; } .exs-meta { color: var(--text-muted, #5e6c84); }
+.exs-save { font-size: .8rem; padding: .1rem .55rem; border-radius: var(--r-hand, 999px); border: 1.5px solid currentColor;
+  white-space: nowrap; max-width: 34rem; overflow: hidden; text-overflow: ellipsis; }
+.exs-save.is-ok { color: var(--ok, #2d7a52); } .exs-save.is-busy { color: var(--muted, #5a6a79); }
+.exs-save.is-warn { color: var(--warn, #9a6512); white-space: normal; } .exs-save.is-bad { color: var(--danger, #b83a2e); white-space: normal; }
+.exs-save-group { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
 .exs-ro { border: 1.5px solid currentColor; border-radius: var(--r-hand, 999px); padding: .05rem .6rem; font-size: .78rem;
   color: var(--text-muted, #5e6c84); }
 .exs-langs { display: inline-flex; gap: 2px; }
@@ -146,7 +192,13 @@ def rules():
     return {"aliases": transfer.ALIASES, "statuses": plan.STATUSES, "status_aliases": plan.STATUS_ALIASES,
             "countries": {c: [fr, en, list(more)] for c, (fr, en, more) in countries.COUNTRIES.items()},
             "tags": countries.TAGS, "categories": {c: list(v) for c, v in nonhr.CATEGORIES.items()},
-            "category_lookup": dict(nonhr._LOOKUP), "skill_words": fields.SKILL_WORDS, "cost_sheets": list(nonhr.SHEET_NAMES)}
+            "category_lookup": dict(nonhr._LOOKUP), "skill_words": fields.SKILL_WORDS, "cost_sheets": list(nonhr.SHEET_NAMES),
+            # 0.60.149: what standalone_write.js needs to write the workbook exactly as « Exporter : Excel »
+            "xlsx": {"styles": xlsx.STYLES, "columns": [h for h, _k in transfer.COLUMNS],
+                     "readme_rules": [list(r) for r in transfer.readme_rules()], "status_labels": transfer.STATUS_LABELS,
+                     "cost_headers": list(nonhr.HEADERS), "max_weeks": transfer.MAX_WEEK_COLUMNS,
+                     "settings_ranges": {k: [lo, hi] for k, (_d, lo, hi) in critical.SETTINGS.items()},
+                     "currencies": list(critical.CURRENCIES)}}
 
 
 def plan_data(ctx):

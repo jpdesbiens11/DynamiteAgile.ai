@@ -40,6 +40,10 @@
       else if (key === "currency" && cur(value)) s.currency = cur(value);
     });
     if (rates) s.country_rates = rates;  // a file that gives the rates gives all of them
+    // 0.60.149: the plan's assignees listed under « Possible Owners » (a person with no task yet stays in the plan)
+    out.assignees = (table || []).filter((row) => /^assignee du plan/i.test(String(row[1] || "")))
+      .map((row) => ({ name: String(row[0] || "").split(/\s+/).filter(Boolean).join(" ").slice(0, 80),
+        country: (/·\s*([A-Z]{2})\s*$/.exec(String(row[1])) || [])[1] || "" })).filter((a) => a.name);
     return out;
   }
 
@@ -212,6 +216,9 @@
     });
     if (rows.length > 500) throw new Error("500 tasks au maximum (" + rows.length + " lues).");
     const report = [], tasks = [], seen = new Set(), owners = new Map();
+    (info.assignees || []).forEach((a) => {
+      if (!owners.has(p.norm(a.name))) owners.set(p.norm(a.name), { id: owners.size + 1, name: a.name, country: a.country, user_id: null });
+    });
     rows.forEach(([line, values]) => {
       const body = Object.assign({}, values);
       delete body.owner;

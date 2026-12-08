@@ -2,8 +2,8 @@
   "changes": [
     {
       "id": "C1",
-      "title": "Exploration : « HTML vierge », le lecteur de Gantt sans rien du Space",
-      "why": "À côté de « HTML », « HTML vierge » donne le lecteur de Gantt sans rien du Space : titre générique « Plan de projet (Gantt) » (ou « Project plan (Gantt) » en anglais), aucune task, aucune personne, aucun classeur, réglages par défaut ; l'en-tête invite à « Ouvrir un Excel… ». Le classeur ouvert donne ensuite son titre au fichier. Les images nommées par les styles (plan vide du thème Carnet) voyagent aussi dans le fichier. Aucune migration.",
+      "title": "Exploration : le Gantt HTML se modifie et s'enregistre dans son Excel",
+      "why": "Le fichier HTML du Gantt n'est plus en lecture seule : mode édition, dialogue d'une task, « + Task », ordre, Plan Start, réglages de la Synthèse et Assignees, comme dans la plateforme, sans serveur. Chaque changement passe par les mêmes contrôles qu'un import (une valeur refusée l'est avec le même message). Le classeur est remplacé au complet par la structure de « Exporter : Excel » (Plan avec ses formules, Costs, Lisez-moi), changements compris. Enregistrement automatique dans le fichier Excel d'origine (Chrome, Edge) ; un classeur ouvert dans Excel attend et reprend tout seul ; un fichier changé ailleurs n'est jamais écrasé sans demander. Avant le premier changement d'une session, une copie du classeur tel qu'il était à l'ouverture est gardée : « <nom>_session_AAAA-MM-JJ_HHhMM.xlsx ». Ailleurs, « Enregistrer l'Excel… » télécharge le classeur. Aucune migration.",
       "files": [
         "CLAUDE.md",
         "UPDATE_CHANGES.json",
@@ -11,8 +11,9 @@
         "core/__init__.py",
         "docs/DECISIONS.md",
         "docs/ETAT_PROJET.md",
-        "docs/releases/0.60.148.json",
+        "docs/releases/0.60.149.json",
         "modules/exploration/standalone.py",
+        "modules/exploration/transfer.py",
         "site/en/guide.html",
         "site/en/home.html",
         "site/en/index.html",
@@ -26,12 +27,13 @@
         "site/modules.html",
         "site/versions.html",
         "static/apps/vitrine/index.html",
-        "static/i18n/en_3.json",
-        "static/i18n/en_4.json",
-        "static/i18n/en_5.json",
-        "static/i18n/en_6.json",
-        "static/js/exploration/exploration.js",
         "static/js/exploration/standalone.js",
+        "static/js/exploration/standalone_build.js",
+        "static/js/exploration/standalone_edit.js",
+        "static/js/exploration/standalone_save.js",
+        "static/js/exploration/standalone_sheets.js",
+        "static/js/exploration/standalone_write.js",
+        "tests/js/standalone_write_run.js",
         "tests/test_exploration_html.py",
         "tests/test_open_v060.py"
       ]
