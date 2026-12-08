@@ -173,6 +173,7 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.148** (2026-12-08) : **« HTML vierge »** à côté de « HTML » (`?blank=1`) : le lecteur de Gantt sans rien du Space (titre générique, aucun plan, aucune personne, aucun classeur) ; images des styles dans le fichier.
 - **0.60.147** (2026-12-08) : le Gantt HTML prend le **titre du classeur ouvert** (titre de « Lisez-moi », sinon le nom du fichier), jamais celui du plan d'origine.
 - **0.60.146** (2026-12-08) : le Gantt HTML au **thème Carnet** de la plateforme (barre du haut, logo Baloo 2 et marque dans le fichier, surligneur d'Exploration).
 - **0.60.145** (2026-12-08) : Exploration — **le Gantt HTML lit le classeur Excel du plan** (D-O-158,

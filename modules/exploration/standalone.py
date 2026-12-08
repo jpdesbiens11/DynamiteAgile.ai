@@ -17,7 +17,7 @@ from pathlib import Path
 from core import space_i18n
 from core.files import RawFile
 
-from . import countries, fields, nonhr, plan, transfer
+from . import countries, critical, fields, nonhr, plan, transfer
 
 STATIC = Path(__file__).resolve().parent.parent.parent / "static"
 STYLES = ["css/app.css", "css/themes.css", "css/sketch.css", "css/agile.css", "css/exploration.css"]
@@ -39,7 +39,10 @@ WORDS = {
            "saveHtml": "Enregistrer ce HTML", "saveTip": "Un nouveau fichier .html qui contient le plan affiché et son classeur "
                                                       "Excel : un seul fichier à partager",
            "loaded": "Plan lu : # task(s).", "problems": "Lignes laissées de côté ou problèmes du fichier :",
-           "line": "Ligne", "close": "Fermer"},
+           "line": "Ligne", "close": "Fermer",
+           # 0.60.148: the blank file -- no plan inside, a generic title until a workbook is opened
+           "blankName": "Plan de projet (Gantt)",
+           "blankHint": "Aucun plan dans ce fichier : « Ouvrir un Excel… » ou déposez le classeur sur la page."},
     "en": {"asof": "As of", "by": "exported by", "badge": "Read only",
            "readonlyTip": "Copy of the plan: look, filter, zoom; changes are made in the plan's Excel workbook or in "
                           "DynamiteAgile.",
@@ -52,7 +55,9 @@ WORDS = {
            "saveHtml": "Save this HTML", "saveTip": "A new .html file holding the plan shown and its Excel workbook: "
                                                   "one file to share",
            "loaded": "Plan read: # task(s).", "problems": "Rows left out or problems in the file:",
-           "line": "Row", "close": "Close"},
+           "line": "Row", "close": "Close",
+           "blankName": "Project plan (Gantt)",
+           "blankHint": "No plan in this file: « Open an Excel… » or drop the workbook on the page."},
 }
 
 CSS = """
@@ -152,8 +157,19 @@ def plan_data(ctx):
     return data
 
 
-def build(ctx, project, project_id, lang):
+def blank_data(ctx):
+    """0.60.148: the plan of the blank file -- no task, no person, no Space's settings: only the platform's defaults,
+    so that nothing of the Space it was made from travels in it. The workbook opened later brings everything."""
     data = plan_data(ctx)
+    start = dt.date.today() - dt.timedelta(days=dt.date.today().weekday())
+    settings = critical.read_settings(ctx.conn, None)
+    data.update(start_date=start.isoformat(), tasks=[], members=[], assignees=[], settings=settings,
+                summary=critical.summary([], start, settings))
+    return data
+
+
+def build(ctx, project, project_id, lang, blank=False):
+    data = blank_data(ctx) if blank else plan_data(ctx)
     today = dt.date.today().isoformat()
     assets = {}
     for path in sorted((STATIC / "img" / "flags").glob("*.svg")):
@@ -167,18 +183,23 @@ def build(ctx, project, project_id, lang):
     assets["/img/competencies.svg"] = ""  # the sprite is in the page: <use href="#k-…">
     scripts = [(rel, _read(rel)) for rel in _scripts()]
     corpus = "\n".join(text for rel, text in scripts if "/exploration/" in rel) + "\n" + json.dumps(data, ensure_ascii=False)
-    bundle = {"project": {"id": project_id, "key": project["key"], "name": project["name"]}, "plan": data,
-              "lang": lang, "exported_on": today, "exported_by": ctx.user["display_name"] or "",
+    shown = {"id": project_id, "key": project["key"], "name": project["name"]}
+    if blank:  # nothing of the Space: a neutral key (the route of the screen, never shown) and a generic title
+        shown = {"id": 0, "key": "GANTT", "name": WORDS[lang]["blankName"], "label": ""}
+    bundle = {"project": shown, "plan": data, "blank": blank,
+              "lang": lang, "exported_on": today, "exported_by": "" if blank else ctx.user["display_name"] or "",
               "words": WORDS, "assets": assets, "dictionary": dictionary(ctx.conn, project_id, corpus),
               "rules": rules(),  # 0.60.145 (D-O-158): the word lists of the import, for the Excel viewer
-              "excel": base64.b64encode(transfer.export_xlsx(ctx.conn, project)).decode("ascii"),
-              "excel_name": "{}_exploration_{}.xlsx".format(project["key"], today), "source": None}
+              "excel": None if blank else base64.b64encode(transfer.export_xlsx(ctx.conn, project)).decode("ascii"),
+              "excel_name": None if blank else "{}_exploration_{}.xlsx".format(project["key"], today), "source": None}
     styles = "\n".join(_read(rel) for rel in STYLES)
     font = _data_uri("fonts/baloo2-logo.woff2", "font/woff2")  # the logo's font (D-O-040), inside the file
     styles = styles.replace('url("/fonts/baloo2-logo.woff2")', 'url("{}")'.format(font) if font else "local(x)")
+    # 0.60.148: every picture the styles name (e.g. the Carnet's empty plan) travels in the file too
+    styles = re.sub(r'url\("(/img/[^"]+\.svg)"\)', lambda m: 'url("{}")'.format(_data_uri(m.group(1)[1:]) or "data:,"), styles)
     styles = re.sub(r"@font-face\s*\{[^}]*url\(\"/[^}]*\}", "", styles).replace("</", "<\\/") + CSS
     sprite = _read("img/competencies.svg")
-    title = "{} · {} — Gantt ({})".format(project["key"], project["name"], today)
+    title = (WORDS[lang]["blankName"] if blank else "{} · {} — Gantt ({})".format(project["key"], project["name"], today))
     parts = [
         "<!DOCTYPE html>",
         '<html lang="{}" data-theme="atlassian" data-sketch="carnet" data-module="exploration">'.format("en" if lang == "en" else "fr"),
@@ -203,6 +224,7 @@ def api_export_html(ctx):
     project_id, _role = plan.access(ctx)
     project = ctx.conn.execute("SELECT id, key, name FROM projects WHERE id = ?", (project_id,)).fetchone()
     lang = "en" if (ctx.query or {}).get("lang") == "en" else "fr"
-    data = build(ctx, project, project_id, lang)
-    name = "{}_gantt_{}.html".format(project["key"], dt.date.today().isoformat())
+    blank = (ctx.query or {}).get("blank") == "1"  # 0.60.148: the blank viewer, nothing of this Space inside
+    data = build(ctx, project, project_id, lang, blank)
+    name = ("Gantt_{}.html" if blank else project["key"] + "_gantt_{}.html").format(dt.date.today().isoformat())
     return RawFile(data, name, "text/html; charset=utf-8")

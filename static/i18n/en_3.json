@@ -613,6 +613,7 @@
 "Gérer les topics et les tests": "Manage topics and tests",
 "HC-SR04 (× 3 au montage)": "HC-SR04 (× 3 in the assembly)",
 "HC-SR04 × 3, diviseurs de tension de l'écho": "HC-SR04 × 3, echo voltage dividers",
+"HTML vierge": "Blank HTML",
 "HTTP clair": "Plain HTTP",
 "HTTP sans TLS : les échanges sont lisibles sur le réseau. Acceptable seulement en développement ou sur 127.0.0.1.": "HTTP without TLS: exchanges are readable on the network. Acceptable only in development or on 127.0.0.1.",
 "Habituellement 1,67 pour une CC, 1,33 pour une SC": "Usually 1.67 for a CC, 1.33 for an SC",
@@ -1213,6 +1214,7 @@
 "Le joint de l'enclosure fait partie de P-21": "The enclosure gasket belongs to P-21",
 "Le joint du boîtier fait partie de P-21": "The enclosure gasket belongs to P-21",
 "Le journal d'audit n'est jamais repris : les lignes écrites depuis le point sont gardées.": "The audit log is never restored: lines written since the point are kept.",
+"Le lecteur de Gantt vide, au titre générique, sans rien de ce Space : on y ouvre n'importe quel classeur Excel de plan (« Ouvrir un Excel… »)": "The empty Gantt viewer, with a generic title and nothing of this Space: open any Excel workbook of a plan in it (« Open an Excel… »)",
 "Le lien entre l'analyse fonctionnelle et l'analyse de la valeur.": "The link between functional analysis and value analysis.",
 "Le livrable porte sa référence ; la page de décision dans Dynamite la cite.": "The deliverable carries its reference; the decision page in Dynamite cites it.",
 "Le livre": "The book",
@@ -1467,7 +1469,5 @@
 "Les quatre parties": "The four parts",
 "Les quatre parties, dans l'ordre des onglets.": "The four parts, in the order of the tabs.",
 "Les requirements de ": "The requirements of ",
-"Les requirements dérivés des sous-systèmes, chacun relié à son essai.": "The requirements derived from the subsystems, each linked to its test.",
-"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui ": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which ",
-"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui <conséquence> ». Probabilité × impact de 1 à 5, une stratégie, une action, un responsable, puis le risque résiduel. Les risques techniques se détaillent ensuite dans le DFMEA, fonction par fonction.": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which <consequence>”. Probability × impact from 1 to 5, a strategy, an action, an owner, then the residual risk. Technical risks are then detailed in the DFMEA, function by function."
+"Les requirements dérivés des sous-systèmes, chacun relié à son essai.": "The requirements derived from the subsystems, each linked to its test."
 }

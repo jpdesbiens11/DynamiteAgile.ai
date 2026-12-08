@@ -2,8 +2,8 @@
   "changes": [
     {
       "id": "C1",
-      "title": "Exploration : le Gantt HTML prend le titre du classeur ouvert",
-      "why": "Un classeur Excel ouvert dans le fichier HTML du Gantt donne son titre à la barre du haut, à l'en-tête « Exploration — … » et à l'onglet du navigateur : le titre de sa feuille « Lisez-moi » (« Plan d'exploration — <nom> (<CLÉ>) »), sinon le nom du fichier (sans « .xlsx » ni « (n) »). Avant, le titre restait celui du plan d'origine du fichier (ex. le Rover). « Enregistrer ce HTML » garde le nouveau titre. Aucune migration.",
+      "title": "Exploration : « HTML vierge », le lecteur de Gantt sans rien du Space",
+      "why": "À côté de « HTML », « HTML vierge » donne le lecteur de Gantt sans rien du Space : titre générique « Plan de projet (Gantt) » (ou « Project plan (Gantt) » en anglais), aucune task, aucune personne, aucun classeur, réglages par défaut ; l'en-tête invite à « Ouvrir un Excel… ». Le classeur ouvert donne ensuite son titre au fichier. Les images nommées par les styles (plan vide du thème Carnet) voyagent aussi dans le fichier. Aucune migration.",
       "files": [
         "CLAUDE.md",
         "UPDATE_CHANGES.json",
@@ -11,7 +11,8 @@
         "core/__init__.py",
         "docs/DECISIONS.md",
         "docs/ETAT_PROJET.md",
-        "docs/releases/0.60.147.json",
+        "docs/releases/0.60.148.json",
+        "modules/exploration/standalone.py",
         "site/en/guide.html",
         "site/en/home.html",
         "site/en/index.html",
@@ -25,8 +26,12 @@
         "site/modules.html",
         "site/versions.html",
         "static/apps/vitrine/index.html",
+        "static/i18n/en_3.json",
+        "static/i18n/en_4.json",
+        "static/i18n/en_5.json",
+        "static/i18n/en_6.json",
+        "static/js/exploration/exploration.js",
         "static/js/exploration/standalone.js",
-        "static/js/exploration/standalone_build.js",
         "tests/test_exploration_html.py",
         "tests/test_open_v060.py"
       ]

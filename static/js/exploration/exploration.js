@@ -171,7 +171,10 @@
           EX.pdfButton(ctx, st, () => ({ edit: editMode, mine })),  // 0.60.143 (D-O-156): right of Excel
           el("a", { class: "btn btn-small", href: base(ctx) + "/export.html?lang=" + ((DA.lang && DA.lang()) === "en" ? "en" : "fr"),
             download: "", "data-new": "0.60.144-gantt-html", title: "Le Gantt interactif en un seul fichier .html, en lecture seule : "
-              + "à envoyer par courriel ou Teams, il s'ouvre dans un navigateur, sans compte ni serveur" }, "HTML")),  // D-O-157
+              + "à envoyer par courriel ou Teams, il s'ouvre dans un navigateur, sans compte ni serveur" }, "HTML"),  // D-O-157
+          el("a", { class: "btn btn-small", href: base(ctx) + "/export.html?blank=1&lang=" + ((DA.lang && DA.lang()) === "en" ? "en" : "fr"),
+            download: "", "data-new": "0.60.148-gantt-blank", title: "Le lecteur de Gantt vide, au titre générique, sans rien de ce Space : "
+              + "on y ouvre n'importe quel classeur Excel de plan (« Ouvrir un Excel… »)" }, "HTML vierge")),
         data.can_admin ? el("a", { class: "btn ex-not-full", href: "#/exploration/" + ctx.key + "/transfer" }, "Importer…") : null,
         data.can_admin ? el("button", { type: "button", class: "btn btn-primary", onclick: () => taskDialog(ctx, null, reload) },
           "+ Task") : null));

@@ -78,6 +78,7 @@ class HtmlApiTest(unittest.TestCase):
         self.assertIn('id="k-', page)  # the competency sprite is in the page
         self.assertIn('data-sketch="carnet" data-module="exploration"', page)  # 0.60.146: the Carnet theme
         self.assertIn("data:font/woff2;base64,", page)  # the logo font travels in the file
+        self.assertNotIn('url("/img/', page)  # 0.60.148: the pictures of the styles too (Carnet's empty plan)
         b = bundle(page)
         self.assertEqual(b["project"]["key"], "HTM")
         self.assertTrue({"A", "B"} <= {t["code"] for t in b["plan"]["tasks"]})
@@ -121,6 +122,28 @@ class HtmlApiTest(unittest.TestCase):
         names = standalone._scripts()
         self.assertEqual(names[-1], "js/exploration/exploration.js")
         self.assertLess(names.index("js/exploration/standalone.js"), names.index("js/exploration/plan_tools.js"))
+
+    def test_06_blank_file_holds_nothing_of_the_space(self):
+        """0.60.148: « HTML vierge » -- a generic title, no task, no person, no workbook, no Space name or key."""
+        status, headers, data = self.html(query="?blank=1")
+        self.assertEqual(status, 200)
+        self.assertIn("Gantt_", headers.get("Content-Disposition", ""))
+        self.assertNotIn("HTM", headers.get("Content-Disposition", ""))
+        page = data.decode("utf-8")
+        text = json.dumps(bundle(page), ensure_ascii=False)
+        for private in ("Essai <HTML>", '"HTM"', "Concept </script>", '"Prototype"', "Administrateur"):
+            self.assertNotIn(private, text)
+        self.assertIn("<title>Plan de projet (Gantt)</title>", page)
+        b = bundle(page)
+        self.assertTrue(b["blank"])
+        self.assertEqual(b["project"], {"id": 0, "key": "GANTT", "name": "Plan de projet (Gantt)", "label": ""})
+        self.assertEqual((b["plan"]["tasks"], b["plan"]["members"], b["plan"]["assignees"]), ([], [], []))
+        self.assertIsNone(b["excel"])
+        self.assertEqual(b["plan"]["summary"]["hours"], 0)
+        self.assertEqual(bundle(self.html(query="?blank=1&lang=en")[2].decode("utf-8"))["project"]["name"],
+                         "Project plan (Gantt)")
+        js = (BASE_DIR / "static/js/exploration/exploration.js").read_text(encoding="utf-8")
+        self.assertIn("0.60.148-gantt-blank", js)
 
 
 if __name__ == "__main__":

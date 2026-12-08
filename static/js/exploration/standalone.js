@@ -136,7 +136,7 @@
         catch (e) { /* private window */ } DA.setLanguage(value); } }, label);
     const btn = (label, title, onclick, extra) => el("button", Object.assign({ type: "button", class: "btn btn-small exs-btn", title, onclick }, extra || {}), label);
     const source = B.source ? w.source + " " + B.source.name + " · " + w.read + " " + B.source.read_on
-      : w.asof + " " + B.exported_on + " · " + w.by + " " + B.exported_by;
+      : B.blank ? w.blankHint : w.asof + " " + B.exported_on + " · " + w.by + " " + B.exported_by;
     // 0.60.146: the platform's top bar and logo (app.js), in the Carnet theme of the file
     return el("header", { class: "topbar exs-bar", "data-no-i18n": "" },
       el("span", { class: "da-logo" }, el("img", { class: "brand-mark", src: DA.assetUrl("/favicon.svg"), alt: "" }),
@@ -164,7 +164,16 @@
         report.rows.map((r) => el("li", null, w.line + " " + r.line + (r.code ? " (" + r.code + ")" : "") + " : " + r.detail))));
   }
 
+  /* 0.60.148: the blank file (« HTML vierge ») has a generic title, in the language shown, until a workbook is opened */
+  const blankTitle = () => {
+    if (!B.blank || B.source) return false;
+    B.project.name = DA.session.projects[0].name = words().blankName;
+    document.title = B.project.name;
+    return true;
+  };
+
   function paint() {
+    blankTitle();
     const top = document.getElementById("exs-top");
     clear(top);
     top.append(bar(), notice() || "");
@@ -175,7 +184,10 @@
     const main = document.getElementById("main");
     let lang = B.lang;
     try { lang = localStorage.getItem("da.standalone.lang") || lang; } catch (e) { /* private window */ }
-    window.addEventListener("da:language", paint);
+    window.addEventListener("da:language", () => {
+      paint();
+      if (B.blank && !B.source) DA.views.exploration(main, [B.project.key, "plan"]);  // the heading in the new language
+    });
     DA.setLanguage(lang === "en" ? "en" : "fr");
     paint();
     document.addEventListener("dragover", (ev) => { ev.preventDefault(); document.body.classList.add("exs-drop"); });

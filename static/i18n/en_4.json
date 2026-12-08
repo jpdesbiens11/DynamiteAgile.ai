@@ -1,4 +1,6 @@
 {
+"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui ": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which ",
+"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui <conséquence> ». Probabilité × impact de 1 à 5, une stratégie, une action, un responsable, puis le risque résiduel. Les risques techniques se détaillent ensuite dans le DFMEA, fonction par fonction.": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which <consequence>”. Probability × impact from 1 to 5, a strategy, an action, an owner, then the residual risk. Technical risks are then detailed in the DFMEA, function by function.",
 "Les risques projet cochés « À détailler dans le DFMEA »": "The project risks checked “To detail in the DFMEA”",
 "Les règles d'une exigence bien écrite (nécessaire, non ambiguë, vérifiable), avec des exemples.": "The rules of a well-written requirement (necessary, unambiguous, verifiable), with examples.",
 "Les règles de conception de SpaceX et Tesla": "The design rules of SpaceX and Tesla",
@@ -1467,7 +1469,5 @@
 "Question déjà enregistrée.": "Question already recorded.",
 "Question trop vague (« améliorer le produit ») : la reformuler.": "Question too vague (“improve the product”): rephrase it.",
 "Question à laquelle il répond": "Question it answers",
-"Questionner et supprimer": "Question and delete",
-"Questions / réponses client": "Customer Q&A",
-"Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)"
+"Questionner et supprimer": "Question and delete"
 }

@@ -1,12 +1,21 @@
-# Journal de mise à jour — 0.60.147
+# Journal de mise à jour — 0.60.148
+
+- **Version :** 0.60.147 → 0.60.148 (2026-12-08)
+- **Changements :**
+  1. **Exploration : « HTML vierge », le lecteur de Gantt sans rien du Space** (D-O-158, suite).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.148-gantt-blank`.
+- **Tests :** `tests/test_exploration_html.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.147
 
 - **Version :** 0.60.146 → 0.60.147 (2026-12-08)
 - **Changements :**
   1. **Exploration : le Gantt HTML prend le titre du classeur ouvert** (D-O-158, suite).
 - **Base de données :** aucune migration.
 - **Tests :** `tests/test_exploration_html.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.146
 
