@@ -173,6 +173,18 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.150** (2026-12-08) : Exploration — **ITB de subvention et bilan par partenaire** (D-O-159, `modules/exploration/itb.py`, `static/js/exploration/plan_itb.js`, migration exploration 10) : ITB en US$ → CAN$, un % par pays partenaire, balance = ITB converti − coût avec réserve (rouge si négative) ; Synthèse sur deux colonnes ; PDF, Excel et fichier HTML.
+- **0.60.149** (2026-12-08) : le Gantt HTML **se modifie et s'enregistre dans son Excel** (`standalone_edit.js`, `standalone_sheets.js`, `standalone_write.js`, `standalone_save.js`) : le classeur au complet dans la structure de l'export, enregistrement automatique (Chrome, Edge), verrou d'Excel et conflit gérés, copie `<nom>_session_AAAA-MM-JJ_HHhMM.xlsx` avant le premier changement de la session.
+- **0.60.148** (2026-12-08) : **« HTML vierge »** à côté de « HTML » (`?blank=1`) : le lecteur de Gantt sans rien du Space (titre générique, aucun plan, aucune personne, aucun classeur) ; images des styles dans le fichier.
+- **0.60.147** (2026-12-08) : le Gantt HTML prend le **titre du classeur ouvert** (titre de « Lisez-moi », sinon le nom du fichier), jamais celui du plan d'origine.
+- **0.60.146** (2026-12-08) : le Gantt HTML au **thème Carnet** de la plateforme (barre du haut, logo Baloo 2 et marque dans le fichier, surligneur d'Exploration).
+- **0.60.145** (2026-12-08) : Exploration — **le Gantt HTML lit le classeur Excel du plan** (D-O-158,
+  `static/js/exploration/standalone_xlsx.js`, `standalone_plan.js`, `standalone_build.js`) : « Ouvrir un Excel… » ou déposer, calcul du plan dans le
+  navigateur (parité testée avec le serveur dans Node), « ↻ Recharger », « Excel », « Enregistrer ce HTML » (un seul fichier) ; Lisez-moi avec tous les réglages.
+- **0.60.144** (2026-12-08) : Exploration — **« HTML » : le Gantt en un seul fichier autonome** (D-O-157,
+  `modules/exploration/standalone.py`, `static/js/exploration/standalone.js`) : l'écran du plan en lecture seule (zoom, filtres, phases,
+  Synthèse, détail, FR | EN) à envoyer à qui n'a pas de compte ; s'ouvre dans un navigateur sans serveur ni réseau ; `GET …/export.html`,
+  inscrit au registre (`core/stamp.KINDS` + html).
 - **0.60.143** (2026-12-07) : Exploration — **« Exporter : Excel · PDF »** (D-O-156, `modules/exploration/gantt_pdf.py`,
   `gantt_pdf_draw.py`, `pdf_synthesis.py`, `pdf_shapes.py`, `static/js/exploration/plan_pdf.js`) : le plan en PDF Tabloïd paysage pour
   un client, l'allure de l'écran (Synthèse facultative, Gantt avec colonnes, phases, barres, achats, chemin critique, légende, drapeaux

@@ -16,10 +16,12 @@
   function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private window */ } }
   const list = (value) => String(value || "").split(/\s*,\s*/).filter(Boolean);
 
+  /* 0.60.144 (D-O-157): the stand-alone Gantt file (standalone.js) carries its pictures in itself */
+  const asset = (path) => (DA.assetUrl ? DA.assetUrl(path) : path);
   /* Flag of a country (local SVG: Windows draws emoji flags as two letters). */
   function flag(code, name) {
     if (!code) return el("span", { class: "ex-flag ex-flag-none", "aria-hidden": "true" });
-    return el("img", { class: "ex-flag", src: "/img/flags/" + code + ".svg", alt: code, title: name || code, width: 21, height: 14 });
+    return el("img", { class: "ex-flag", src: asset("/img/flags/" + code + ".svg"), alt: code, title: name || code, width: 21, height: 14 });
   }
   const countryName = (data, code) => ((data.countries || []).find((c) => c.code === code) || {}).fr || code;
   function flags(data, value) {
@@ -29,7 +31,7 @@
   }
 
   /* Skills: a competency of the Diamond catalogue shows its icon (sprite of the grid), another word shows as typed. */
-  const sprite = () => (document.documentElement.hasAttribute("data-term") ? "/img/competencies-term.svg" : "/img/competencies.svg");
+  const sprite = () => asset(document.documentElement.hasAttribute("data-term") ? "/img/competencies-term.svg" : "/img/competencies.svg");
   function skillIcon(icon) {
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "ex-skill-icon");

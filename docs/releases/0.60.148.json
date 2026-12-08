@@ -1,0 +1,46 @@
+{
+  "version": "0.60.148",
+  "date": "2026-12-08",
+  "summary": {
+    "fr": "Exploration : « HTML vierge », le lecteur de Gantt sans rien du Space, au titre générique.",
+    "en": "Exploration: « Blank HTML », the Gantt viewer with nothing of the Space and a generic title."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Exploration : « HTML vierge », le lecteur de Gantt sans rien du Space",
+      "why": "À côté de « HTML », « HTML vierge » donne le lecteur de Gantt sans rien du Space : titre générique « Plan de projet (Gantt) » (ou « Project plan (Gantt) » en anglais), aucune task, aucune personne, aucun classeur, réglages par défaut ; l'en-tête invite à « Ouvrir un Excel… ». Le classeur ouvert donne ensuite son titre au fichier. Les images nommées par les styles (plan vide du thème Carnet) voyagent aussi dans le fichier. Aucune migration.",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.148.json",
+        "modules/exploration/standalone.py",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "static/i18n/en_3.json",
+        "static/i18n/en_4.json",
+        "static/i18n/en_5.json",
+        "static/i18n/en_6.json",
+        "static/js/exploration/exploration.js",
+        "static/js/exploration/standalone.js",
+        "tests/test_exploration_html.py",
+        "tests/test_open_v060.py"
+      ]
+    }
+  ]
+}

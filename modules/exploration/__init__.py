@@ -7,7 +7,7 @@ up by the owners. Deliberately not linked to Agile tickets.
 """
 from .dashboard import dashboard  # noqa: F401  (core lot v0.10 hook)
 from .search import search, change_link  # noqa: F401  (core lot v0.7 hook)
-from . import countries, gantt_pdf, people, plan, transfer
+from . import countries, gantt_pdf, people, plan, standalone, transfer
 
 SCHEMA = ""  # tables come from MIGRATIONS
 
@@ -104,6 +104,13 @@ MIGRATIONS = [
         ALTER TABLE exploration_tasks ADD COLUMN lead_weeks REAL;
         ALTER TABLE exploration_tasks ADD COLUMN receipt_weeks REAL;
     """),
+    (10, """
+        -- 0.60.150 (D-O-159): ITB subsidy in US$, the rate of 1 US$ in the plan's currency, the share of each partner
+        -- country {"CA": 60, "CH": 40} (percent).
+        ALTER TABLE exploration_plans ADD COLUMN itb_usd REAL NOT NULL DEFAULT 0;
+        ALTER TABLE exploration_plans ADD COLUMN usd_rate REAL NOT NULL DEFAULT 1.38;
+        ALTER TABLE exploration_plans ADD COLUMN itb_split TEXT NOT NULL DEFAULT '{}';
+    """),
 ]
 
 
@@ -144,5 +151,6 @@ ROUTES = [
     ("GET", P + r"/export\.xlsx", transfer.api_export_xlsx, "user"),
     ("GET", P + r"/export\.csv", transfer.api_export_csv, "user"),
     ("GET", P + r"/export\.pdf", gantt_pdf.api_export_pdf, "user"),  # 0.60.143 (D-O-156): the plan as a PDF (Tabloid)
+    ("GET", P + r"/export\.html", standalone.api_export_html, "user"),  # 0.60.144 (D-O-157): the Gantt in one HTML file
     ("POST", P + r"/import", transfer.api_import, "user"),
 ]

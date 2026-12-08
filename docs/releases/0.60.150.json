@@ -1,0 +1,46 @@
+{
+  "version": "0.60.150",
+  "date": "2026-12-08",
+  "summary": {
+    "fr": "Exploration : ITB de subvention (US$ → CAN$, un % par partenaire) et bilan de chaque partenaire dans la Synthèse.",
+    "en": "Exploration: ITB subsidy (US$ → CAN$, one % per partner) and the balance of each partner in the Summary."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Exploration : ITB de subvention et bilan de chaque partenaire dans la Synthèse",
+      "why": "La Synthèse du plan porte l'ITB de subvention : montant en US$ (sa devise source), taux 1 US$ = x CAN$, et un pourcentage différent pour chaque pays partenaire (ex. CA 65 %, CH 35 % ; 100 % en tout au plus). Bilan par partenaire : ITB en US$ puis converti en CAN$, coût RH, non-RH, réserve (contingence coût), coût avec réserve, balance = ITB converti − coût avec réserve, en rouge quand elle est négative (« à payer ou subventionner hors ITB ») ; ITB non réparti et total du programme. Synthèse réagencée sur deux colonnes : Programme | Calendrier, puis l'ITB, puis RH | non-RH, le détail par pays replié ; réglages en deux encadrés. Le PDF client, l'Excel (« Lisez-moi ») et le fichier HTML portent l'ITB. Migration exploration 10 (additive).",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "core/modules.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.150.json",
+        "modules/exploration/__init__.py",
+        "modules/exploration/critical.py",
+        "modules/exploration/itb.py",
+        "modules/exploration/pdf_synthesis.py",
+        "modules/exploration/standalone.py",
+        "modules/exploration/transfer.py",
+        "static/css/exploration.css",
+        "static/i18n/en_1.json",
+        "static/i18n/en_2.json",
+        "static/i18n/en_3.json",
+        "static/i18n/en_4.json",
+        "static/i18n/en_5.json",
+        "static/i18n/en_6.json",
+        "static/js/exploration/plan_itb.js",
+        "static/js/exploration/plan_summary.js",
+        "static/js/exploration/standalone_build.js",
+        "static/js/exploration/standalone_edit.js",
+        "static/js/exploration/standalone_sheets.js",
+        "tests/test_exploration_html.py",
+        "tests/test_exploration_itb.py",
+        "tests/test_open_v060.py"
+      ]
+    }
+  ]
+}

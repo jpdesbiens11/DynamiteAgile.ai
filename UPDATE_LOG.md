@@ -1,4 +1,67 @@
-# Journal de mise à jour — 0.60.143
+# Journal de mise à jour — 0.60.150
+
+- **Version :** 0.60.149 → 0.60.150 (2026-12-08)
+- **Changements :**
+  1. **Exploration : ITB de subvention et bilan de chaque partenaire dans la Synthèse** (D-O-159).
+- **Base de données :** migration exploration 10 (`exploration_plans.itb_usd`, `usd_rate`, `itb_split`), additive.
+- **Champs [new] :** `0.60.150-itb`, `0.60.150-itb-bilan`.
+- **Tests :** `tests/test_exploration_itb.py`, `tests/test_exploration_html.py` (ITB : fichier HTML = serveur), suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.149
+
+- **Version :** 0.60.148 → 0.60.149 (2026-12-08)
+- **Changements :**
+  1. **Exploration : le Gantt HTML se modifie et s'enregistre dans son Excel** (D-O-158, suite).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.149-excel-save`.
+- **Tests :** `tests/test_exploration_html.py` (classeur écrit par le fichier = export du serveur), suite complète.
+
+### Journal de mise à jour — 0.60.148
+
+- **Version :** 0.60.147 → 0.60.148 (2026-12-08)
+- **Changements :**
+  1. **Exploration : « HTML vierge », le lecteur de Gantt sans rien du Space** (D-O-158, suite).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.148-gantt-blank`.
+- **Tests :** `tests/test_exploration_html.py`, suite complète.
+
+### Journal de mise à jour — 0.60.147
+
+- **Version :** 0.60.146 → 0.60.147 (2026-12-08)
+- **Changements :**
+  1. **Exploration : le Gantt HTML prend le titre du classeur ouvert** (D-O-158, suite).
+- **Base de données :** aucune migration.
+- **Tests :** `tests/test_exploration_html.py`, suite complète.
+
+### Journal de mise à jour — 0.60.146
+
+- **Version :** 0.60.145 → 0.60.146 (2026-12-08)
+- **Changements :**
+  1. **Exploration : le Gantt HTML au thème Carnet de la plateforme** (D-O-157, suite).
+- **Base de données :** aucune migration.
+- **Tests :** `tests/test_exploration_html.py`, suite complète.
+
+### Journal de mise à jour — 0.60.145
+
+- **Version :** 0.60.144 → 0.60.145 (2026-12-08)
+- **Changements :**
+  1. **Exploration : le Gantt HTML devient le lecteur du classeur Excel du plan** (D-O-158).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.145-excel-viewer`.
+- **Tests :** `tests/test_exploration_html.py` (parité Node / serveur), suite complète.
+
+### Journal de mise à jour — 0.60.144
+
+- **Version :** 0.60.143 → 0.60.144 (2026-12-08)
+- **Changements :**
+  1. **Exploration : le Gantt en un seul fichier HTML à partager, en lecture seule** (D-O-157).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.144-gantt-html`.
+- **Tests :** `tests/test_exploration_html.py`, suite complète.
+
+### Journal de mise à jour — 0.60.143
 
 - **Version :** 0.60.142 → 0.60.143 (2026-12-07)
 - **Changements :**
@@ -6,8 +69,6 @@
 - **Base de données :** aucune migration.
 - **Champs [new] :** `0.60.143-pdf`.
 - **Tests :** `tests/test_exploration_pdf.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.142
 
