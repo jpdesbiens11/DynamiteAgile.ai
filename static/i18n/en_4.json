@@ -1,7 +1,4 @@
 {
-"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui ": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which ",
-"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui <conséquence> ». Probabilité × impact de 1 à 5, une stratégie, une action, un responsable, puis le risque résiduel. Les risques techniques se détaillent ensuite dans le DFMEA, fonction par fonction.": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which <consequence>”. Probability × impact from 1 to 5, a strategy, an action, an owner, then the residual risk. Technical risks are then detailed in the DFMEA, function by function.",
-"Les risques projet cochés « À détailler dans le DFMEA »": "The project risks checked “To detail in the DFMEA”",
 "Les règles d'une exigence bien écrite (nécessaire, non ambiguë, vérifiable), avec des exemples.": "The rules of a well-written requirement (necessary, unambiguous, verifiable), with examples.",
 "Les règles de conception de SpaceX et Tesla": "The design rules of SpaceX and Tesla",
 "Les règles officielles de Scrum en 13 pages : rôles, événements, artefacts.": "The official Scrum rules in 13 pages: roles, events, artifacts.",
@@ -456,6 +453,7 @@
 "Montage, instrumentation et réglages particuliers de ce test chez le fournisseur.": "Setup, instrumentation and special settings of this test at the supplier.",
 "Montagne, terrain": "Mountain, terrain",
 "Montant": "Amount",
+"Montant de l'ITB dans sa devise source, le dollar américain": "Amount of the ITB in its source currency, the US dollar",
 "Montants en ": "Amounts in ",
 "Montants en CAD. Prix de 2026, taxes en sus. Prototype : achat à l'unité chez un distributeur ; 100 kits : tarifs par lots ; 1 000 et 10 000 kits : soumissions de deux fournisseurs, boîtier et pare-chocs moulés par injection.": "Amounts in CAD. 2026 prices, taxes extra. Prototype: single-unit purchase at a distributor; 100 kits: batch pricing; 1,000 and 10,000 kits: quotes from two suppliers, injection-molded enclosure and bumper.",
 "Monter": "Move up",
@@ -955,6 +953,7 @@
 "Par": "By",
 "Par ": "By ",
 "Par pays — RH et non-RH": "By country — HR and non-HR",
+"Par pays — RH et non-RH par tag": "Per country — HR and non-HR by tag",
 "Par petits lots : filtrez (phase, category, criticité, status, Need Status, texte…) ; le bandeau bleu compte la sélection et « Exporter la sélection » n'envoie que ces lignes.": "In small batches: filter (phase, category, criticality, status, Need Status, text…); the blue banner counts the selection and “Export selection” sends only those rows.",
 "Paragraphe": "Paragraph",
 "Paramètre invalide : limit.": "Invalid parameter: limit.",
@@ -971,11 +970,15 @@
 "Pare-chocs qui pivote sans appuyer sur le rupteur": "Bumper that pivots without pressing the limit switch",
 "Parent : le numéro de l'Epic ; Points : l'effort estimé ; Assignee : laissez « Non assigné » si personne n'est choisi.": "Parent: the Epic's number; Points: the estimated effort; Assignee: leave “Unassigned” if nobody is chosen.",
 "Pars du fichier exporté joint et conserve les ID existants. Plan Start : ": "Start from the attached exported file and keep the existing IDs. Plan Start: ",
+"Part ITB": "ITB share",
+"Part ITB ": "ITB share ",
 "Part de ": "Share of ",
+"Part de l'ITB qui revient à ": "Share of the ITB that goes to ",
 "Partage réseau (dev)": "Network share (dev)",
 "Partager": "Share",
 "Partager cette page": "Share this page",
 "Partager cette page : lien, courriel, texto, Messenger, code QR…": "Share this page: link, email, text message, Messenger, QR code…",
+"Partenaire": "Partner",
 "Partenaires précédents": "Previous partners",
 "Partenaires rencontrés : ": "Partners met: ",
 "Partez de l'arbre : une ligne par fonction, puis, pour ": "Start from the tree: one row per function, then, for ",
@@ -1469,5 +1472,7 @@
 "Question déjà enregistrée.": "Question already recorded.",
 "Question trop vague (« améliorer le produit ») : la reformuler.": "Question too vague (“improve the product”): rephrase it.",
 "Question à laquelle il répond": "Question it answers",
-"Questionner et supprimer": "Question and delete"
+"Questionner et supprimer": "Question and delete",
+"Questions / réponses client": "Customer Q&A",
+"Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)"
 }

@@ -18,7 +18,7 @@
     const s = out.settings;
     const num = (text) => { const m = /-?\d+(?:[.,]\d+)?/.exec(String(text || "").replace(/\s/g, "")); return m ? Number(m[0].replace(",", ".")) : null; };
     const cur = (text) => { const m = /\b([A-Z]{3})\b/.exec(String(text || "")); return m ? m[1] : null; };
-    let rates = null;
+    let rates = null, split = null;
     // 0.60.147: the title of the export (« Plan d'exploration — <name> (<KEY>) », transfer._readme) names the project
     const head = /^plan d['’]exploration\s*[—–-]\s*(.+?)\s*(?:\(([^()]{1,20})\))?\s*$/i.exec(String(((table || [])[0] || [])[0] || "").trim());
     if (head) out.project = { name: head[1].slice(0, 200), key: (head[2] || "").trim().slice(0, 20) };
@@ -38,8 +38,16 @@
       else if (key === "schedule contingency (%)" && num(value) !== null) s.contingency_pct = num(value);
       else if (key === "cost contingency (%)" && num(value) !== null) s.cost_contingency_pct = num(value);
       else if (key === "currency" && cur(value)) s.currency = cur(value);
+      // 0.60.150 (D-O-159): the ITB subsidy, its rate, the share of each partner
+      else if (key === "itb (usd)" && num(value) !== null) { s.itb_usd = num(value); split = split || {}; }
+      else if (key === "usd rate (1 usd =)" && num(value) !== null) s.usd_rate = num(value);
+      else if (/^itb split [a-z]{2} \(%\)$/.test(key)) {
+        split = split || {};
+        if (num(value)) split[key.slice(10, 12).toUpperCase()] = num(value);
+      }
     });
     if (rates) s.country_rates = rates;  // a file that gives the rates gives all of them
+    if (split) s.itb_split = split;
     // 0.60.149: the plan's assignees listed under « Possible Owners » (a person with no task yet stays in the plan)
     out.assignees = (table || []).filter((row) => /^assignee du plan/i.test(String(row[1] || "")))
       .map((row) => ({ name: String(row[0] || "").split(/\s+/).filter(Boolean).join(" ").slice(0, 80),
@@ -186,14 +194,37 @@
       g.amount += x.amount; g.lines += 1; g.tasks.add(t.code);
     }));
     const pct = s.cost_contingency_pct / 100;
-    return { hours: p.round(hours, 1), person_weeks: p.round(hours / s.hours_per_week, 1), cost: p.round(cost, 2), non_hr: nonHr,
+    const costTotal = p.round(program * (1 + pct), 2);
+    return { itb: itb(byCountry, s, costTotal, R),  // 0.60.150 (D-O-159)
+ hours: p.round(hours, 1), person_weeks: p.round(hours / s.hours_per_week, 1), cost: p.round(cost, 2), non_hr: nonHr,
       non_hr_by_tag: Object.keys(R.categories).filter((c) => byTag[c]).map((c) => ({ code: c, label: R.categories[c][0],
         amount: p.round(byTag[c].amount, 2), lines: byTag[c].lines, tasks: byTag[c].tasks.size })),
-      program: p.round(program, 2), cost_contingency: p.round(program * pct, 2), cost_total: p.round(program * (1 + pct), 2),
+      program: p.round(program, 2), cost_contingency: p.round(program * pct, 2), cost_total: costTotal,
       start: p.iso(first), finish: p.iso(finish), weeks: p.round(span / 7, 1), buffer_days: buffer, buffer_weeks: p.round(buffer / 7, 1),
       finish_with_contingency: p.iso(finish + buffer * p.DAY), weeks_with_contingency: p.round((span + buffer) / 7, 1),
       critical_count: tasks.filter((t) => t.critical).length, by_country: byCountry,
       priced: !!(s.hourly_rate || Object.values(s.country_rates || {}).some(Boolean) || nonHr) };
+  }
+
+  /* 0.60.150 (D-O-159): itb.bilan of the server -- the ITB in US$ and converted, the balance of each partner */
+  function itb(byCountry, s, costTotal, R) {
+    const p = P();
+    const usd = s.itb_usd || 0, rate = s.usd_rate || 0, split = s.itb_split || {}, pctCost = s.cost_contingency_pct / 100;
+    const rows = new Map(byCountry.filter((g) => g.hours || g.non_hr).map((g) => [g.code, g]));
+    const codes = Array.from(rows.keys()).concat(Object.keys(split).sort().filter((c) => !rows.has(c)));
+    const partners = codes.map((code) => {
+      const g = rows.get(code) || { code, label: R.countries[code] ? R.countries[code][0] : "", cost: 0, non_hr: 0, total: 0 };
+      const share = split[code] || 0;
+      const cad = p.round(usd * share / 100 * rate, 2), withReserve = p.round(g.total * (1 + pctCost), 2);
+      return { code, label: g.label, pct: share, usd: p.round(usd * share / 100, 2), cad, cost: g.cost, non_hr: g.non_hr, total: g.total,
+        reserve: p.round(g.total * pctCost, 2), with_reserve: withReserve, balance: p.round(cad - withReserve, 2) };
+    });
+    const allocated = p.round(Object.values(split).reduce((a, b) => a + b, 0), 2);
+    const free = usd ? p.round(100 - allocated, 2) : 0;
+    const totalCad = p.round(usd * rate, 2);
+    return { set: !!(usd || Object.keys(split).length), usd: p.round(usd, 2), rate, cad: totalCad, allocated_pct: allocated,
+      unallocated_pct: free, unallocated_usd: p.round(usd * free / 100, 2), unallocated_cad: p.round(usd * free / 100 * rate, 2),
+      partners, cost: p.round(costTotal, 2), balance: p.round(totalCad - costTotal, 2) };
   }
 
   /** {sheet: rows} + the plan of the file (base) + rules -> {data, report, problems}; throws Error when nothing can be drawn */

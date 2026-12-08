@@ -113,6 +113,11 @@ def readme_rules():
     ]
 
 
+def amount(value):
+    """2500000.5 -> '2500000.5' (never '2.5e+06', which {:g} gives past a million)."""
+    return ("%.2f" % value).rstrip("0").rstrip(".") or "0"
+
+
 def _readme(project, start, people, assignees=None, settings=None):
     sheet = xlsx.Sheet("Lisez-moi")
     sheet.widths = {0: 26, 1: 90}
@@ -130,6 +135,11 @@ def _readme(project, start, people, assignees=None, settings=None):
         sheet.add(("Schedule Contingency (%)", xlsx.HEADER), "{:g}".format(settings["contingency_pct"]))
         sheet.add(("Cost Contingency (%)", xlsx.HEADER), "{:g}".format(settings["cost_contingency_pct"]))
         sheet.add(("Currency", xlsx.HEADER), settings["currency"])
+        # 0.60.150 (D-O-159): the ITB subsidy (US$), its rate and the share of each partner
+        sheet.add(("ITB (USD)", xlsx.HEADER), amount(settings.get("itb_usd") or 0) + " USD")
+        sheet.add(("USD Rate (1 USD =)", xlsx.HEADER), "{:g} {}".format(settings.get("usd_rate") or 0, settings["currency"]))
+        for code, pct in sorted((settings.get("itb_split") or {}).items()):
+            sheet.add(("ITB Split " + code + " (%)", xlsx.HEADER), "{:g}".format(pct))
     sheet.add()
     rules = readme_rules()
     sheet.add(("Colonne / règle", xlsx.HEADER), ("Explication", xlsx.HEADER))

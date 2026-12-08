@@ -1,8 +1,4 @@
 {
-"Employé introuvable ou inactif.": "Employee not found or inactive.",
-"Employé introuvable.": "Employee not found.",
-"Employés": "Employees",
-"Empreinte": "Fingerprint",
 "Empreinte SHA-256 : ": "SHA-256 fingerprint: ",
 "Empreinte SHA-256 de la révision": "SHA-256 fingerprint of the revision",
 "Empreinte SHA-256 du fichier de données différente de la fiche : fichier modifié.": "SHA-256 fingerprint of the data file differs from the record: file modified.",
@@ -681,6 +677,12 @@
 "INT-SAN · Congé santé": "INT-SAN · Health leave",
 "IP rating visé dès le concept (IEC 60529) : gaskets, labyrinths et drainage paths dessinés": "IP rating targeted from the concept (IEC 60529): seals, baffles and drainage paths designed",
 "IPC/WHMA-A-620 ; sertissage et inspection ; choix de connecteurs pour environnement sévère.": "IPC/WHMA-A-620; crimping and inspection; connector choice for harsh environments.",
+"ITB converti": "ITB converted",
+"ITB de ": "ITB of ",
+"ITB non réparti": "ITB not allocated",
+"ITB total (US$)": "Total ITB (US$)",
+"ITB — subvention": "ITB — subsidy",
+"ITB — subvention et bilan par partenaire": "ITB — subsidy and balance per partner",
 "Ici": "Here",
 "Icône": "Icon",
 "Icône invalide.": "Invalid icon.",
@@ -1469,5 +1471,8 @@
 "Les quatre parties": "The four parts",
 "Les quatre parties, dans l'ordre des onglets.": "The four parts, in the order of the tabs.",
 "Les requirements de ": "The requirements of ",
-"Les requirements dérivés des sous-systèmes, chacun relié à son essai.": "The requirements derived from the subsystems, each linked to its test."
+"Les requirements dérivés des sous-systèmes, chacun relié à son essai.": "The requirements derived from the subsystems, each linked to its test.",
+"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui ": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which ",
+"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui <conséquence> ». Probabilité × impact de 1 à 5, une stratégie, une action, un responsable, puis le risque résiduel. Les risques techniques se détaillent ensuite dans le DFMEA, fonction par fonction.": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which <consequence>”. Probability × impact from 1 to 5, a strategy, an action, an owner, then the residual risk. Technical risks are then detailed in the DFMEA, function by function.",
+"Les risques projet cochés « À détailler dans le DFMEA »": "The project risks checked “To detail in the DFMEA”"
 }

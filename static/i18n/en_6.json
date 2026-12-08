@@ -1,5 +1,4 @@
 {
-"Un cookie volé ne s'ouvre pas depuis un autre poste": "A stolen cookie does not open from another workstation",
 "Un coolant circule dans une cold plate en aluminium collée sous le module.": "A coolant flows in an aluminium cold plate bonded under the module.",
 "Un doigt, une appli": "One finger, one app",
 "Un essai qui casse apprend plus qu'une analyse qui rassure.": "A test that breaks teaches more than an analysis that reassures.",
@@ -511,6 +510,7 @@
 "conçue, achetée, normalisée": "designed, purchased, standard",
 "copie du catalogue de référence": "copy of the reference catalog",
 "coupure ": "break ",
+"couvert par l'ITB": "covered by the ITB",
 "coût": "cost",
 "coûts non-RH": "non-HR costs",
 "criticité": "criticality",
@@ -1325,6 +1325,7 @@
 "à lui envoyer : il l'installe (double-clic → Installer le certificat → Utilisateur actuel → Autorités de certification racines de confiance) ; sinon son navigateur avertit.": "to send to them: they install it (double-click → Install Certificate → Current User → Trusted Root Certification Authorities); otherwise their browser shows a warning.",
 "à mesurer": "to measure",
 "à mettre à jour": "to update",
+"à payer ou subventionner hors ITB": "to pay or subsidise outside the ITB",
 "à planifier": "to schedule",
 "à préciser": "to specify",
 "à revoir": "to review",

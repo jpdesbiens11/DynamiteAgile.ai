@@ -1,5 +1,4 @@
 {
-"Besoins et requirements « en or », tracés jusqu'à leur essai": "Gold-grade needs and requirements, traced to their test",
 "Besoins, fonctions des briques, d'estime et contraintes, requirements A et B": "Needs, functions of the building blocks, esteem functions and constraints, requirements A and B",
 "Bienvenue dans DEMO !": "Welcome to DEMO!",
 "Bienvenue dans la mine": "Welcome to the mine",
@@ -919,6 +918,7 @@
 "Coût (DTC)": "Cost (DTC)",
 "Coût RH": "HR cost",
 "Coût RH de ": "HR cost of ",
+"Coût avec réserve": "Cost with reserve",
 "Coût complet = pièces + NRE répartis sur le volume. Le programme = NRE + volume × pièces.": "Full cost = parts + NRE spread over the volume. The program = NRE + volume × parts.",
 "Coût complet par unité": "Full cost per unit",
 "Coût d'un prototype": "Cost of a prototype",
@@ -1212,6 +1212,7 @@
 "Doit / Veut pondérés, puis risques : décider et justifier.": "Weighted MUST / WANT, then risks: decide and justify.",
 "Donner une révision passe l'observation à « Planifié ».": "Giving a revision moves the comment to “Planned”.",
 "Donnez ce retour à Claude avec le zip exporté, puis vérifiez le nouveau zip qu'il rendra.": "Give this feedback to Claude with the exported zip, then check the new zip it returns.",
+"Donnez un pays aux tasks pour répartir l'ITB.": "Give the tasks a country to allocate the ITB.",
 "Donnez une brique technologique aux fonctions tertiaires : chaque ligne qui aboutit à une brique reçoit sa grille.": "Give the tertiary functions a technology brick: each line that ends with a brick gets its grid.",
 "Données": "Data",
 "Données : un point de restauration est une copie exacte de la base. Il est pris tout seul avant chaque mise à jour, import de données, configuration appliquée ou retour à un point, et une fois par jour à la première activité (l'état de la veille au soir). « Créer un point maintenant » en prend un avant une manipulation risquée. Les 3 plus récents restent : un nouveau point efface le plus ancien.": "Data: a restore point is an exact copy of the database. It is taken automatically before each update, data import, applied configuration or return to a point, and once a day at the first activity (the state of the previous evening). “Create a point now” takes one before a risky operation. The 3 most recent stay: a new point erases the oldest.",
@@ -1469,5 +1470,9 @@
 "Employeur": "Employer",
 "Employé": "Employee",
 "Employé : ": "Employee: ",
-"Employé : pas encore signé": "Employee: not signed yet"
+"Employé : pas encore signé": "Employee: not signed yet",
+"Employé introuvable ou inactif.": "Employee not found or inactive.",
+"Employé introuvable.": "Employee not found.",
+"Employés": "Employees",
+"Empreinte": "Fingerprint"
 }

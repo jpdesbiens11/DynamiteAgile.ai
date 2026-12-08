@@ -1,6 +1,4 @@
 {
-"Questions / réponses client": "Customer Q&A",
-"Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)",
 "Questions fréquentes": "FAQ",
 "Questions fréquentes : voir la sous-page « ": "Frequently asked questions: see the sub-page “ ",
 "Questions fréquentes sur ": "Frequently asked questions about ",
@@ -21,6 +19,7 @@
 "R-#, R-# : risque technique élevé — cochez « À détailler dans le DFMEA » (fonction, mode de défaillance, causes).": "R-#, R-#: high technical risk — check “To detail in the DFMEA” (function, failure mode, causes).",
 "R-1, R-5 : risque technique élevé — cochez « À détailler dans le DFMEA » (fonction, mode de défaillance, causes).": "R-1, R-5: high technical risk — check “To detail in the DFMEA” (function, failure mode, causes).",
 "REQ-1 : détecter un obstacle de 10 cm de haut ou plus. Une phrase mesurable, une Verification Method, des Acceptance Criteria et l'essai qui le prouve. Status : Verified.": "REQ-1: detect an obstacle 10 cm high or more. One measurable sentence, a Verification Method, Acceptance Criteria and the test that proves it. Status: Verified.",
+"RH + non-RH + réserve": "HR + non-HR + reserve",
 "ROVER — Bienvenue dans la démo": "ROVER — Welcome to the demo",
 "ROVER — la démo : un projet complet, bac à sable et formation": "ROVER — the demo: a complete project, sandbox and training",
 "ROVER — la démo : un projet complet, bac à sable et formation — budget du projet": "ROVER — the demo: a complete project, sandbox and training — project budget",
@@ -523,6 +522,8 @@
 "Réinitialiser les filtres": "Reset filters",
 "Réouverture": "Reopening",
 "Réouverture annulée": "Reopening cancelled",
+"Réparti : ": "Allocated: ",
+"Répartition de l'ITB : ": "ITB allocation: ",
 "Répartition suggérée": "Suggested split",
 "Répondez aux questions d'un assistant IA sur votre produit, votre industrie et votre marché : il prépare un fichier ": "Answer an AI assistant's questions about your product, your industry and your market: it prepares a file ",
 "Répondez aux questions d'un assistant IA sur votre produit, votre industrie et votre marché : il prépare un fichier qui crée votre Space, avec l'équipe, les requirements, les essais, les codes de temps et les premières pages.": "Answer an AI assistant's questions about your product, your industry and your market: it prepares a file that creates your Space, with the team, requirements, tests, time codes and first pages.",
@@ -644,6 +645,7 @@
 "Saisi sur la task": "Entered on the task",
 "Saisir la semaine": "Enter the week",
 "Saisir ses heures": "Log your hours",
+"Saisissez l'ITB dans les réglages": "Enter the ITB in the settings",
 "Saisissez les taux horaires (par pays)": "Enter the hourly rates (per country)",
 "Saisissez un taux horaire moyen": "Enter an average hourly rate",
 "Sans AP": "No AP",
@@ -1095,6 +1097,7 @@
 "Taux": "Rate",
 "Taux ": "Rate ",
 "Taux d'une task sans pays, ou d'un pays sans taux à lui": "Rate of a task without a country, or of a country without its own rate",
+"Taux de conversion de l'ITB vers la devise du plan": "Conversion rate of the ITB into the plan's currency",
 "Taux horaire": "Hourly rate",
 "Taux horaire de l'équipe": "Team hourly rate",
 "Taux horaire moyen": "Average hourly rate",
@@ -1102,6 +1105,7 @@
 "Taux par défaut": "Default rate",
 "Taux par défaut (/h)": "Default rate (/h)",
 "Taux par pays : un objet {pays: taux} est attendu.": "Rates per country: an object {country: rate} is expected.",
+"Taux, devise et contingences": "Rates, currency and contingencies",
 "Technicien": "Technician",
 "Techniques": "Technical",
 "Technologue ou ingénieur en génie électrique, expérience en câblage et en intégration.": "Electrical technologist or engineer, experience in wiring and integration.",
@@ -1469,5 +1473,6 @@
 "Un code est unique sur tout le site : renommez celui qui est déjà pris, ou retirez-le.": "A code is unique across the whole site: rename the one already taken, or remove it.",
 "Un code par étape du PDP : la feuille de temps de l'équipe montre où le temps a été passé, phase par phase (A. Discovery … D. Validation et lancement).": "One code per PDP step: the team's timesheet shows where time was spent, phase by phase (A. Discovery … D. Validation and launch).",
 "Un commentaire dans « Commentaire / suivi » (colonne M) est ajouté à l'historique signé.": "A comment in “Comment / follow-up” (column M) is added to the signed history.",
-"Un congé santé peut être accordé sous approbation, sans être déduit de la banque de vacances [à confirmer].": "Health leave can be granted with approval, without being deducted from the vacation bank [to be confirmed]."
+"Un congé santé peut être accordé sous approbation, sans être déduit de la banque de vacances [à confirmer].": "Health leave can be granted with approval, without being deducted from the vacation bank [to be confirmed].",
+"Un cookie volé ne s'ouvre pas depuis un autre poste": "A stolen cookie does not open from another workstation"
 }

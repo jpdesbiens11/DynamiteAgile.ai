@@ -198,6 +198,7 @@ def rules():
                      "readme_rules": [list(r) for r in transfer.readme_rules()], "status_labels": transfer.STATUS_LABELS,
                      "cost_headers": list(nonhr.HEADERS), "max_weeks": transfer.MAX_WEEK_COLUMNS,
                      "settings_ranges": {k: [lo, hi] for k, (_d, lo, hi) in critical.SETTINGS.items()},
+                "settings_digits": critical.DIGITS,
                      "currencies": list(critical.CURRENCIES)}}
 
 

@@ -244,6 +244,7 @@
 " ne sera jamais redonné.": " will never be shown again.",
 " ne sera jamais redonné. L'action est journalisée.": " will never be given again. The action is logged.",
 " non attribuée(s)": " unassigned",
+" non réparti": " not allocated",
 " notée": " rated",
 " nouveau(x)": " new",
 " nouveauté": " new item",
@@ -1430,6 +1431,9 @@
 "Backlog, sprints, Board, Change Management": "Backlog, Sprints, Board, Change Management",
 "Backlog, sprints, Board, tickets, questions client.": "Backlog, sprints, Board, tickets, customer questions.",
 "Badge (l'ellipse rouge du gabarit)": "Badge (the red ellipse of the template)",
+"Balance ITB ": "ITB balance ",
+"Balance ITB du programme": "Program ITB balance",
+"Balance du programme": "Program balance",
 "Ball joints à friction réglables du commerce": "Adjustable off-the-shelf friction joints",
 "Banc B-60 et alimentation de référence": "Bench B-60 and reference power supply",
 "Banc B-60, référence": "Bench B-60, reference",
@@ -1469,5 +1473,6 @@
 "Bench B-60 et alimentation de référence": "Bench B-60 and reference power supply",
 "Bench B-60, référence": "Bench B-60, reference",
 "Besoins (Needs)": "Needs",
-"Besoins des étudiants": "Student needs"
+"Besoins des étudiants": "Student needs",
+"Besoins et requirements « en or », tracés jusqu'à leur essai": "Gold-grade needs and requirements, traced to their test"
 }

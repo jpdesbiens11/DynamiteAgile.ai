@@ -18,14 +18,17 @@ import json
 
 from core.errors import ApiError
 
-from . import countries, nonhr
+from . import countries, itb, nonhr
 
 SETTINGS = {  # column: (default, minimum, maximum)
     "hourly_rate": (0.0, 0.0, 100000.0),
     "hours_per_week": (40.0, 1.0, 168.0),
     "contingency_pct": (15.0, 0.0, 300.0),
     "cost_contingency_pct": (15.0, 0.0, 300.0),
+    "itb_usd": (0.0, 0.0, 1e10),  # 0.60.150 (D-O-159): ITB subsidy in US$, converted at usd_rate (1 US$ = x currency)
+    "usd_rate": (1.38, 0.0001, 1000.0),
 }
+DIGITS = {"usd_rate": 4}  # decimals kept by clean_settings (2 otherwise)
 CURRENCIES = ("CAD", "CHF", "USD", "EUR", "GBP", "MXN", "JPY", "CNY", "INR", "SEK")
 
 
@@ -68,6 +71,7 @@ def read_settings(conn, project_id):
     except ValueError:
         rates = {}
     out["country_rates"] = {c: float(v) for c, v in rates.items() if c in countries.COUNTRIES and v is not None}
+    out["itb_split"] = itb.read_split(row)
     return out
 
 
@@ -76,7 +80,7 @@ def clean_settings(body):
     for key, (_d, lo, hi) in SETTINGS.items():
         if key in body:
             try:
-                value = round(float(str(body.get(key)).replace(",", ".").replace("%", "").strip() or 0), 2)
+                value = round(float(str(body.get(key)).replace(",", ".").replace("%", "").replace(" ", "").strip() or 0), DIGITS.get(key, 2))
             except ValueError:
                 raise ApiError(400, "{} : un nombre est attendu.".format(key))
             if not lo <= value <= hi:
@@ -106,6 +110,8 @@ def clean_settings(body):
                 raise ApiError(400, "Taux de {} : entre 0 et {:g}.".format(code, SETTINGS["hourly_rate"][2]))
             rates[code] = value
         out["country_rates"] = json.dumps(dict(sorted(rates.items())))
+    if "itb_split" in body:
+        out["itb_split"] = itb.clean_split(body.get("itb_split"))
     return out
 
 
@@ -174,10 +180,12 @@ def summary(tasks, start, settings):
                      for c in nonhr.CATEGORIES if g["tags"].get(c)]
         g["rate"] = rate_of(g["code"], settings)
     critical = [t for t in tasks if t.get("critical")]
-    return {"hours": round(hours, 1), "person_weeks": round(hours / settings["hours_per_week"], 1),
+    cost_total = round(program * (1 + settings["cost_contingency_pct"] / 100), 2)
+    return {"itb": itb.bilan(by_country, settings, cost_total),  # 0.60.150 (D-O-159)
+            "hours": round(hours, 1), "person_weeks": round(hours / settings["hours_per_week"], 1),
             "cost": round(cost, 2), "non_hr": non_hr, "non_hr_by_tag": nonhr.compile_(tasks), "program": round(program, 2),
             "cost_contingency": round(program * settings["cost_contingency_pct"] / 100, 2),
-            "cost_total": round(program * (1 + settings["cost_contingency_pct"] / 100), 2),
+            "cost_total": cost_total,
             "start": first.isoformat(), "finish": finish.isoformat(), "weeks": round(span / 7, 1),
             "buffer_days": buffer, "buffer_weeks": round(buffer / 7, 1),
             "finish_with_contingency": (finish + dt.timedelta(days=buffer)).isoformat(),

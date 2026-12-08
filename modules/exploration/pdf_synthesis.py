@@ -23,7 +23,11 @@ TEXT = {
            "schedule": "Calendrier", "start": "Début", "finish": "Fin prévue", "weeks": "{} semaines", "buffer": "Contingence calendrier",
            "buffer_value": "+ {} sem.", "buffer_hint": "{} % de la durée", "finish_c": "Fin avec contingence",
            "weeks_total": "{} semaines au total", "critical": "{} task(s) critique(s)", "no_rate_chip": "taux horaire à définir",
-           "tasks": "{} task(s)", "rate": "{} h x {} /h"},
+           "tasks": "{} task(s)", "rate": "{} h x {} /h",
+           "itb": "ITB — subvention et bilan par partenaire", "itb_source": "ITB (source)", "itb_rate": "1 US$ = {} {}",
+           "itb_cad": "ITB converti", "itb_alloc": "réparti : {} %", "itb_balance": "Balance du programme",
+           "itb_neg": "à payer ou subventionner hors ITB", "itb_pos": "couvert par l'ITB",
+           "itb_partner": "ITB {} % : {} US$ = {} ; coût avec réserve {}", "itb_free": "ITB non réparti"},
     "en": {"title": "Summary — effort, HR cost and schedule", "hr": "Human resources", "effort": "Total effort",
            "pw": "{} person-weeks", "hr_cost": "HR Cost", "no_rate": "Enter the hourly rates (per country)",
            "others": "others ", "non_hr": "Material and services (non-HR)", "no_tag": "No non-HR cost", "lines": "{} line(s) · {} task(s)",
@@ -33,7 +37,11 @@ TEXT = {
            "schedule": "Schedule", "start": "Start", "finish": "Planned finish", "weeks": "{} weeks", "buffer": "Schedule contingency",
            "buffer_value": "+ {} wk", "buffer_hint": "{} % of the duration", "finish_c": "Finish with contingency",
            "weeks_total": "{} weeks in all", "critical": "{} critical task(s)", "no_rate_chip": "hourly rate to set",
-           "tasks": "{} task(s)", "rate": "{} h x {} /h"},
+           "tasks": "{} task(s)", "rate": "{} h x {} /h",
+           "itb": "ITB — subsidy and balance per partner", "itb_source": "ITB (source)", "itb_rate": "1 US$ = {} {}",
+           "itb_cad": "ITB converted", "itb_alloc": "allocated: {} %", "itb_balance": "Program balance",
+           "itb_neg": "to pay or subsidise outside the ITB", "itb_pos": "covered by the ITB",
+           "itb_partner": "ITB {} %: US${} = {}; cost with reserve {}", "itb_free": "ITB not allocated"},
 }
 COUNTRY_EN = {"Sans pays": "No country"}
 TW, GAP, GROUP_GAP = 150.0, 8.0, 18.0
@@ -129,9 +137,9 @@ def _tile_height(tile):
 
 def _tile(wr, x, top, h, tile):
     label, value, hint, cls, code = tile
-    border = {"main": S.EXPLO, "sub": S.DYNAMITE, "country": S.mix(S.EXPLO, 0.55)}.get(cls, S.LINE)
+    border = {"main": S.EXPLO, "sub": S.DYNAMITE, "country": S.mix(S.EXPLO, 0.55), "neg": S.DANGER}.get(cls, S.LINE)
     wr.ops.append(S.round_rect(x, top - h, TW, h, 3, fill=S.SURFACE2, stroke=border, lw=0.7))
-    accent = {"main": S.EXPLO, "country": S.EXPLO, "tag": S.mix(S.DYNAMITE, 0.7)}.get(cls)
+    accent = {"main": S.EXPLO, "country": S.EXPLO, "tag": S.mix(S.DYNAMITE, 0.7), "neg": S.DANGER}.get(cls)
     if accent:
         wr.ops.append(S.rect(x + 0.35, top - h + 0.35, 2.4, h - 0.7, fill=accent))
     lx = x + 7
@@ -140,7 +148,7 @@ def _tile(wr, x, top, h, tile):
         wr.text(lx + (15 if code else 0), top - 11.5, fit(label, "B", 7, TW - 30), "B", 7, S.INK)
     else:
         wr.text(lx, top - 11.5, fit(label, "R", 7, TW - 14), "R", 7, S.MUTED)
-    wr.text(lx, top - 26, fit(value, "B", 12, TW - 14), "B", 12, S.INK)
+    wr.text(lx, top - 26, fit(value, "B", 12, TW - 14), "B", 12, S.DANGER if cls == "neg" else S.INK)
     for i, ln in enumerate(wrap_lines(hint or "", "R", 6.5, TW - 14)):
         wr.text(lx, top - 36 - 8 * i, ln, "R", 6.5, S.MUTED)
 
@@ -219,12 +227,34 @@ def groups(sm, settings, lang):
         (T["program_cost"], m(sm.get("program")) if priced else "—", T["program_hint"].format(m(sm.get("cost")), m(sm.get("non_hr"))), "", None),
         (T["reserve"], m(sm.get("cost_contingency")) if priced else "—", T["reserve_hint"].format(num(settings.get("cost_contingency_pct"), 0, lang)), "", None),
         (T["cost_total"], m(sm.get("cost_total")) if priced else "—", "", "main", None)]})
+    out.extend(itb_group(sm, cur, lang))
     out.append({"title": T["schedule"], "tiles": [
         (T["start"], date(sm.get("start"), lang), "", "", None),
         (T["finish"], date(sm.get("finish"), lang), T["weeks"].format(num(sm.get("weeks"), 1, lang)), "", None),
         (T["buffer"], T["buffer_value"].format(num(sm.get("buffer_weeks"), 1, lang)), T["buffer_hint"].format(num(settings.get("contingency_pct"), 0, lang)), "", None),
         (T["finish_c"], date(sm.get("finish_with_contingency"), lang), T["weeks_total"].format(num(sm.get("weeks_with_contingency"), 1, lang)), "main", None)]})
     return out
+
+
+def itb_group(sm, cur, lang):
+    """0.60.150 (D-O-159): the ITB in US$ and converted, the program's balance, then the balance of each partner --
+    ITB amounts in US$ (source) and in the plan's currency (CAN$), all the rest in CAN$."""
+    T, b = TEXT[lang], sm.get("itb") or {}
+    if not b.get("set"):
+        return []
+    lab = "CAN$" if cur == "CAD" else cur
+    loc = lambda v: num(v, 0, lang) + " " + lab  # noqa: E731
+    tiles = [(T["itb_source"], num(b["usd"], 0, lang) + " US$", T["itb_rate"].format(num(b["rate"], 4, lang), lab), "", None),
+             (T["itb_cad"], loc(b["cad"]), T["itb_alloc"].format(num(b["allocated_pct"], 2, lang)), "", None),
+             (T["itb_balance"], loc(b["balance"]), T["itb_neg"] if b["balance"] < 0 else T["itb_pos"], "neg" if b["balance"] < 0 else "main", None)]
+    for p in b["partners"]:
+        tiles.append((country_label({"code": p["code"], "label": p["label"] or "Sans pays"}, lang), loc(p["balance"]),
+                      T["itb_partner"].format(num(p["pct"], 2, lang), num(p["usd"], 0, lang), loc(p["cad"]), loc(p["with_reserve"])),
+                      "neg" if p["balance"] < 0 else "country", p["code"]))
+    if b.get("unallocated_pct"):
+        tiles.append((T["itb_free"], loc(b["unallocated_cad"]), "{} % : {} US$".format(num(b["unallocated_pct"], 2, lang),
+                                                                                         num(b["unallocated_usd"], 0, lang)), "", None))
+    return [{"title": T["itb"], "tiles": tiles}]
 
 
 def draw(wr, sm, settings, lang="fr"):

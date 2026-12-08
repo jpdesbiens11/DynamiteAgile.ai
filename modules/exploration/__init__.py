@@ -104,6 +104,13 @@ MIGRATIONS = [
         ALTER TABLE exploration_tasks ADD COLUMN lead_weeks REAL;
         ALTER TABLE exploration_tasks ADD COLUMN receipt_weeks REAL;
     """),
+    (10, """
+        -- 0.60.150 (D-O-159): ITB subsidy in US$, the rate of 1 US$ in the plan's currency, the share of each partner
+        -- country {"CA": 60, "CH": 40} (percent).
+        ALTER TABLE exploration_plans ADD COLUMN itb_usd REAL NOT NULL DEFAULT 0;
+        ALTER TABLE exploration_plans ADD COLUMN usd_rate REAL NOT NULL DEFAULT 1.38;
+        ALTER TABLE exploration_plans ADD COLUMN itb_split TEXT NOT NULL DEFAULT '{}';
+    """),
 ]
 
 

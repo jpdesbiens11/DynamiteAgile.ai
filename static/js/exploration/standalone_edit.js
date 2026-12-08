@@ -125,7 +125,7 @@
       const s = data.settings;
       Object.entries(R.xlsx.settings_ranges).forEach(([k, [lo, hi]]) => {
         if (!(k in body)) return;
-        const v = EX.standalonePlan.round(Number(trim(body[k]).replace(/,/g, ".").replace(/%/g, "") || 0), 2);
+        const v = EX.standalonePlan.round(Number(trim(body[k]).replace(/,/g, ".").replace(/[%\s]/g, "") || 0), (R.xlsx.settings_digits || {})[k] || 2);
         if (!(v >= lo && v <= hi)) fail(400, k + " : entre " + lo + " et " + hi + ".");
         s[k] = v;
       });
@@ -141,6 +141,18 @@
           if (!(v >= 0 && v <= 100000)) fail(400, "Taux de " + code + " : un nombre est attendu.");
           s.country_rates[code] = v;
         });
+      }
+      if (body.itb_split && typeof body.itb_split === "object") {  // 0.60.150 (D-O-159): itb.clean_split
+        const split = {};
+        Object.entries(body.itb_split).forEach(([code, raw]) => {
+          if (trim(raw) === "") return;
+          const v = EX.standalonePlan.round(Number(trim(raw).replace(/,/g, ".").replace(/%/g, "")), 2);
+          if (!(v >= 0 && v <= 100)) fail(400, "ITB de " + code + " : entre 0 et 100 %.");
+          if (v) split[code] = v;
+        });
+        const all = EX.standalonePlan.round(Object.values(split).reduce((a, b) => a + b, 0), 2);
+        if (all > 100) fail(400, "Répartition de l'ITB : " + all + " % en tout. Correctif : 100 % au plus.");
+        s.itb_split = split;
       }
       const out = await settle(data);
       return { ok: true, settings: out.settings };

@@ -178,7 +178,9 @@ class ExcelViewerTest(unittest.TestCase):
         cls.admin.put(cls.base + "/plan", {"start_date": "2027-01-04"})
         cls.admin.put(cls.base + "/plan/settings", {"hourly_rate": 95, "country_rates": {"CH": 160, "CA": 110},
                                                     "hours_per_week": 37.5, "contingency_pct": 10,
-                                                    "cost_contingency_pct": 20, "currency": "CHF"})
+                                                    "cost_contingency_pct": 20, "currency": "CHF",
+                                                    # 0.60.150 (D-O-159): ITB in US$, its rate, a share per partner
+                                                    "itb_usd": "1 333 333.33", "usd_rate": "0.8125", "itb_split": {"CA": 55.5, "CH": 30}})
         last = date.today() - timedelta(days=10)
         for body in (
                 {"code": "A", "phase": "Concept", "title": "[Ca+Sa] Étude", "duration_weeks": 1.5, "skill": "PCB, firmware",
@@ -231,6 +233,7 @@ class ExcelViewerTest(unittest.TestCase):
         self.assertEqual(mine["A"]["country"], "CA, CH")
         self.assertTrue(mine["D"]["late"])
         self.assertEqual(data["summary"], server["summary"])
+        self.assertEqual([p["code"] for p in server["summary"]["itb"]["partners"]], ["CA", "CH", ""])
         self.assertEqual(out["project"], {"name": "Viewer", "key": "XLV"})  # 0.60.147: the title follows the workbook
 
     def test_03_workbook_written_in_the_file_is_the_export(self):

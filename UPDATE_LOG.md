@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.149
+# Journal de mise à jour — 0.60.150
+
+- **Version :** 0.60.149 → 0.60.150 (2026-12-08)
+- **Changements :**
+  1. **Exploration : ITB de subvention et bilan de chaque partenaire dans la Synthèse** (D-O-159).
+- **Base de données :** migration exploration 10 (`exploration_plans.itb_usd`, `usd_rate`, `itb_split`), additive.
+- **Champs [new] :** `0.60.150-itb`, `0.60.150-itb-bilan`.
+- **Tests :** `tests/test_exploration_itb.py`, `tests/test_exploration_html.py` (ITB : fichier HTML = serveur), suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.149
 
 - **Version :** 0.60.148 → 0.60.149 (2026-12-08)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** aucune migration.
 - **Champs [new] :** `0.60.149-excel-save`.
 - **Tests :** `tests/test_exploration_html.py` (classeur écrit par le fichier = export du serveur), suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.148
 

@@ -22,6 +22,8 @@
     return String(Number(n.toPrecision(6)));
   }
 
+  const amount = (v) => Number(v).toFixed(2).replace(/\.?0+$/, "") || "0";  // transfer.amount
+
   function planSheet(data, R, W, X) {
     const tasks = data.tasks;
     const cols = X.columns;
@@ -101,6 +103,9 @@
     add(H("Schedule Contingency (%)"), g(s.contingency_pct));
     add(H("Cost Contingency (%)"), g(s.cost_contingency_pct));
     add(H("Currency"), s.currency);
+    add(H("ITB (USD)"), amount(s.itb_usd || 0) + " USD");  // 0.60.150 (D-O-159)
+    add(H("USD Rate (1 USD =)"), g(s.usd_rate || 0) + " " + s.currency);
+    Object.keys(s.itb_split || {}).sort().forEach((code) => add(H("ITB Split " + code + " (%)"), g(s.itb_split[code])));
     add();
     add(H("Colonne / règle"), H("Explication"));
     X.readme_rules.forEach(([name, text]) => add(name, { v: text, s: W.ST.WRAP }));

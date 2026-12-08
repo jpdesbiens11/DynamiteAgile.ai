@@ -342,3 +342,34 @@ html.ex-full-doc, html.ex-full-doc body { overflow: hidden; }
 .ex-pdf-dialog > .check { white-space: normal; }
 .ex-pdf-hint { margin: -.45rem 0 .2rem 1.65rem; }
 .ex-pdf-langs { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem 1rem; }
+
+/* 0.60.150 (D-O-159): Synthèse in two columns, settings in two boxes, ITB and the balance of each partner */
+.ex-kpi-cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: .8rem 1.2rem; align-items: start; }
+.ex-kpi-cols > .ex-span { grid-column: 1 / -1; }
+.ex-settings { align-items: flex-start; gap: .7rem; }
+.ex-kpi-cols .ex-kpis { grid-template-columns: repeat(auto-fill, minmax(134px, 1fr)); }
+.ex-kpi-cols .ex-kpi-value { font-size: 1rem; white-space: nowrap; }
+.ex-kpi-cols > .ex-span .ex-kpis { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+.ex-set-box { display: grid; gap: .35rem; margin: 0; padding: .45rem .7rem .6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); flex: 1 1 520px; min-width: 0; }
+.ex-set-box > legend { padding: 0 .3rem; font-size: .74rem; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.ex-set-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; }
+.ex-settings .ex-set-row .field { flex: 1 1 120px; min-width: 110px; max-width: 170px; }
+.ex-set-itb { flex: 1 1 400px; border-color: color-mix(in srgb, var(--exploration) 45%, var(--line)); }
+.ex-set-go { display: flex; align-items: flex-end; align-self: flex-end; }
+.ex-itb-sum { font-size: .78rem; }
+.ex-itb-sum.is-bad { color: var(--danger); font-weight: 600; }
+.ex-itb-wrap { margin-top: .5rem; overflow-x: auto; }
+.ex-itb-table { width: 100%; font-size: .85rem; }
+.ex-itb-table th, .ex-itb-table td { white-space: nowrap; }
+.ex-itb-table .num { text-align: right; font-family: var(--mono); }
+.ex-itb-table td .ex-flag { margin-right: .3rem; vertical-align: -2px; }
+.ex-itb-bal small { display: block; font-family: var(--font, inherit); font-size: .7rem; }
+.ex-itb-bal.is-neg { color: var(--danger); font-weight: 650; }
+.ex-itb-bal.is-pos { color: var(--success, #1d7a46); font-weight: 650; }
+.ex-itb-free td { color: var(--muted); font-style: italic; }
+.ex-itb-total td { font-weight: 650; border-top: 2px solid var(--line); }
+.ex-itb-note { margin: .35rem 0 0; font-size: .76rem; }
+.ex-kpi-neg { border-color: var(--danger); box-shadow: inset 3px 0 0 var(--danger); }
+.ex-kpi-neg .ex-kpi-value { color: var(--danger); }
+.ex-cc-fold > summary { cursor: pointer; }
+.ex-cc-fold[open] > summary { margin-bottom: .45rem; }
