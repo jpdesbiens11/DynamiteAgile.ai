@@ -1,5 +1,4 @@
 {
-"Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)",
 "Questions fréquentes": "FAQ",
 "Questions fréquentes : voir la sous-page « ": "Frequently asked questions: see the sub-page “ ",
 "Questions fréquentes sur ": "Frequently asked questions about ",
@@ -134,6 +133,7 @@
 "Relier les pièces Diamond aux # de pièce de l'entreprise (BOM de l'ERP, IA) ?": "Link the Diamond parts to the company part numbers (ERP BOM, AI)?",
 "Relier à": "Link to",
 "Relire assez souvent pour faire confiance aux listes ; Weekly Review.": "Review often enough to trust the lists; Weekly Review.",
+"Relire le même fichier Excel après l'avoir changé et enregistré": "Read the same Excel file again after changing and saving it",
 "Relisez le résultat, puis importez-le : la vérification à blanc signale ce que l'IA a mal rempli.": "Review the result, then import it: the dry-run check flags what the AI filled in wrongly.",
 "Remettre cette reprise": "Hand in this retake",
 "Remettre mes réponses": "Hand in my answers",
@@ -1427,6 +1427,7 @@
 "Télécharger ": "Download ",
 "Télécharger le .json": "Download the .json",
 "Télécharger le PDF": "Download the PDF",
+"Télécharger le classeur Excel du plan affiché": "Download the Excel workbook of the plan shown",
 "Télécharger le contexte (.zip)": "Download the context (.zip)",
 "Télécharger le fichier Excel": "Download the Excel file",
 "Télécharger une sauvegarde complète (une copie reste aussi sur le serveur)": "Download a full backup (a copy also stays on the server)",
@@ -1467,5 +1468,6 @@
 "Un code par étape du PDP : la feuille de temps de l'équipe montre où le temps a été passé, phase par phase (A. Discovery … D. Validation et lancement).": "One code per PDP step: the team's timesheet shows where time was spent, phase by phase (A. Discovery … D. Validation and launch).",
 "Un commentaire dans « Commentaire / suivi » (colonne M) est ajouté à l'historique signé.": "A comment in “Comment / follow-up” (column M) is added to the signed history.",
 "Un congé santé peut être accordé sous approbation, sans être déduit de la banque de vacances [à confirmer].": "Health leave can be granted with approval, without being deducted from the vacation bank [to be confirmed].",
-"Un cookie volé ne s'ouvre pas depuis un autre poste": "A stolen cookie does not open from another workstation"
+"Un cookie volé ne s'ouvre pas depuis un autre poste": "A stolen cookie does not open from another workstation",
+"Un coolant circule dans une cold plate en aluminium collée sous le module.": "A coolant flows in an aluminium cold plate bonded under the module."
 }

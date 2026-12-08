@@ -853,6 +853,7 @@
 "Afficher les annulées": "Show cancelled",
 "Afficher les tasks": "Show tasks",
 "Afficher seulement les compétences d'un métier ou d'un groupe technique (aucune note n'est effacée)": "Show only the competencies of one trade or technical group (no rating is erased)",
+"Afficher un classeur Excel du plan (le format de « Exporter : Excel » de DynamiteAgile). On peut aussi déposer le fichier sur la page.": "Show an Excel workbook of the plan (the format of DynamiteAgile's « Export: Excel »). You can also drop the file on the page.",
 "Agence du revenu du Canada": "Canada Revenue Agency",
 "Agenda : échéances passées et des deux prochaines semaines (tickets, tasks Exploration, CCB Reviews).": "Agenda: past due dates and those of the next two weeks (tickets, Exploration tasks, CCB Reviews).",
 "Agile (tickets, Sprints, réglages)": "Agile (tickets, Sprints, settings)",
@@ -1467,5 +1468,6 @@
 "Belgique": "Belgium",
 "Bench B-60 et alimentation de référence": "Bench B-60 and reference power supply",
 "Bench B-60, référence": "Bench B-60, reference",
-"Besoins (Needs)": "Needs"
+"Besoins (Needs)": "Needs",
+"Besoins des étudiants": "Student needs"
 }

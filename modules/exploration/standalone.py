@@ -17,20 +17,42 @@ from pathlib import Path
 from core import space_i18n
 from core.files import RawFile
 
-from . import plan
+from . import countries, fields, nonhr, plan, transfer
 
 STATIC = Path(__file__).resolve().parent.parent.parent / "static"
 STYLES = ["css/app.css", "css/themes.css", "css/sketch.css", "css/agile.css", "css/exploration.css"]
-BEFORE = ["js/api.js", "js/tools/i18n.js", "js/tools/i18n_dom.js", "js/tools/choices.js", "js/exploration/standalone.js"]
+BEFORE = ["js/api.js", "js/tools/i18n.js", "js/tools/i18n_dom.js", "js/tools/choices.js", "js/exploration/standalone.js",
+          "js/exploration/standalone_xlsx.js", "js/exploration/standalone_plan.js", "js/exploration/standalone_build.js"]
 SKIP = {"/js/exploration/exploration_io.js"}  # the Import / Export screen (the export buttons are hidden by CSS)
 
 WORDS = {
     "fr": {"asof": "État au", "by": "exporté par", "badge": "Lecture seule",
-           "readonlyTip": "Copie du plan exportée de DynamiteAgile : on regarde, on filtre, on zoome ; rien n'est enregistré.",
-           "readonly": "Lecture seule : ce fichier est une copie du plan. Les changements se font dans DynamiteAgile."},
+           "readonlyTip": "Copie du plan : on regarde, on filtre, on zoome ; les changements se font dans le fichier Excel "
+                          "du plan ou dans DynamiteAgile.",
+           "readonly": "Lecture seule : changez le plan dans son fichier Excel (puis « Ouvrir un Excel… ») ou dans DynamiteAgile.",
+           # 0.60.145 (D-O-158): the file as a viewer of the plan's Excel workbook
+           "source": "Source :", "read": "lu le", "open": "Ouvrir un Excel…",
+           "openTip": "Afficher un classeur Excel du plan (le format de « Exporter : Excel » de DynamiteAgile). "
+                      "On peut aussi déposer le fichier sur la page.",
+           "reload": "↻ Recharger", "reloadTip": "Relire le même fichier Excel après l'avoir changé et enregistré",
+           "excelTip": "Télécharger le classeur Excel du plan affiché",
+           "saveHtml": "Enregistrer ce HTML", "saveTip": "Un nouveau fichier .html qui contient le plan affiché et son classeur "
+                                                      "Excel : un seul fichier à partager",
+           "loaded": "Plan lu : # task(s).", "problems": "Lignes laissées de côté ou problèmes du fichier :",
+           "line": "Ligne", "close": "Fermer"},
     "en": {"asof": "As of", "by": "exported by", "badge": "Read only",
-           "readonlyTip": "Copy of the plan exported from DynamiteAgile: look, filter, zoom; nothing is saved.",
-           "readonly": "Read only: this file is a copy of the plan. Changes are made in DynamiteAgile."},
+           "readonlyTip": "Copy of the plan: look, filter, zoom; changes are made in the plan's Excel workbook or in "
+                          "DynamiteAgile.",
+           "readonly": "Read only: change the plan in its Excel workbook (then « Open an Excel… ») or in DynamiteAgile.",
+           "source": "Source:", "read": "read on", "open": "Open an Excel…",
+           "openTip": "Show an Excel workbook of the plan (the format of DynamiteAgile's « Export: Excel »). "
+                      "You can also drop the file on the page.",
+           "reload": "↻ Reload", "reloadTip": "Read the same Excel file again after changing and saving it",
+           "excelTip": "Download the Excel workbook of the plan shown",
+           "saveHtml": "Save this HTML", "saveTip": "A new .html file holding the plan shown and its Excel workbook: "
+                                                  "one file to share",
+           "loaded": "Plan read: # task(s).", "problems": "Rows left out or problems in the file:",
+           "line": "Row", "close": "Close"},
 }
 
 CSS = """
@@ -44,7 +66,17 @@ CSS = """
 .exs-bar .exs-logo-a { color: #ff8a3d; } .exs-bar .exs-logo-b { color: #8fc1ff; }
 .exs-title { font-weight: 600; } .exs-meta { opacity: .8; }
 .exs-ro { border: 1px solid rgba(255,255,255,.5); border-radius: 999px; padding: .05rem .6rem; font-size: .8rem; }
-.exs-langs { margin-left: auto; display: inline-flex; gap: 2px; }
+.exs-langs { display: inline-flex; gap: 2px; }
+.exs-actions { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: .35rem; }
+.exs-bar .exs-btn { background: #fff; color: #1f2a44; border: 0; border-radius: 4px; padding: .2rem .65rem; font: inherit;
+  font-size: .82rem; font-weight: 600; cursor: pointer; }
+.exs-bar .exs-btn:hover { background: #ffe3cf; }
+.exs-notice { position: relative; margin: .6rem 1.2rem 0; padding: .6rem 2.2rem .6rem .9rem; border: 1px solid #e2a03f;
+  background: #fff6e5; border-radius: 6px; font-size: .88rem; }
+.exs-notice ul { margin: .3rem 0 0 1.1rem; padding: 0; }
+.exs-close { position: absolute; top: .3rem; right: .5rem; border: 0; background: none; font-size: 1.2rem; cursor: pointer; }
+body.exs-drop::after { content: ""; position: fixed; inset: 8px; border: 3px dashed #2f6fde; border-radius: 12px;
+  background: rgba(47, 111, 222, .08); pointer-events: none; z-index: 9999; }
 .exs-lang { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.45); padding: .15rem .55rem;
   cursor: pointer; font: inherit; font-size: .8rem; }
 .exs-bar .exs-lang.on { background: #fff; color: #1f2a44; font-weight: 700; }
@@ -111,6 +143,14 @@ def dictionary(conn, project_id, corpus):
     return out
 
 
+def rules():
+    """The word lists of transfer.read_file / plan.clean / fields / countries / nonhr, for standalone_plan.js: one source."""
+    return {"aliases": transfer.ALIASES, "statuses": plan.STATUSES, "status_aliases": plan.STATUS_ALIASES,
+            "countries": {c: [fr, en, list(more)] for c, (fr, en, more) in countries.COUNTRIES.items()},
+            "tags": countries.TAGS, "categories": {c: list(v) for c, v in nonhr.CATEGORIES.items()},
+            "category_lookup": dict(nonhr._LOOKUP), "skill_words": fields.SKILL_WORDS, "cost_sheets": list(nonhr.SHEET_NAMES)}
+
+
 def plan_data(ctx):
     """The plan as the screen receives it, for a reader: no account names, no ids of the platform's people."""
     data = plan.api_plan(ctx)
@@ -133,7 +173,10 @@ def build(ctx, project, project_id, lang):
     corpus = "\n".join(text for rel, text in scripts if "/exploration/" in rel) + "\n" + json.dumps(data, ensure_ascii=False)
     bundle = {"project": {"id": project_id, "key": project["key"], "name": project["name"]}, "plan": data,
               "lang": lang, "exported_on": today, "exported_by": ctx.user["display_name"] or "",
-              "words": WORDS, "assets": assets, "dictionary": dictionary(ctx.conn, project_id, corpus)}
+              "words": WORDS, "assets": assets, "dictionary": dictionary(ctx.conn, project_id, corpus),
+              "rules": rules(),  # 0.60.145 (D-O-158): the word lists of the import, for the Excel viewer
+              "excel": base64.b64encode(transfer.export_xlsx(ctx.conn, project)).decode("ascii"),
+              "excel_name": "{}_exploration_{}.xlsx".format(project["key"], today), "source": None}
     styles = "\n".join(_read(rel) for rel in STYLES)
     styles = re.sub(r"@font-face\s*\{[^}]*\}", "", styles).replace("</", "<\\/") + CSS
     sprite = _read("img/competencies.svg")
@@ -160,7 +203,7 @@ def _escape(text):
 
 def api_export_html(ctx):
     project_id, _role = plan.access(ctx)
-    project = ctx.conn.execute("SELECT key, name FROM projects WHERE id = ?", (project_id,)).fetchone()
+    project = ctx.conn.execute("SELECT id, key, name FROM projects WHERE id = ?", (project_id,)).fetchone()
     lang = "en" if (ctx.query or {}).get("lang") == "en" else "fr"
     data = build(ctx, project, project_id, lang)
     name = "{}_gantt_{}.html".format(project["key"], dt.date.today().isoformat())

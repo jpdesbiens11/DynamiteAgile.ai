@@ -76,6 +76,12 @@ def _readme(project, start, people, assignees=None, settings=None):
         sheet.add(("Default Hourly Rate", xlsx.HEADER), "{:g} {}/h".format(settings["hourly_rate"], settings["currency"]))
         for code, rate in sorted(settings.get("country_rates", {}).items()):
             sheet.add(("Hourly Rate " + code, xlsx.HEADER), "{:g} {}/h ({})".format(rate, settings["currency"], countries.label(code)))
+        # 0.60.145 (D-O-158): the rest of the Synthèse settings, so that the workbook alone gives the whole plan (the
+        # stand-alone Gantt reads them; the import of the platform reads only Plan Start)
+        sheet.add(("Hours per Week", xlsx.HEADER), "{:g}".format(settings["hours_per_week"]))
+        sheet.add(("Schedule Contingency (%)", xlsx.HEADER), "{:g}".format(settings["contingency_pct"]))
+        sheet.add(("Cost Contingency (%)", xlsx.HEADER), "{:g}".format(settings["cost_contingency_pct"]))
+        sheet.add(("Currency", xlsx.HEADER), settings["currency"])
     sheet.add()
     rules = [
         ("Principe", "Une ligne = une task du plan. La feuille « Plan » est le plan complet : à l'import, les tasks "

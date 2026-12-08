@@ -3,7 +3,11 @@
    plan itself (JSON in #da-standalone), the flags and icons as data: addresses, and the part of the English dictionary
    the plan needs. This script stands in for the server: DA.api.get of the plan answers from the file, every write is
    refused (read only), the dictionary of i18n_dom.js is served from the file. Nothing is fetched from the network.
-   On the platform this script is never loaded. */
+   On the platform this script is never loaded.
+   0.60.145 (D-O-158): the file is also a viewer of the plan's Excel workbook (the format of « Exporter : Excel ») --
+   « Ouvrir un Excel… » (or drop it on the page) draws that workbook (standalone_xlsx.js, standalone_build.js),
+   « Recharger » reads it again after a change in Excel, « Excel » gives the workbook of the plan shown, « Enregistrer
+   ce HTML » writes a new single file that holds the plan shown and its workbook. */
 (function () {
   "use strict";
 
@@ -11,8 +15,10 @@
   if (!node) return;
   const B = JSON.parse(node.textContent);
   const { el, clear } = DA;
+  const EX = DA.exploration = DA.exploration || {};
   const assets = B.assets || {};
   const words = () => B.words[DA.lang ? DA.lang() : "fr"] || B.words.fr;
+  let pristine = "", handle = null, report = null;
 
   DA.standalone = B;
   DA.assetUrl = (path) => (Object.prototype.hasOwnProperty.call(assets, path) ? assets[path] : path);
@@ -38,29 +44,130 @@
     return Promise.reject(new TypeError(words().readonly));
   };
 
+  /* ---------- files ---------- */
+  const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  function toBase64(bytes) {
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  function save(blob, name) {
+    const a = el("a", { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  async function load(file) {
+    const w = words();
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const sheets = await EX.readXlsx(bytes);
+      const out = EX.standaloneBuild(sheets, B.plan, B.rules, today());
+      B.plan = out.data;
+      B.excel = toBase64(bytes);
+      B.excel_name = file.name;
+      B.source = { name: file.name, read_on: today() };
+      report = { rows: out.report, problems: out.problems };
+      DA.toast(w.loaded.replace("#", out.data.tasks.length), "success");
+    } catch (err) {
+      report = { rows: [], problems: [file.name + " : " + err.message] };
+    }
+    paint();
+    DA.views.exploration(document.getElementById("main"), [B.project.key, "plan"]);
+  }
+
+  async function pick() {
+    if (window.showOpenFilePicker) {
+      try {
+        [handle] = await window.showOpenFilePicker({ types: [{ description: "Excel",
+          accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"] } }] });
+        return load(await handle.getFile());
+      } catch (err) {
+        if (err && err.name === "AbortError") return null;
+        handle = null;  // file:// refused in this browser: the classic way below
+      }
+    }
+    const input = el("input", { type: "file", accept: ".xlsx", hidden: "" });
+    input.addEventListener("change", () => { if (input.files[0]) load(input.files[0]); input.remove(); });
+    document.body.append(input);
+    input.click();
+    return null;
+  }
+
+  function saveHtml() {
+    const bundle = Object.assign({}, B, { exported_on: B.source ? B.source.read_on : B.exported_on });
+    const text = JSON.stringify(bundle).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026")
+      .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    const open = '<script type="application/json" id="' + node.id + '">';  // never written whole here: the JSON block is the first
+    const at = pristine.indexOf(open);
+    const end = pristine.indexOf("<" + "/script>", at);
+    const html = "<!DOCTYPE html>\n" + pristine.slice(0, at + open.length) + text + pristine.slice(end);
+    save(new Blob([html], { type: "text/html" }), B.project.key + "_gantt_" + today() + ".html");
+  }
+
+  function downloadExcel() {
+    if (!B.excel) return;
+    save(new Blob([fromBase64(B.excel)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+      B.excel_name || B.project.key + "_exploration.xlsx");
+  }
+
+  /* ---------- bar ---------- */
   function bar() {
     const w = words();
     const lang = DA.lang();
-    const pick = (value, label) => el("button", { type: "button", class: "exs-lang" + (lang === value ? " on" : ""),
+    const pickLang = (value, label) => el("button", { type: "button", class: "exs-lang" + (lang === value ? " on" : ""),
       "aria-pressed": String(lang === value), onclick: () => { try { localStorage.setItem("da.standalone.lang", value); }
         catch (e) { /* private window */ } DA.setLanguage(value); } }, label);
+    const btn = (label, title, onclick, extra) => el("button", Object.assign({ type: "button", class: "exs-btn", title, onclick }, extra || {}), label);
+    const source = B.source ? w.source + " " + B.source.name + " · " + w.read + " " + B.source.read_on
+      : w.asof + " " + B.exported_on + " · " + w.by + " " + B.exported_by;
     return el("header", { class: "exs-bar", "data-no-i18n": "" },
       el("span", { class: "exs-logo" }, el("span", { class: "exs-logo-a" }, "Dynamite"), el("span", { class: "exs-logo-b" }, "Agile")),
       el("span", { class: "exs-title" }, B.project.key + " · " + B.project.name),
-      el("span", { class: "exs-meta" }, w.asof + " " + B.exported_on + " · " + w.by + " " + B.exported_by),
+      el("span", { class: "exs-meta" }, source),
       el("span", { class: "exs-ro", title: w.readonlyTip }, w.badge),
-      el("span", { class: "exs-langs", role: "group", "aria-label": "FR | EN" }, pick("fr", "FR"), pick("en", "EN")));
+      el("span", { class: "exs-actions", "data-new": "0.60.145-excel-viewer" },
+        btn(w.open, w.openTip, pick),
+        handle ? btn(w.reload, w.reloadTip, async () => load(await handle.getFile())) : null,
+        B.excel ? btn("Excel", w.excelTip, downloadExcel) : null,
+        btn(w.saveHtml, w.saveTip, saveHtml)),
+      el("span", { class: "exs-langs", role: "group", "aria-label": "FR | EN" }, pickLang("fr", "FR"), pickLang("en", "EN")));
+  }
+
+  function notice() {
+    if (!report || (!report.rows.length && !report.problems.length)) return null;
+    const w = words();
+    return el("div", { class: "exs-notice", role: "alert", "data-no-i18n": "" },
+      el("button", { type: "button", class: "exs-close", "aria-label": w.close, onclick: () => { report = null; paint(); } }, "×"),
+      el("b", null, w.problems),
+      el("ul", null, report.problems.map((p) => el("li", null, p)),
+        report.rows.map((r) => el("li", null, w.line + " " + r.line + (r.code ? " (" + r.code + ")" : "") + " : " + r.detail))));
+  }
+
+  function paint() {
+    const top = document.getElementById("exs-top");
+    clear(top);
+    top.append(bar(), notice() || "");
   }
 
   DA.standaloneBoot = function () {
-    const top = document.getElementById("exs-top");
+    pristine = document.documentElement.outerHTML;  // before anything is drawn: the file as it was written
     const main = document.getElementById("main");
     let lang = B.lang;
     try { lang = localStorage.getItem("da.standalone.lang") || lang; } catch (e) { /* private window */ }
-    const paint = () => { clear(top); top.append(bar()); };
     window.addEventListener("da:language", paint);
     DA.setLanguage(lang === "en" ? "en" : "fr");
     paint();
+    document.addEventListener("dragover", (ev) => { ev.preventDefault(); document.body.classList.add("exs-drop"); });
+    document.addEventListener("dragleave", (ev) => { if (!ev.relatedTarget) document.body.classList.remove("exs-drop"); });
+    document.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      document.body.classList.remove("exs-drop");
+      const file = ev.dataTransfer && ev.dataTransfer.files[0];
+      if (file) { handle = null; load(file); }
+    });
     DA.views.exploration(main, [B.project.key, "plan"]);
   };
 })();

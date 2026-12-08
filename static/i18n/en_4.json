@@ -123,6 +123,7 @@
 "Lignes avec essai clé": "Rows with key test",
 "Lignes avec essai clé (Test Base)": "Rows with key test (Test Base)",
 "Lignes du DFMEA": "DFMEA lines",
+"Lignes laissées de côté ou problèmes du fichier :": "Rows left out or problems in the file:",
 "Lignes notées": "Lines rated",
 "Limite d'environnement du capteur à temps de vol, couverte par les ultrasons : aucune caractéristique de produit à tenir.": "Environmental limit of the ToF sensor, covered by the ultrasound: no product characteristic to hold.",
 "Limite d'environnement du sensor à temps de vol, couverte par les ultrasons : aucune caractéristique de produit à tenir.": "Environmental limit of the ToF sensor, covered by the ultrasound: no product characteristic to hold.",
@@ -1467,5 +1468,6 @@
 "Question trop vague (« améliorer le produit ») : la reformuler.": "Question too vague (“improve the product”): rephrase it.",
 "Question à laquelle il répond": "Question it answers",
 "Questionner et supprimer": "Question and delete",
-"Questions / réponses client": "Customer Q&A"
+"Questions / réponses client": "Customer Q&A",
+"Questions client à traiter (Goldmine)": "Customer questions to handle (Goldmine)"
 }
