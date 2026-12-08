@@ -69,6 +69,7 @@
       B.excel = toBase64(bytes);
       B.excel_name = file.name;
       B.source = { name: file.name, read_on: today() };
+      title(out.project, file.name);
       report = { rows: out.report, problems: out.problems };
       DA.toast(w.loaded.replace("#", out.data.tasks.length), "success");
     } catch (err) {
@@ -76,6 +77,17 @@
     }
     paint();
     DA.views.exploration(document.getElementById("main"), [B.project.key, "plan"]);
+  }
+
+  /* 0.60.147: the title follows the workbook opened -- its « Lisez-moi » title, else the file name -- never the plan
+     the HTML file was first written with. The key stays the route of the screen (DA.views.exploration). */
+  function title(found, fileName) {
+    const name = (found && found.name) || String(fileName || "").replace(/\.xlsx$/i, "").replace(/\s*\(\d+\)$/, "")
+      .replace(/[_]+/g, " ").trim() || B.project.name;
+    B.project.name = name;
+    B.project.label = found ? found.key : "";
+    DA.session.projects[0].name = name;
+    document.title = name + " — Gantt";
   }
 
   async function pick() {
@@ -103,7 +115,9 @@
     const open = '<script type="application/json" id="' + node.id + '">';  // never written whole here: the JSON block is the first
     const at = pristine.indexOf(open);
     const end = pristine.indexOf("<" + "/script>", at);
-    const html = "<!DOCTYPE html>\n" + pristine.slice(0, at + open.length) + text + pristine.slice(end);
+    const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const head = pristine.slice(0, at).replace(/<title>[\s\S]*?<\/title>/, "<title>" + esc(document.title) + "<" + "/title>");
+    const html = "<!DOCTYPE html>\n" + head + open + text + pristine.slice(end);
     save(new Blob([html], { type: "text/html" }), B.project.key + "_gantt_" + today() + ".html");
   }
 
@@ -128,7 +142,8 @@
       el("span", { class: "da-logo" }, el("img", { class: "brand-mark", src: DA.assetUrl("/favicon.svg"), alt: "" }),
         el("span", { class: "brand", role: "img", "aria-label": "Dynamite Agile" },
           el("span", { class: "brand-dynamite" }, "Dynamite"), el("span", { class: "brand-agile" }, "Agile"))),
-      el("span", { class: "exs-title" }, B.project.key + " · " + B.project.name),
+      el("span", { class: "exs-title" }, (B.project.label === undefined ? B.project.key : B.project.label)
+        ? (B.project.label === undefined ? B.project.key : B.project.label) + " · " + B.project.name : B.project.name),
       el("span", { class: "exs-meta" }, source),
       el("span", { class: "exs-ro", title: w.readonlyTip }, w.badge),
       el("span", { class: "exs-actions", "data-new": "0.60.145-excel-viewer" },

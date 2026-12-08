@@ -1,12 +1,20 @@
-# Journal de mise à jour — 0.60.146
+# Journal de mise à jour — 0.60.147
+
+- **Version :** 0.60.146 → 0.60.147 (2026-12-08)
+- **Changements :**
+  1. **Exploration : le Gantt HTML prend le titre du classeur ouvert** (D-O-158, suite).
+- **Base de données :** aucune migration.
+- **Tests :** `tests/test_exploration_html.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.146
 
 - **Version :** 0.60.145 → 0.60.146 (2026-12-08)
 - **Changements :**
   1. **Exploration : le Gantt HTML au thème Carnet de la plateforme** (D-O-157, suite).
 - **Base de données :** aucune migration.
 - **Tests :** `tests/test_exploration_html.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.145
 

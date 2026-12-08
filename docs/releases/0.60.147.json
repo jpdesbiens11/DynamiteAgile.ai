@@ -1,0 +1,41 @@
+{
+  "version": "0.60.147",
+  "date": "2026-12-08",
+  "summary": {
+    "fr": "Exploration : le fichier HTML du Gantt prend le titre du classeur Excel ouvert.",
+    "en": "Exploration: the Gantt HTML file takes the title of the Excel workbook it opens."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Exploration : le Gantt HTML prend le titre du classeur ouvert",
+      "why": "Un classeur Excel ouvert dans le fichier HTML du Gantt donne son titre à la barre du haut, à l'en-tête « Exploration — … » et à l'onglet du navigateur : le titre de sa feuille « Lisez-moi » (« Plan d'exploration — <nom> (<CLÉ>) »), sinon le nom du fichier (sans « .xlsx » ni « (n) »). Avant, le titre restait celui du plan d'origine du fichier (ex. le Rover). « Enregistrer ce HTML » garde le nouveau titre. Aucune migration.",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.147.json",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "static/js/exploration/standalone.js",
+        "static/js/exploration/standalone_build.js",
+        "tests/test_exploration_html.py",
+        "tests/test_open_v060.py"
+      ]
+    }
+  ]
+}

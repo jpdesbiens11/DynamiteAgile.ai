@@ -19,6 +19,9 @@
     const num = (text) => { const m = /-?\d+(?:[.,]\d+)?/.exec(String(text || "").replace(/\s/g, "")); return m ? Number(m[0].replace(",", ".")) : null; };
     const cur = (text) => { const m = /\b([A-Z]{3})\b/.exec(String(text || "")); return m ? m[1] : null; };
     let rates = null;
+    // 0.60.147: the title of the export (« Plan d'exploration — <name> (<KEY>) », transfer._readme) names the project
+    const head = /^plan d['’]exploration\s*[—–-]\s*(.+?)\s*(?:\(([^()]{1,20})\))?\s*$/i.exec(String(((table || [])[0] || [])[0] || "").trim());
+    if (head) out.project = { name: head[1].slice(0, 200), key: (head[2] || "").trim().slice(0, 20) };
     (table || []).forEach((row) => {
       if (row.length < 2) return;
       const key = P_.norm(row[0]);
@@ -250,7 +253,7 @@
     const data = Object.assign({}, base, { start_date: start, tasks, settings: info.settings, members: [],
       assignees: Array.from(owners.values()), today, role: "reader", can_admin: false, me: null });
     data.summary = summary(tasks, start, info.settings, R, K);
-    return { data, report, problems: cost.problems };
+    return { data, report, problems: cost.problems, project: info.project || null };
   }
 
   EX.standaloneBuild = build;

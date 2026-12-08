@@ -206,6 +206,7 @@ class ExcelViewerTest(unittest.TestCase):
         self.assertEqual(mine["A"]["country"], "CA, CH")
         self.assertTrue(mine["D"]["late"])
         self.assertEqual(data["summary"], server["summary"])
+        self.assertEqual(out["project"], {"name": "Viewer", "key": "XLV"})  # 0.60.147: the title follows the workbook
 
     def test_02_bad_rows_are_reported(self):
         page = self.admin.raw_get(self.base + "/export.html")[2].decode("utf-8")
@@ -221,6 +222,7 @@ class ExcelViewerTest(unittest.TestCase):
         self.assertEqual(tasks["T5"]["status"], "doing")
         self.assertEqual(tasks["T5"]["start"], tasks["T1"]["end"])
         self.assertEqual([a["name"] for a in out["data"]["assignees"]], ["Nina", "Hugo"])
+        self.assertIsNone(out["project"])  # no « Lisez-moi » title: the file name names the plan (standalone.js)
         loop = {"Plan": [["ID", "Task", "Predecessors"], ["A", "a", "B"], ["B", "b", "A"]]}
         self.assertIn("Boucle", self.run_js(loop, b["plan"], b["rules"])["error"])
         self.assertIn("introuvables", self.run_js({"Plan": [["x"]]}, b["plan"], b["rules"])["error"])

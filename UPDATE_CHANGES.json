@@ -2,8 +2,8 @@
   "changes": [
     {
       "id": "C1",
-      "title": "Exploration : le Gantt HTML au thème Carnet de la plateforme",
-      "why": "Le fichier HTML du Gantt prend le thème par défaut de DynamiteAgile, « Carnet » (croquis d'ingénieur), comme l'écran : barre du haut blanche avec son trait de crayon, logo « DynamiteAgile » en Baloo 2 avec sa marque (la police et l'image sont dans le fichier), surligneur violet d'Exploration (data-module), boutons de la plateforme. Avant, le bandeau était marine et le logo dans la police du système. Aucune migration.",
+      "title": "Exploration : le Gantt HTML prend le titre du classeur ouvert",
+      "why": "Un classeur Excel ouvert dans le fichier HTML du Gantt donne son titre à la barre du haut, à l'en-tête « Exploration — … » et à l'onglet du navigateur : le titre de sa feuille « Lisez-moi » (« Plan d'exploration — <nom> (<CLÉ>) »), sinon le nom du fichier (sans « .xlsx » ni « (n) »). Avant, le titre restait celui du plan d'origine du fichier (ex. le Rover). « Enregistrer ce HTML » garde le nouveau titre. Aucune migration.",
       "files": [
         "CLAUDE.md",
         "UPDATE_CHANGES.json",
@@ -11,8 +11,7 @@
         "core/__init__.py",
         "docs/DECISIONS.md",
         "docs/ETAT_PROJET.md",
-        "docs/releases/0.60.146.json",
-        "modules/exploration/standalone.py",
+        "docs/releases/0.60.147.json",
         "site/en/guide.html",
         "site/en/home.html",
         "site/en/index.html",
@@ -27,6 +26,7 @@
         "site/versions.html",
         "static/apps/vitrine/index.html",
         "static/js/exploration/standalone.js",
+        "static/js/exploration/standalone_build.js",
         "tests/test_exploration_html.py",
         "tests/test_open_v060.py"
       ]
