@@ -1,0 +1,48 @@
+{
+  "version": "0.60.144",
+  "date": "2026-12-11",
+  "summary": {
+    "fr": "Le symbole de DynamiteAgile, carré aux coins vifs avec un éclair noir, le même partout : l'outil, la vitrine, le site et l'en-tête des exports Word et PDF.",
+    "en": "The DynamiteAgile mark, a sharp-cornered square with a black bolt, the same everywhere: the tool, the showcase page, the website and the header of the Word and PDF exports."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Le symbole de DynamiteAgile : carré aux coins vifs, éclair noir, le même partout",
+      "why": "Un seul dessin du symbole, sans aucun arrondi : un carré jaune aux coins vifs avec une bordure noire et un éclair rempli de noir (tools/brand_mark.py : deux rectangles et un polygone, aucun trait). Il remplace les trois versions qui coexistaient : le symbole crayonné de l'outil (onglet, barre du haut, page de connexion), le carré arrondi à l'éclair contourné de la vitrine et du site, et l'image d'en-tête des exports Word et PDF (étirée, désormais carrée). Le site et la vitrine sont reconstruits avec lui (en-tête et icône d'onglet). « python3 tools/brand_mark.py --png 1024 symbole.png » donne le symbole exact pour une vidéo ou une affiche. Le mot « DynamiteAgile » ne change pas. Aucune migration.",
+      "files": [
+        ".claude/skills/dynamite-design/SKILL.md",
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.144.json",
+        "modules/testing/templates/document.docx",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "static/favicon.svg",
+        "tests/test_logo.py",
+        "tests/test_open_v060.py",
+        "tools/brand_doc_template.py",
+        "tools/brand_mark.py",
+        "tools/build_site.py",
+        "tools/build_vitrine.py",
+        "tools/make_sketch_assets.py",
+        "tools/vitrine/template.html"
+      ]
+    }
+  ]
+}

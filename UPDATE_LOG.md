@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.143
+# Journal de mise à jour — 0.60.144
+
+- **Version :** 0.60.143 → 0.60.144 (2026-12-11)
+- **Changements :**
+  1. **Le symbole de DynamiteAgile : carré aux coins vifs, éclair noir, le même partout** (D-O-157).
+- **Base de données :** aucune migration.
+- **Champs [new] :** aucun (le symbole existant change de dessin).
+- **Tests :** `tests/test_logo.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.143
 
 - **Version :** 0.60.142 → 0.60.143 (2026-12-07)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** aucune migration.
 - **Champs [new] :** `0.60.143-pdf`.
 - **Tests :** `tests/test_exploration_pdf.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.142
 

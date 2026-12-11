@@ -32,6 +32,7 @@ TOOLS = [  # (icon, accent, name, sentence)
 
 def build():
     from core import APP_VERSION
+    from tools import brand_mark
     template = (BASE / "tools" / "vitrine" / "template.html").read_text(encoding="utf-8")
     sprite = (BASE / "static" / "img" / "icons.svg").read_text(encoding="utf-8")
     hero = (BASE / "static" / "img" / "sketch" / "hero.svg").read_text(encoding="utf-8")
@@ -44,6 +45,7 @@ def build():
                 .replace("/*JOURNEY_JS*/", (journey / "journey.js").read_text(encoding="utf-8").strip()))
     page = (template.replace("<!--SPRITE-->", sprite.strip()).replace("<!--HERO-->", hero.strip())
             .replace("<!--TOOLS-->", cards.strip()).replace("<!--VERSION-->", "version " + APP_VERSION)
+            .replace("<!--MARK-->", brand_mark.svg("logo-mark")).replace("MARK_DATA", brand_mark.data_uri())  # 0.60.144 (D-O-157)
             .replace("LOGO_FONT_DATA", "data:font/woff2;base64," + base64.b64encode(
                 (BASE / "static" / "fonts" / "baloo2-logo.woff2").read_bytes()).decode("ascii")))  # 0.60.32 (D-O-040)
     out = BASE / "static" / "apps" / "vitrine" / "index.html"

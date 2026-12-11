@@ -19,9 +19,13 @@ TEMPLATE = Path(__file__).resolve().parent.parent / "modules" / "testing" / "tem
 FOOTER_DEFAULT = "Document généré par Dynamite | Agile. La version électronique fait foi ; la version imprimée est pour référence."
 
 
-def rebrand(template, logo=None, footer=None, clean_cover=False):
-    """Rewrite the template in place. Returns the list of what changed."""
-    if logo is not None and logo.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
+def rebrand(template, logo=None, footer=None, clean_cover=False, header=None):
+    """Rewrite the template in place. Returns the list of what changed.
+    logo: a PNG file, or its bytes (0.60.144: tools/brand_mark.py draws the mark of DynamiteAgile); header: a function
+    applied to the XML of the header (0.60.144: the picture drawn square)."""
+    if isinstance(logo, Path):
+        logo = logo.read_bytes()
+    if logo is not None and logo[:8] != b"\x89PNG\r\n\x1a\n":
         raise SystemExit("--logo : un fichier PNG est attendu.")
     changed = []
     tmp = template.with_suffix(".tmp")
@@ -29,8 +33,13 @@ def rebrand(template, logo=None, footer=None, clean_cover=False):
         for item in zin.infolist():
             data = zin.read(item.filename)
             if logo is not None and item.filename == "word/media/image1.png":
-                data = logo.read_bytes()
+                data = logo
                 changed.append("logo")
+            elif header is not None and item.filename == "word/header1.xml":
+                text = header(data.decode("utf-8"))
+                if text != data.decode("utf-8"):
+                    data = text.encode("utf-8")
+                    changed.append("header")
             elif footer is not None and item.filename == "word/footer1.xml":
                 text = data.decode("utf-8")
                 texts = list(re.finditer(r"(<w:t(?: [^>]*)?>)([^<]*)(</w:t>)", text))

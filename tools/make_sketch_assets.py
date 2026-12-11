@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sketch_rough import Pen, gear_points  # noqa: E402
 import story_pictos  # noqa: E402  (0.60.51, D-O-060: pictograms of the Diamond Storyline)
 import competency_icons  # noqa: E402  (0.60.116, D-O-129: icons of the competencies of Diamond)
+import brand_mark  # noqa: E402  (0.60.144, D-O-157: the mark of DynamiteAgile, one source)
 
 ROOT = Path(__file__).resolve().parent.parent / "static" / "img"
 INK = "#26323f"
@@ -222,11 +223,9 @@ def empty_svg():
 
 
 def favicon_svg():
-    pen = Pen("favicon", jitter=0.5, passes=1)
-    p = [pen.fill(("rect", 3, 3, 26, 26), HL["yellow"], 0.95, 0, 0),
-         pen.stroke(("rect", 3, 3, 26, 26), color=INK, width=2.2),
-         pen.stroke(scaled(bolt(12, 3, 1.0), 2.4, -13, -3), color=INK, width=2.4)]
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">{}</svg>'.format("".join(p))
+    """0.60.144 (D-O-157): the mark of DynamiteAgile is no longer a pencil sketch -- square, sharp corners, a black filled
+    bolt, the same everywhere (tools/brand_mark.py)."""
+    return brand_mark.svg()
 
 
 # ---------------------------------------------------------------- « Terminal R&D » theme (D-B-088): crisp geometric set
