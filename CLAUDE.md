@@ -173,6 +173,10 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.144** (2026-12-11) : **le symbole de DynamiteAgile, carré partout** (D-O-157, `tools/brand_mark.py`) : carré jaune aux coins
+  vifs, bordure noire, éclair rempli de noir, sans aucun arrondi ; une seule source pour l'onglet et le logo de l'outil
+  (`static/favicon.svg`), la vitrine, le site (en-tête et icône d'onglet) et l'image d'en-tête du gabarit Word et des PDF
+  (`document.docx`, dessinée carrée) ; `--png 1024 fichier.png` pour une vidéo ou une affiche. Le mot « DynamiteAgile » ne change pas.
 - **0.60.143** (2026-12-07) : Exploration — **« Exporter : Excel · PDF »** (D-O-156, `modules/exploration/gantt_pdf.py`,
   `gantt_pdf_draw.py`, `pdf_synthesis.py`, `pdf_shapes.py`, `static/js/exploration/plan_pdf.js`) : le plan en PDF Tabloïd paysage pour
   un client, l'allure de l'écran (Synthèse facultative, Gantt avec colonnes, phases, barres, achats, chemin critique, légende, drapeaux

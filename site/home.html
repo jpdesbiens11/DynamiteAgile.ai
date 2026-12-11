@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DynamiteAgile — l'atelier libre de conception de produit</title>
 <meta name="description" content="DynamiteAgile : besoins, requirements, plan, sprints, wiki, essais, formation et heures pour les équipes de conception de produit. Logiciel libre (MIT), sur votre serveur.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='3' fill='%23ffd23f' stroke='%2326323f' stroke-width='2'/%3E%3Cpath d='M18 6 L11 17 H16 L14 26 L22 14 H17 Z' fill='none' stroke='%2326323f' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiBmaWxsPSIjMDAwMDAwIi8+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjZmZkMjNmIi8+PHBhdGggZD0iTTE5IDVMMTAgMThMMTUuNSAxOEwxMyAyN0wyMiAxMy41TDE2LjUgMTMuNVoiIGZpbGw9IiMwMDAwMDAiLz48L3N2Zz4=" type="image/svg+xml">
 <link rel="alternate" hreflang="fr" href="https://dynamiteagile.ca/home.html">
 <link rel="alternate" hreflang="en" href="https://dynamiteagile.ca/en/home.html">
 <style>
@@ -40,7 +40,7 @@ main, header, footer { position: relative; z-index: 1; }
 .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='6'%3E%3Cpath d='M0 3 Q30 1 60 3.4 T120 2.6 T180 3.5 T240 3' fill='none' stroke='%2326323f' stroke-opacity='.5' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x; }
 .logo { display: flex; align-items: center; gap: .55rem; font: 700 1.15rem var(--hand); text-decoration: none; color: var(--ink); }
-.logo-mark { width: 34px; height: 34px; }
+.logo-mark { width: 32px; height: 32px; flex: none; }  /* 0.60.144 (D-O-157): 32 px, the square falls on whole pixels */
 .top nav { display: flex; gap: .2rem; margin-left: auto; flex-wrap: wrap; }
 .top nav a { position: relative; padding: .35rem .65rem; color: var(--ink); text-decoration: none; font-weight: 500; z-index: 0; }
 .top nav a::after { content: ""; position: absolute; left: .4rem; right: .4rem; bottom: .15rem; height: .45rem; z-index: -1;
@@ -707,7 +707,7 @@ body.touring header.top, body.touring .progress-bar { z-index: 80; }  /* dimmed 
 </svg>
 <canvas id="energy" aria-hidden="true"></canvas>
 <header class="top">
-  <a class="logo" href="home.html"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="4" fill="#ffd23f" stroke="#26323f" stroke-width="2"/><path d="M18 6 L11 17 H16 L14 26 L22 14 H17 Z" fill="none" stroke="#26323f" stroke-width="2" stroke-linejoin="round"/></svg><span class="logo-word" role="img" aria-label="Dynamite Agile"><span class="lw-d">Dynamite</span><span class="lw-a">Agile</span></span></a>
+  <a class="logo" href="home.html"><svg xmlns="http://www.w3.org/2000/svg" class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="#000000"/><rect x="4" y="4" width="24" height="24" fill="#ffd23f"/><path d="M19 5L10 18L15.5 18L13 27L22 13.5L16.5 13.5Z" fill="#000000"/></svg><span class="logo-word" role="img" aria-label="Dynamite Agile"><span class="lw-d">Dynamite</span><span class="lw-a">Agile</span></span></a>
   <nav aria-label="Pages"><a href="home.html" class="on" aria-current="page">Accueil</a><a href="installation.html">Installation</a><a href="guide.html">Guide</a><a href="modules.html">Modules</a><a href="versions.html">Versions</a></nav>
   <a class="lang" href="en/home.html" hreflang="en" lang="en" title="English">EN</a>
   <button type="button" class="share-btn" data-new="0.60.47-site-share" data-t="[&quot;Partager&quot;, &quot;Partager cette page&quot;, &quot;Copier le lien&quot;, &quot;Lien copié ✓&quot;, &quot;Courriel&quot;, &quot;Texto&quot;, &quot;DynamiteAgile : un outil libre pour développer un produit, du besoin au lancement. Regarde :&quot;]" aria-haspopup="true" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg><span>Partager</span></button>
@@ -973,7 +973,7 @@ body.touring header.top, body.touring .progress-bar { z-index: 80; }  /* dimmed 
       <a class="btn" href="https://github.com/jpdesbiens11/Dynamite-Agile">Le code sur GitHub</a></div>
   </section>
 </main>
-<footer>DynamiteAgile · logiciel libre sous licence MIT · version 0.60.143 · Jean-Philippe Desbiens · <a href="installation.html#contact" data-new="0.60.74-contact">Nous joindre</a> · <a href="https://github.com/jpdesbiens11/Dynamite-Agile">GitHub</a></footer>
+<footer>DynamiteAgile · logiciel libre sous licence MIT · version 0.60.144 · Jean-Philippe Desbiens · <a href="installation.html#contact" data-new="0.60.74-contact">Nous joindre</a> · <a href="https://github.com/jpdesbiens11/Dynamite-Agile">GitHub</a></footer>
 <script>
 (function () {
   "use strict";

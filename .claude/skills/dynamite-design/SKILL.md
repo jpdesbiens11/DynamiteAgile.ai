@@ -117,6 +117,9 @@ Un **nouvel outil** choisit son accent (ni orange Dynamite, ni bleu Agile) et l'
   et que chaque icône utilisée existe.
 - **Logo d'outil** : `DA.mark("<clé>")` → `static/img/marks/<clé>.svg` et `static/img/marks-term/<clé>.svg`
   (les deux obligatoires). Le logo de l'outil est son nom en texte (`companyBrand` de `app.js`) avec le favicon.
+- **Symbole de DynamiteAgile** (D-O-157) : carré jaune aux coins vifs, bordure noire, éclair rempli de noir, jamais
+  crayonné ni arrondi (aucun `rx`, aucun trait). Une seule source, `tools/brand_mark.py` : favicon, vitrine, site,
+  en-tête Word / PDF ; `python3 tools/brand_mark.py --png 1024 f.png` pour une vidéo ou une affiche. Ne pas le redessiner.
 - Un PNG de marque est permis s'il est servi localement depuis `static/img/`, sans texte et de quelques dizaines
   de Ko.
 

@@ -48,10 +48,9 @@ def _top(current, lang):
     label, title, other = T.SWITCH[lang]
     switch = ('<a class="lang" href="{}" hreflang="{}" lang="{}" title="{}">{}</a>'
               .format(("en/" if lang == "fr" else "../") + current, other, other, title, label))
-    return ('<header class="top">\n  <a class="logo" href="home.html"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">'
-            '<rect x="3" y="3" width="26" height="26" rx="4" fill="#ffd23f" stroke="#26323f" stroke-width="2"/>'
-            '<path d="M18 6 L11 17 H16 L14 26 L22 14 H17 Z" fill="none" stroke="#26323f" stroke-width="2" stroke-linejoin="round"/>'
-            '</svg><span class="logo-word" role="img" aria-label="Dynamite Agile"><span class="lw-d">Dynamite</span><span class="lw-a">Agile</span></span></a>\n  <nav aria-label="Pages">{}</nav>\n  {}\n'
+    from tools import brand_mark  # 0.60.144 (D-O-157): the same square mark as the tool and the showcase page
+    return ('<header class="top">\n  <a class="logo" href="home.html">' + brand_mark.svg("logo-mark")
+            + '<span class="logo-word" role="img" aria-label="Dynamite Agile"><span class="lw-d">Dynamite</span><span class="lw-a">Agile</span></span></a>\n  <nav aria-label="Pages">{}</nav>\n  {}\n'
             '  {}\n  <a class="btn btn-primary gh" href="{}">GitHub</a>\n</header>').format(links, switch, _share(lang), REPO)
 
 
