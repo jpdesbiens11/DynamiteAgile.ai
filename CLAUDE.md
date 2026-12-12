@@ -173,6 +173,12 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.144** (2026-12-12) : **Paquet IA d'un Space** (D-O-157, lot noyau v0.40, `core/aipack*.py`, `#/aipack/KEY`,
+  `static/js/tools/aipack*.js`) : .zip sans sceau des sections cochées (Pages en Markdown, Test Base, Requirements, tickets, tout
+  Diamond, croquis et PDF, `codes.json`, `LISEZ-MOI_IA.md`) ; retour mixte (données .json, pages .md / Word .docx / HTML, sous-dossier =
+  sous-pages, feuilles de concept, texte) : nouveau coché, modifié décoché, rien retiré, par les routes des écrans (`modules/diamond/rt.py`
+  généralisé) ; liens `[[CODE]]` partout (`core/xref.py`, `static/js/tools/xref.js`, `#/xref/KEY/CODE`, codes « +… ») ; anglais du
+  contenu aller-retour (`core/aipack_i18n.py`) ; « Données » : phrase de passe facultative.
 - **0.60.143** (2026-12-07) : Exploration — **« Exporter : Excel · PDF »** (D-O-156, `modules/exploration/gantt_pdf.py`,
   `gantt_pdf_draw.py`, `pdf_synthesis.py`, `pdf_shapes.py`, `static/js/exploration/plan_pdf.js`) : le plan en PDF Tabloïd paysage pour
   un client, l'allure de l'écran (Synthèse facultative, Gantt avec colonnes, phases, barres, achats, chemin critique, légende, drapeaux

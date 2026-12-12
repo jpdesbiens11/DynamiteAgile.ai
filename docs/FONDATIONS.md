@@ -589,3 +589,14 @@ Aucune donnée n'est effacée : rallumée, la partie est telle qu'elle était. U
   project_id?}` (`modules.change_hooks()`) ; sans crochet, le noyau lit la ligne (numéro, code, titre) et l'onglet du préfixe.
 - `#/changes/<SPACE>` montre ces lignes aux membres du Space ; l'état lu (dernière visite, « Vu ») est personnel et ne part
   jamais avec un Space (`backup.SKIP`). Les exports, vues et lectures ne sont pas des changements.
+
+## 17. Paquet IA d'un Space et liens [[CODE]] (0.60.144, lot noyau v0.40, D-O-157)
+
+- `core/aipack*.py` porte l'aller-retour d'un Space avec un assistant IA : un .zip sans sceau, fait pour être modifié. Il n'écrit
+  jamais lui-même : chaque ligne passe par la route de son écran (`RoundTrip.call`, `modules/diamond/rt.py`), donc par ses droits,
+  ses contrôles et son journal. Un module qui veut voyager dans le paquet décrit ses éléments par une `Section` (champs, code,
+  routes de création et de mise à jour) ; rien n'est jamais retiré par un paquet, une modification arrive décochée.
+- Un code entre doubles crochets, `[[CODE]]`, dans un texte affiché du Space est un lien vers l'artéfact (`core/xref.py` donne
+  l'index des codes ; `static/js/tools/xref.js` fait le lien, d'après la langue affichée). Un module dont les éléments ont un code
+  l'ajoute à `xref.index` ; une page du wiki garde un vrai lien `#/xref/<KEY>/<CODE>`.
+- L'anglais du contenu voyage avec le paquet et revient au dictionnaire du Space (`core/space_i18n.py`) par sa route.

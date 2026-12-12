@@ -78,7 +78,9 @@ def _members(ctx, projects):
 
 def api_export(ctx):
     permissions.require_admin(ctx.user)
-    passphrase = seal.check_passphrase(ctx.body.get("passphrase"))
+    passphrase = str(ctx.body.get("passphrase") or "")  # 0.60.144 (D-O-157): optional -- empty, the package is not sealed
+    if passphrase:
+        seal.check_passphrase(passphrase)
     seal.purge(ctx)
     wanted = {str(k).upper() for k in (ctx.body.get("spaces") or [])}
     projects = [dict(r) for r in ctx.conn.execute("SELECT id, key, name, description FROM projects ORDER BY key")]
@@ -95,7 +97,7 @@ def api_export(ctx):
         _info, rows = backup.collect(ctx.conn, p["id"])
         spaces.append({"key": p["key"], "name": p["name"], "counts": _counts(rows)})
     manifest = seal.write(seal.folder(ctx, "exports") / "{}.{}.{}".format(token, PREFIX, name), FMT, _members(ctx, projects),
-                          passphrase, {"created_by": ctx.user["display_name"], "spaces": spaces,
+                          passphrase, optional=True, extra={"created_by": ctx.user["display_name"], "spaces": spaces,
                                        "accounts": ctx.conn.execute("SELECT COUNT(*) FROM users").fetchone()[0],
                                        "migrations": [list(r) for r in ctx.conn.execute("SELECT module, version FROM schema_migrations")]})
     audit.log_action(ctx.conn, ctx.user["id"], "data_exported", "update", None,
@@ -142,11 +144,20 @@ def newer_schema(conn, manifest):
     return sorted("{} {}".format(m, v) for m, v in (tuple(x) for x in manifest.get("migrations", [])) if (m, v) not in here)
 
 
+def _seal_note(manifest):
+    if manifest.get("_sealed", True):
+        return "Sceau vérifié."
+    changed = manifest.get("_modified") or []
+    return "Paquet non scellé (exporté sans phrase de passe){}.".format(
+        " : {} fichier(s) modifié(s) depuis l'export ({}), importé(s) tel(s) quel(s)".format(len(changed), ", ".join(changed[:4]))
+        if changed else " : aucun fichier modifié depuis l'export")
+
+
 def api_open(ctx):
     permissions.require_admin(ctx.user)
     token = seal.clean_token(ctx.body.get("token"))
     path = seal.incoming(ctx, token, PREFIX)
-    z, manifest = seal.open_sealed(path, ctx.body.get("passphrase"), FMT, LABEL)
+    z, manifest = seal.open_sealed(path, ctx.body.get("passphrase"), FMT, LABEL, optional=True)
     missing = newer_schema(ctx.conn, manifest)
     if missing:
         raise ApiError(409, "Paquet exporté par la version {} : ce site ({}) n'a pas encore les migrations {}. Correctif : "
@@ -156,9 +167,9 @@ def api_open(ctx):
     existing = {r["username"].lower() for r in ctx.conn.execute("SELECT username FROM users")}
     new_accounts = [a["username"] for a in accounts if a["username"].lower() not in existing]
     steps = [{"id": "content", "title": "Contenu du paquet", "kind": "info",
-              "why": "Exporté le {} par {} depuis la version {} : {} Space(s), {} compte(s). Sceau vérifié.".format(
+              "why": "Exporté le {} par {} depuis la version {} : {} Space(s), {} compte(s). {}".format(
                   (manifest.get("created_at") or "")[:16].replace("T", " "), manifest.get("created_by"), manifest.get("app_version"),
-                  len(manifest.get("spaces", [])), len(accounts))},
+                  len(manifest.get("spaces", [])), len(accounts), _seal_note(manifest))},
              {"id": "accounts", "title": "Comptes", "kind": "accounts", "count": len(new_accounts),
               "why": "{} compte(s) à créer (mot de passe temporaire, changement obligatoire, jamais administrateur) ; {} déjà "
                      "présent(s), reconnus par leur identifiant et jamais modifiés.".format(len(new_accounts), len(accounts) - len(new_accounts)),
@@ -178,8 +189,9 @@ def api_open(ctx):
         s.update(n=n, status="pending", seen_by=[], by=None, at=None, comment="", files=[])
     state = review.create(seal.folder(ctx, "incoming"), token, manifest.get("app_version"), None, steps, kind=PREFIX,
                           extra={"sha_manifest": manifest.get("created_at")})
-    audit.log_action(ctx.conn, ctx.user["id"], "data_opened", "update", None, {"spaces": len(steps) - 2}, ctx.ip)
-    return review.summary(state)
+    audit.log_action(ctx.conn, ctx.user["id"], "data_opened", "update", None,
+                     {"spaces": len(steps) - 2, "sealed": manifest.get("_sealed", True)}, ctx.ip)
+    return dict(review.summary(state), sealed=manifest.get("_sealed", True))
 
 
 def _state(ctx):

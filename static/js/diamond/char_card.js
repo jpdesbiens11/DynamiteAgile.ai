@@ -31,7 +31,7 @@
       ["PFMEA · Control Plan", [(c.pfmea_refs || []).join(" · "), (c.cp_refs || []).join(" · ")].filter(Boolean).join(" — ") || "—"],
       ["Cpk exigé", c.control === "test100" ? "100 % (essai 100 %)" : c.cpk_req == null ? "—" : num(c.cpk_req, 2)
         + (c.cpk_required != null ? " (propre à " + c.code + ")" : " (client, classe " + c.class_code + ")")],
-      ["Essai", c.test_code ? el("a", { href: "#/testing/" + ctx.key }, c.test_code + " " + (c.test_title || "")) : "—"],
+      ["Essai", c.test_code ? el("a", { href: "#/testing/" + ctx.key + "/test/" + encodeURIComponent(c.test_code) }, c.test_code + " " + (c.test_title || "")) : "—"],
       ["Contrôle", d.labels.controls[c.control] || c.control], ["Status", D.charStatus(c)]];
     holder.append(el("section", { class: "dm-ch-card", "data-new": "0.60.102-char-card" },
       el("h1", null, D.charChip(c), " " + c.code + " · " + c.label, c.archived ? el("span", { class: "badge badge-off" }, " retirée") : null),

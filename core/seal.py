@@ -39,9 +39,11 @@ def _key(passphrase, salt):
     return hashlib.pbkdf2_hmac("sha256", passphrase.encode("utf-8"), salt, ITERATIONS)
 
 
-def write(target, fmt, members, passphrase, extra):
-    """Write a sealed zip to `target` (path or file object). `members`: iterable of (name, bytes)."""
-    passphrase = check_passphrase(passphrase)
+def write(target, fmt, members, passphrase, extra, optional=False):
+    """Write a sealed zip to `target` (path or file object). `members`: iterable of (name, bytes).
+    0.60.144 (D-O-157): optional (« Données »), no passphrase writes the package without SEAL.json -- the hashes stay."""
+    sealed = not (optional and not str(passphrase or ""))
+    passphrase = check_passphrase(passphrase) if sealed else ""
     hashes = {}
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as z:
         for name, data in members:
@@ -49,29 +51,37 @@ def write(target, fmt, members, passphrase, extra):
                 continue
             z.writestr(name, data)
             hashes[name] = hashlib.sha256(data).hexdigest()
-        manifest = dict(extra, format=fmt, format_version=1, app_version=APP_VERSION, created_at=db.utc_now(), files=hashes)
+        manifest = dict(extra, format=fmt, format_version=1, app_version=APP_VERSION, created_at=db.utc_now(), files=hashes,
+                        sealed=sealed)
         raw = json.dumps(manifest, ensure_ascii=False, indent=1).encode("utf-8")
         salt = secrets.token_bytes(16)
         z.writestr(MANIFEST_FILE, raw)
+        if not sealed:
+            return manifest
         z.writestr(SEAL_FILE, json.dumps({"algorithm": "HMAC-SHA256", "kdf": "PBKDF2-HMAC-SHA256", "iterations": ITERATIONS,
                                           "salt": salt.hex(), "hmac": hmac.new(_key(passphrase, salt), raw, "sha256").hexdigest()}))
     return manifest
 
 
-def open_sealed(path, passphrase, fmt, label):
-    """(ZipFile, manifest) after checking the seal and every member; ApiError naming the problem otherwise."""
+def open_sealed(path, passphrase, fmt, label, optional=False):
+    """(ZipFile, manifest) after checking the seal and every member; ApiError naming the problem otherwise.
+    0.60.144 (D-O-157): optional (« Données »), a package written without passphrase opens without one; a member changed since
+    the export is listed in manifest["_modified"] (shown at step 1) instead of refusing the package."""
     passphrase = str(passphrase or "")
     try:
         z = zipfile.ZipFile(path)
         raw = z.read(MANIFEST_FILE)
-        seal = json.loads(z.read(SEAL_FILE))
         manifest = json.loads(raw)
+        unsealed = optional and SEAL_FILE not in z.namelist()
+        seal = {} if unsealed else json.loads(z.read(SEAL_FILE))
     except (zipfile.BadZipFile, KeyError, ValueError, OSError):
         raise ApiError(400, "Ce fichier n'est pas un paquet « {} » scellé (manifest.json ou SEAL.json absent). Correctif : "
                             "choisissez le .zip produit par Admin → Update → {}.".format(label, label))
     if manifest.get("format") != fmt:
         raise ApiError(400, "Paquet de type « {} » : attendu « {} ». Correctif : importez-le dans le bon volet de Admin → "
                             "Update.".format(manifest.get("format"), fmt))
+    if unsealed:
+        return z, _unsealed(z, manifest)
     try:
         salt = bytes.fromhex(seal["salt"])
         # 0.60.88 (D-O-094): the count comes from the file -- a forged package asking for billions would hold the server;
@@ -102,6 +112,24 @@ def open_sealed(path, passphrase, fmt, label):
         if h.hexdigest() != digest:
             raise ApiError(403, "« {} » a été modifié depuis l'export (empreinte SHA-256 différente). Le paquet est refusé.".format(name))
     return z, manifest
+
+
+def _unsealed(z, manifest):
+    """The members of a package without seal: a missing one is refused (nothing to import), a changed or added one is listed."""
+    files = manifest.get("files") or {}
+    names = {i.filename for i in z.infolist() if not i.is_dir()} - {SEAL_FILE, MANIFEST_FILE}
+    for name in files:
+        if name not in names:
+            raise ApiError(400, "« {} » manque dans le paquet. Correctif : refaites l'export.".format(name))
+    changed = []
+    for name, digest in files.items():
+        h = hashlib.sha256()
+        with z.open(name) as handle:
+            for chunk in iter(lambda: handle.read(1 << 20), b""):
+                h.update(chunk)
+        if h.hexdigest() != digest:
+            changed.append(name)
+    return dict(manifest, _sealed=False, _modified=changed, _added=sorted(names - set(files)))
 
 
 # --------------------------------------------------------------------------

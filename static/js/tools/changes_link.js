@@ -1,6 +1,7 @@
 /* « Changements (n) » in the left panel of every tab (core lot v0.39, 0.60.120, D-O-133): under the Space drop-down of a
    module (any select[aria-label="Space"] of a left panel), a link to #/changes/<KEY> with what is new for me there. The
-   count is asked once a minute per Space at most; « Tout marquer vu » forgets it. No module has to know about it. */
+   count is asked once a minute per Space at most; « Tout marquer vu » forgets it. No module has to know about it.
+   0.60.144 (D-O-157): « Paquet IA » under it, #/aipack/<KEY>. */
 (function () {
   "use strict";
 
@@ -25,13 +26,18 @@
     const next = anchor.nextElementSibling;
     if (next && next.classList.contains("chg-side")) {
       if (next.dataset.key === key) return;
+      const pack = next.nextElementSibling;
+      if (pack && pack.classList.contains("aip-side")) pack.remove();
       next.remove();
     }
-    if (!key || location.hash.startsWith("#/changes")) return;
+    if (!key || location.hash.startsWith("#/changes") || location.hash.startsWith("#/aipack")) return;
     const count = el("span", { class: "badge badge-warn chg-side-count", hidden: true });
     const link = el("a", { class: "chg-side", href: "#/changes/" + key, "data-key": key, "data-new": "0.60.120-changes-link",
       "data-tip": "Ce qui a changé dans " + key + " depuis votre dernière visite" }, "Changements", count);
     anchor.after(link);
+    // 0.60.144 (D-O-157): the « Paquet IA » of the Space, under its changes
+    link.after(el("a", { class: "chg-side aip-side", href: "#/aipack/" + key, "data-new": "0.60.144-aipack-link",
+      "data-tip": "Le Space en .zip pour un assistant IA, puis l'import de sa réponse" }, "Paquet IA"));
     DA.changesCount.get(key).then((n) => {
       if (n) { count.textContent = String(n); count.hidden = false; }
     });

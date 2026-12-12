@@ -70,15 +70,24 @@ def _tests(rt):
 
 def _test_check(rt, value, temps):
     value = str(value or "").strip().split(" ")[0].upper()
-    if value and value not in _tests(rt):
+    fresh = {str(c).upper() for c in temps.get("tests", ())}  # 0.60.144 (D-O-157): a test created by the same package
+    if value and value not in _tests(rt) and value not in fresh:
         return None, "test : « {} » absent de la Test Base de ce Space. Correctif : un code TST-… de la Test Base, ou vide.".format(value)
-    return (_tests(rt)[value]["code"] if value else ""), ""
+    return (_tests(rt)[value]["code"] if value in _tests(rt) else value), ""
+
+
+def _test_api(rt, value):
+    if not value:
+        return None
+    if value.upper() in _tests(rt):
+        return _tests(rt)[value.upper()]["id"]
+    return rt.codes("tests")[value]  # created earlier in this import (the tests come before Diamond); KeyError: refused
 
 
 def test_field():
     """The key test of a row, by its code in the Space's Test Base."""
     return Field("test", src="test_code", api="test_id", out=lambda rt, rec: rec.get("test_code") or "", check=_test_check,
-                 to_api=lambda rt, value: _tests(rt)[value.upper()]["id"] if value else None,
+                 to_api=_test_api,
                  note="l'essai clé : son code dans la Test Base du Space (TST-…), ou vide")
 
 

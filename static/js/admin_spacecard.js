@@ -71,7 +71,10 @@
       el("button", { type: "button", class: "btn", "data-tip": "Copie complète, clé " + card.suggested_key,
         onclick: () => copy(card, {}, goto) }, "Dupliquer"),
       el("button", { type: "button", class: "btn", onclick: () => saveAs(card, goto) }, "Enregistrer sous…"),
-      p.key === "DEMO" ? null : el("a", { class: "btn", href: "/api/starter/export?space=" + encodeURIComponent(p.key) + "&download=1",
+      el("a", { class: "btn btn-primary", href: "#/aipack/" + encodeURIComponent(p.key), "data-new": "0.60.144-space-aipack",
+        "data-tip": "Le Space en .zip pour un assistant IA (pages, Diamond, Test Base, Requirements, tickets, croquis), puis l'import "
+          + "de sa réponse : ajoute sans rien écraser" }, "Paquet IA…"),
+      el("a", { class: "btn", href: "/api/starter/export?space=" + encodeURIComponent(p.key) + "&download=1",
         download: "", "data-new": "0.60.43-export-starter", "data-tip": "Ce Space comme fichier Project Starter : le modèle qu'un assistant IA "
           + "suit pour préparer le prochain produit (⚙ Admin → Spaces → Commencer → Modèle)" }, "Exporter comme modèle (IA)"),
       el("button", { type: "button", class: "btn", "data-new": "0.60.127-space-transfer",  // 0.60.127 (D-O-140): one place for it
