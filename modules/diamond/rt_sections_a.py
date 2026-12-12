@@ -28,9 +28,19 @@ def _function_update(rt, item_id, body):
         rt.call("PATCH", "/functions/{}".format(item_id), body)
 
 
+def _function_body(rt, body):
+    """0.60.145 (D-O-158): in a Space whose tree has no primary yet, the first function without a parent becomes the primary (the
+    rule of the Project Starter) -- an AI that builds the tree from an empty Diamond otherwise left it all « hors arbre », and the
+    functional structure, its parts and its flows refused every function."""
+    if not body.get("parent_id") and not rt.ctx.conn.execute(
+            "SELECT 1 FROM diamond_functions WHERE project_id = ? AND archived = 0 AND is_primary = 1", (rt.pid,)).fetchone():
+        body = dict(body, primary=True)
+    return body
+
+
 FUNCTIONS = Section(
     "functions", "Arbre fonctionnel", ["ftree", "fstructure", "concepts", "dfmea"], order=10, table="diamond_functions",
-    items=_functions, code=lambda r: "F{}".format(r["number"]),
+    items=_functions, code=lambda r: "F{}".format(r["number"]), create_body=_function_body,
     fields=[Field("text", note="la fonction : un verbe à l'infinitif et un complément, 160 caractères au plus"),
             Field("type", src="ftype", kind="enum", values=list(FN.TYPES), note="usage, estime, technique (niveau 4) ou contrainte"),
             Field("parent", src="parent_id", kind="ref", ref="functions", note="la fonction au-dessus (vide : primaire ou hors arbre)"),

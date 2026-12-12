@@ -27,7 +27,8 @@ OWNER, NAME = "jpdesbiens11", "Dynamite-Agile"  # D-O-011: the public repository
 REPO = "https://github.com/{}/{}".format(OWNER, NAME)
 SITE_URL = "https://dynamiteagile.ca"  # 0.60.71 (D-O-077): GitHub Pages on the project's own domain (was jpdesbiens11.github.io/Dynamite-Agile)
 DEMO_URL = "https://demo.dynamiteagile.ca/"  # 0.60.70 (D-O-076): the live demo, guest access, end of the page tour
-PAGES = ("home.html", "installation.html", "guide.html", "modules.html", "versions.html")  # 0.60.12: versions; 0.60.45: modules
+PAGES = ("home.html", "co-intelligence.html", "installation.html", "guide.html", "modules.html", "versions.html")
+# 0.60.12: versions; 0.60.45: modules; 0.60.145 (D-O-158): Co-Intelligence™, the band of the home page in detail
 
 
 def _between(text, start, end):
@@ -185,6 +186,8 @@ def build():
                               + "\n" + (SRC / "tour.js").read_text(encoding="utf-8"),
                               DEMO_URL=DEMO_URL,
                               CONTACT_JS=(SRC / "contact.js").read_text(encoding="utf-8"))  # 0.60.74 (D-O-080)
+            if name == "co-intelligence.html":  # 0.60.145 (D-O-158)
+                values["DEMO_URL"] = DEMO_URL
             if name == "modules.html":  # 0.60.45 (D-O-054): the same text as the DEMO library of the tool
                 from tools import site_modules
                 values.update(MODULE_TOC=site_modules.toc(lang), MODULE_DOCS=site_modules.sections(lang, BASE))

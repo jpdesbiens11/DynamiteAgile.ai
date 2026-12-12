@@ -111,14 +111,14 @@
     if (data.people) {
       picker = el("select", { class: "db-viewas", "aria-label": "Voir le Dashboard de" },
         data.people.map((p) => el("option", { value: p.id === data.me ? "" : String(p.id), selected: String(p.id) === String(viewAs || data.me) },
-          p.id === data.me ? "Moi (" + p.display_name + ")" : p.display_name)));
+          p.id === data.me ? ["Moi (", p.display_name + ")"] : p.display_name)));
       picker.addEventListener("change", () => { viewAs = picker.value; render(main); });
     }
     main.append(el("div", { class: "db-head" },
       el("div", null, el("h1", null, data.viewing ? "Dashboard de " + data.viewing.display_name : DA.t("dash.title")),
         el("p", { class: "muted" }, data.viewing ? "Charge de travail courante, telle que la personne la voit."
           : DA.t("dash.hello") + " " + data.user + ". " + (data.scope && data.scope.space
-            ? "Tout ce qui vous attend dans le Space de votre produit." : DA.t("dash.sub")))),
+            ? DA.t("dash.sub_space") : DA.t("dash.sub")))),
       picker ? el("label", { class: "db-viewas-wrap" }, "Voir le Dashboard de ", picker) : null,
       el("p", { class: "muted db-hint" }, data.viewing ? "" : "Changez un status ici (menu ▾), ou « Ouvrir » la liste filtrée sur vos éléments."),
       data.default_space ? el("p", { class: "db-scope", "data-new": "0.60.42-dash-scope" }, data.scope.space

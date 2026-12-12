@@ -68,7 +68,8 @@ def run(ctx, project):
     engine.apply(rt, entries, set(), dry=True)  # the rehearsal: what the screens' routes refuse, refused now
     rt.temp.pop("_dry")
     if ctx.query.get("mode") != "apply":
-        return dict(_preview(ctx, pid, entries, warnings, labels, pack), translations=tr_lines)
+        # 0.60.145 (D-O-158): the English of the package, so that an English screen shows the preview in English
+        return dict(_preview(ctx, pid, entries, warnings, labels, pack), translations=tr_lines, english=dict(tr_added, **tr_changed))
     skip = _ids(ctx.query.get("skip"))
     forced = _ids(ctx.query.get("confirm"))
     skip |= {e["id"] for e in entries if e["kind"] in ("new", "update") and not e["default"] and e["id"] not in forced}

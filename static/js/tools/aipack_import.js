@@ -8,11 +8,12 @@
   const { api, el, clear, toast } = DA;
   const BADGE = { new: "ok", update: "warn", same: "neutral", refused: "danger" };
 
-  function changeList(changes) {
+  function changeList(changes, french) {  // french: the lines « FR → EN », whose first column stays in French
     if (!changes.length) return null;
-    return el("details", { class: "aip-changes" }, el("summary", null, changes.map((c) => c[0]).join(", ")),
+    const raw = () => (french ? { "data-no-i18n": "" } : null);
+    return el("details", { class: "aip-changes" }, el("summary", raw(), changes.map((c) => c[0]).join(", ")),
       el("dl", null, changes.flatMap(([field, before, after]) => [
-        el("dt", null, field),
+        el("dt", raw(), field),
         el("dd", null, before ? el("div", { class: "aip-before" }, before.slice(0, 600)) : null,
           el("div", { class: "aip-after" }, (after || "(vide)").slice(0, 1200)))])));
   }
@@ -25,13 +26,14 @@
       el("td", null, box),
       el("td", { class: "aip-code" }, e.code || "—"),
       el("td", null, DA.badge(e.kind_label, BADGE[e.kind] || "neutral")),
-      el("td", null, el("div", null, e.label || ""), e.note ? el("div", { class: "muted" }, e.note) : null,
+      el("td", null, el("div", { class: "aip-label" }, e.label || ""), e.note ? el("div", { class: "muted" }, e.note) : null,
         e.reason ? el("div", { class: e.kind === "refused" ? "form-error" : "muted" }, e.reason) : null,
-        changeList(e.changes || []), (e.files || []).length ? el("div", { class: "muted" }, "Fichiers : " + e.files.join(", ")) : null));
+        changeList(e.changes || [], e.code === "FR → EN"), (e.files || []).length ? el("div", { class: "muted" }, "Fichiers : " + e.files.join(", ")) : null));
   }
 
   function preview(area, key, send, data) {
     clear(area);
+    if (DA.i18nAdd) DA.i18nAdd(data.english);  // FR | EN: the package's own English, on the lines below
     const card = area.closest(".aip-card");
     if (card) card.classList.add("aip-wide");  // the preview takes the full width
     const picks = [];
@@ -65,9 +67,11 @@
         const sh = (done.sheets ? ", feuilles : " + (done.sheets.created + done.sheets.updated + done.sheets.attached) : "")
           + (done.translations ? ", textes traduits en anglais : " + done.translations : "");
         clear(area);
+        /* 0.60.145 (D-O-158): the English just imported shows at once, on this screen and the next ones (FR | EN) */
+        if (done.translations && DA.i18nReload) DA.i18nReload();
         area.append(el("div", { class: "info-box aip-done" },
           el("strong", null, "✓ Appliqué : " + done.applied.new + " nouveau(x), " + done.applied.update + " modifié(s)" + sh + "."),
-          el("p", null, "Sauvegarde du Space prise avant : " + done.backup + " (⚙ Admin → Spaces → Sauvegardes)."),
+          el("p", null, "Sauvegarde du Space prise avant :", " " + done.backup + " ", "(⚙ Admin → Spaces → Sauvegardes)."),
           el("p", null, el("a", { href: "#/changes/" + key }, "Voir ces changements"), " · ",
             el("a", { href: "#/aipack/" + key, onclick: () => setTimeout(() => location.reload(), 50) }, "Exporter un nouveau paquet"))));
         if (DA.xref) DA.xref.forget(key);
@@ -80,7 +84,7 @@
         DA.badge(c.update + sheets.filter((s) => s.kind === "update").length + " modifié(s)", "warn"), " ",
         DA.badge(c.same + sheets.filter((s) => s.kind === "same").length + " identique(s)", "neutral"), " ",
         DA.badge(c.refused + sheets.filter((s) => s.kind === "refused").length + " refusé(s)", "danger")),
-      (data.warnings || []).length ? el("ul", { class: "aip-warnings xref-skip" }, data.warnings.map((w) => el("li", null, w))) : null,
+      (data.warnings || []).length ? el("ul", { class: "aip-warnings xref-skip" }, data.warnings.map((w) => el("li", null, w))) : "",  // native append: never « null »
       el("p", { class: "muted" }, "Nouveau : coché. Modifié : décoché — cochez ce que l'IA peut écraser. Refusé : la page de l'élément "
         + "le refuserait ; corrigez le paquet et importez de nouveau."),
       el("div", { class: "aip-bulk" },

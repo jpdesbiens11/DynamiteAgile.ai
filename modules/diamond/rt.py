@@ -205,7 +205,7 @@ def _label(sec, item, rec=None):
         if f.kind == "text" and not f.ro:
             text = item.get(f.key) if item and f.key in item else (rec or {}).get(f.src)
             if text:
-                return str(text)[:140]
+                return str(text)[:600]  # 0.60.145: the whole text (its English is found by it), cut to 3 lines by the screens' CSS
     return ""
 
 

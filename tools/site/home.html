@@ -17,7 +17,7 @@
 
 <main id="top">
   <!-- 1. Hero: the idea, before the mine -->
-  <div class="hero">
+  <div class="hero hero-home">
     <div>
       <span class="kicker">Logiciel libre · Conception de produit · Équipes étudiantes et start-ups</span>
       <h1>Chaque bon produit commence <span class="hl">par ce qu'on découvre</span>.</h1>
@@ -28,10 +28,36 @@
         <a class="btn btn-primary" href="#descente"><svg class="ico"><use href="#i-bolt"/></svg>Descendre dans la mine</a>
         <a class="btn" href="installation.html"><svg class="ico"><use href="#i-admin"/></svg>Installer en 5 étapes</a>
       </div>
-      <span class="scroll-hint">↓ descendez, la mine s'ouvre</span>
     </div>
     <div class="hero-art">{{HERO}}</div>
   </div>
+
+  <!-- 1a. Co-Intelligence™ (0.60.145, D-O-158): the AI agent and the team, pass after pass -- on the first screen, before the mine -->
+  <section id="co-intelligence" class="ci" aria-labelledby="ci-title" data-video-en="co-intelligence/co-intelligence-en.mp4"
+    data-video-fr="co-intelligence/co-intelligence-fr.mp4" data-poster-en="co-intelligence/poster-en.jpg" data-poster-fr="co-intelligence/poster-fr.jpg">
+    <button class="ci-poster" type="button" data-video="en" aria-label="Voir la vidéo (anglais, 4 min)">
+      <img src="co-intelligence/thumb.jpg" alt="" width="320" height="180">
+      <span class="ci-play" aria-hidden="true"></span>
+    </button>
+    <div class="ci-text">
+      <span class="ci-kicker">Nouveau · Co-Intelligence™ IA–humain</span>
+      <h2 id="ci-title">D'un Space vide au projet complet, <span class="ci-hl">en 5 passes avec un agent IA</span></h2>
+      <p>L'agent propose, passe après passe ; l'équipe décide. Diamond, requirements, essais, wiki et backlog se relient par
+        leurs codes. Exemple : le Rover. <a class="ci-more" href="co-intelligence.html">Les 5 passes en détail →</a></p>
+    </div>
+    <div class="ci-actions">
+      <button class="btn btn-primary" type="button" data-video="en">▶ Vidéo · 4 min (EN)</button>
+      <button class="btn" type="button" data-video="fr">▶ Version française</button>
+      <p class="ci-docs">Guide PDF <a href="co-intelligence/guide-co-intelligence-en.pdf">EN</a> · <a href="co-intelligence/guide-co-intelligence.pdf">FR</a>
+        <span aria-hidden="true">—</span> Présentation <a href="co-intelligence/presentation-co-intelligence-en.pptx">EN</a> · <a
+        href="co-intelligence/presentation-co-intelligence.pptx">FR</a></p>
+    </div>
+  </section>
+  <dialog class="ci-dialog" id="ci-dialog" aria-label="Vidéo Co-Intelligence™">
+    <video controls playsinline preload="none"></video>
+    <form method="dialog"><button class="ci-close" type="submit" aria-label="Fermer">×</button></form>
+  </dialog>
+  <span class="scroll-hint ci-hint">↓ descendez, la mine s'ouvre</span>
 
   <!-- 1b. The need, scene by scene (0.60.40, D-O-049) -->
 {{STORY}}

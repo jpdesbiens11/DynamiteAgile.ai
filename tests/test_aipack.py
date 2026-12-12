@@ -238,6 +238,8 @@ class AiPackTest(unittest.TestCase):
         self.assertIn(("tests", "new"), {(e["section"], e["kind"]) for e in out["entries"]})
         self.assertEqual(["new"], [s["kind"] for s in out["sheets"]])
         self.assertEqual(["new"], [t["kind"] for t in out["translations"]])
+        # 0.60.145 (D-O-158): the package's English comes with the preview, so an English screen shows it in English
+        self.assertEqual("The bench must hold; see [[TST-CUS-01]].", out["english"]["Le banc doit tenir ; voir [[TST-CUS-01]]."])
         self.assertTrue(any("mesures.xlsx" in w for w in out["warnings"]))
         done = self.send(answer, "?mode=apply")
         self.assertEqual(2, done["translations"])
@@ -272,6 +274,31 @@ class AiPackTest(unittest.TestCase):
                                 "CR.docx")
         self.assertEqual([("pages", "new", "Compte rendu CDR")], [(e["section"], e["kind"], e["label"]) for e in out["entries"]
                                                                   if e["kind"] != "same"])
+
+    def test_8_tree_built_from_an_empty_diamond(self):
+        """0.60.145 (D-O-158): the first function without a parent becomes the primary, so the structure takes its functions."""
+        self.admin.post("/api/starter/apply", {"file": {"format": "dynamite-project-starter", "format_version": 1,
+                                                        "project": {"key": "VIDE", "name": "Space vide"}}})
+        answer = pack({"data/functions.json": [{"code": "+F1", "text": "Rouler seul"},
+                                               {"code": "+F2", "text": "Être prêt à rouler", "parent": "+F1"},
+                                               {"code": "+F3", "text": "Recevoir l'énergie", "parent": "+F2"},
+                                               {"code": "+F4", "text": "Une idée hors arbre"}],
+                       "data/ports.json": [{"code": "+IO1", "label": "Charge", "side": "in", "kind": "energy"}],
+                       "data/parts.json": [{"code": "+P1", "name": "Battery 2S", "kind": "bought", "functions": ["+F3"]}]})
+        url = "/api/aipack/VIDE/import"
+        view = self.admin.upload(url, answer, "application/zip", "r.zip")
+        self.assertEqual(0, view["counts"]["refused"], [e for e in view["entries"] if e["kind"] == "refused"])
+        self.admin.upload(url + "?mode=apply", answer, "application/zip", "r.zip")
+        pid = next(p["id"] for p in self.admin.get("/api/me")["projects"] if p["key"] == "VIDE")
+        port = self.rows("SELECT id FROM diamond_ports WHERE project_id = ? AND label = 'Charge'", (pid,))[0]["id"]
+        second = self.rows("SELECT number FROM diamond_functions WHERE project_id = ? AND text = 'Être prêt à rouler'", (pid,))[0]["number"]
+        flows = pack({"data/flows.json": [{"code": "+FX1", "view": "general", "kind": "energy", "label": "7,4 V",
+                                           "src": "IO-{}".format(port), "dst": "F{}".format(second)}]})
+        view = self.admin.upload(url, flows, "application/zip", "f.zip")
+        self.assertEqual({"new": 1, "refused": 0}, {k: view["counts"][k] for k in ("new", "refused")}, view["entries"])
+        primary = self.rows("SELECT text FROM diamond_functions WHERE project_id = ? AND is_primary = 1", (pid,))
+        self.assertEqual(["Rouler seul"], [r["text"] for r in primary])
+        self.assertEqual(1, len(self.rows("SELECT id FROM diamond_parts WHERE project_id = ?", (pid,))))
 
 
 class MarkdownTest(unittest.TestCase):

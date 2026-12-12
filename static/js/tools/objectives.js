@@ -110,7 +110,7 @@
     const reload = () => render(main, [String(who), String(data.year), step]);
     clear(main);
     const personSel = el("select", { "aria-label": "Personne" }, people.people.map((p) =>
-      el("option", { value: p.id, selected: p.id === who }, p.id === people.me ? "Moi (" + p.display_name + ")" : p.display_name)));
+      el("option", { value: p.id, selected: p.id === who }, p.id === people.me ? ["Moi (", p.display_name + ")"] : p.display_name)));
     personSel.addEventListener("change", () => { location.hash = "#/objectives/" + personSel.value + "/" + data.year; });
     const yearSel = el("select", { "aria-label": "Année" }, data.years.map((y) => el("option", { value: y, selected: y === data.year }, String(y))));
     yearSel.addEventListener("change", () => { location.hash = "#/objectives/" + who + "/" + yearSel.value; });

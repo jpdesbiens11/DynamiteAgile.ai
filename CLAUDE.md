@@ -173,6 +173,11 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.145** (2026-12-12) : **Co-Intelligence™ sur l'accueil du site** (D-O-158, `tools/guide_ia/`, `site/co-intelligence/`) : le Rover
+  rejoué en 5 passes d'agent IA (`passes.py`), vidéo filmée (`record.js`, `make.py`), guide PDF (`guide_pdf.py`) et présentation
+  (`deck.py`, `slides.js`) FR / EN ; bandeau compact du premier écran, vidéo anglaise d'abord, page `co-intelligence.html`
+  (la mine inchangée) ; interface en anglais (modèles à liste de
+  nombres, anglais du paquet dès l'aperçu, dates) ; fonction primaire d'un arbre bâti par l'IA ; « null » retirés.
 - **0.60.144** (2026-12-12) : **Paquet IA d'un Space** (D-O-157, lot noyau v0.40, `core/aipack*.py`, `#/aipack/KEY`,
   `static/js/tools/aipack*.js`) : .zip sans sceau des sections cochées (Pages en Markdown, Test Base, Requirements, tickets, tout
   Diamond, croquis et PDF, `codes.json`, `LISEZ-MOI_IA.md`) ; retour mixte (données .json, pages .md / Word .docx / HTML, sous-dossier =
@@ -421,7 +426,7 @@
   règles techniques : `docs/FONDATIONS.md` (prime sur ce fichier) ; décisions antérieures D-A / D-B citées dans le
   code : `docs/DECISIONS_ANTERIEURES.md`.
 - Tests : `python3 -m unittest discover -s tests -t .` puis `node tests/js/ai_markdown.js`, `node tests/js/competency_filter.js` et
-  `node tests/js/editor_roundtrip.js`, `node tests/js/admin_mail_links.js`, `node tests/js/password_toggle.js`. Démarrage : `python3 app_dynamite_agile.py --dev-admin` (admin / admin).
+  `node tests/js/editor_roundtrip.js`, `node tests/js/admin_mail_links.js`, `node tests/js/password_toggle.js`, `node tests/js/i18n_templates.js`. Démarrage : `python3 app_dynamite_agile.py --dev-admin` (admin / admin).
 
 ## Type de session : 📐 DSG ou 🛠 PF (JP, 29 novembre 2026)
 

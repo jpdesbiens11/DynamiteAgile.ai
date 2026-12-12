@@ -42,6 +42,19 @@
     return loading;
   }
 
+  /* « Ajouter une ligne sous la ligne 13 »: a template of the dictionary with # for each number; 0.60.145 (D-O-158): a list
+     of numbers (« Ligne(s) 1, 8, 14 : … ») may also stand for one # */
+  const NUM = /\d+(?:[.,]\d+)?/g, LIST = /\d+(?:[.,]\d+)?(?:, \d+(?:[.,]\d+)?)+/g;
+  function template(key) {
+    if (!/\d/.test(key)) return null;
+    for (const many of [NUM, LIST]) {
+      const nums = key.match(many === NUM ? NUM : new RegExp(LIST.source + "|" + NUM.source, "g"));
+      const tpl = dict.get(many === NUM ? key.replace(NUM, "#") : key.replace(new RegExp(LIST.source + "|" + NUM.source, "g"), "#"));
+      if (tpl && tpl.includes("#")) { let i = 0; return norm(tpl).replace(/#/g, () => nums[i++] || "#"); }
+    }
+    return null;
+  }
+
   function translate(text) {
     const key = norm(text);
     if (!key || !/[A-Za-zÀ-ÿ]/.test(key)) return null;
@@ -54,12 +67,8 @@
       const core = dict.get(norm(parts[2])) || dict.get(norm(parts[2] + parts[3]));
       if (core) return lead + parts[1] + norm(core) + (dict.get(norm(parts[2])) ? parts[3] : "") + trail;
     }
-    /* « Ajouter une ligne sous la ligne 13 »: a template of the dictionary with # for each number */
-    if (/\d/.test(key)) {
-      const nums = key.match(/\d+(?:[.,]\d+)?/g);
-      const tpl = dict.get(key.replace(/\d+(?:[.,]\d+)?/g, "#"));
-      if (tpl && tpl.includes("#")) { let i = 0; return lead + norm(tpl).replace(/#/g, () => nums[i++] || "#") + trail; }
-    }
+    const filled = template(key);
+    if (filled) return lead + filled + trail;
     /* « F10 Mesurer les distances », « 🧪 TST-FUN-07 · Contournement… », « DEMO · ROVER — la démo… »: a code, then a known text;
        or pieces joined by « · » / « — » of which at least one is known */
     const coded = key.match(/^((?:[^\sA-Za-zÀ-ÿ0-9]+\s+)?\S*?(?:[A-Z]{1,5}-?\d+(?:\.\d+)?[A-Z]?|DEMO)(?:\s*[·:—-])?\s+)(.+)$/);  // 0.60.108: « → CB-4.4 … »
@@ -67,7 +76,7 @@
     if (/ [·—] /.test(key)) {
       let any = false;
       const joined = key.split(/( [·—] )/).map((piece) => {
-        const known = dict.get(norm(piece));
+        const known = dict.get(norm(piece)) || template(norm(piece));  // 0.60.145: « Pièces × fonctions · 23 pièces »
         if (known) { any = true; return norm(known); }
         return piece;
       }).join("");
@@ -174,6 +183,12 @@
     if (!on) return Promise.resolve();
     stop(); on = true;
     return load().then(() => { if (on && document.body) { start(); ready(); } });
+  };
+  /* 0.60.145 (D-O-158): the English of a package being previewed shows before it is imported (display only, until a reload) */
+  DA.i18nAdd = function (pairs) {
+    if (!on || !pairs) return;
+    const add = () => Object.keys(pairs).forEach((fr) => { if (pairs[fr] && norm(fr)) dict.set(norm(fr), pairs[fr]); });
+    if (dict) add(); else load().then(add);  // at once: the observer may already be due for the lines drawn next
   };
   DA.translateText = (text) => (dict && on ? translate(text) || text : text);  // for a script that builds text itself
   /* 0.60.144 (D-O-157): the French a text node had before this script translated it (the links [[CODE]] rebuild from it) */

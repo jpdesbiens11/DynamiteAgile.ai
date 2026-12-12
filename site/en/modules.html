@@ -675,6 +675,76 @@ body.touring header.top, body.touring .progress-bar { z-index: 80; }  /* dimmed 
 .contact-form .btn { margin-top: .4rem; }
 .contact-status[hidden] { display: none; }
 
+/* ---------- Co-Intelligence™ (0.60.145, D-O-158): the video, the guide and the slides, on the first screen ---------- */
+.hero.hero-home { grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr); gap: 1.5rem; min-height: 0;
+  padding-top: clamp(.8rem, 2vw, 1.5rem); padding-bottom: 1rem; }
+.hero-home h1 { font-size: clamp(1.9rem, 3.2vw, 2.75rem); margin: .2rem 0 .6rem; }
+.hero-home .lead { max-width: 44rem; font-size: 1.04rem; line-height: 1.55; }
+.hero-home .cta { margin-top: 1rem; }
+.hero-home .hero-art { width: 100%; max-width: 400px; justify-self: center; }
+@media (max-width: 900px) { .hero.hero-home { grid-template-columns: minmax(0, 1fr); } .hero-home .hero-art { max-width: 340px; } }
+@media (max-width: 560px) { .hero-home .hero-art { display: none; } }  /* a phone: the band comes right after the text */
+section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; gap: 1.4rem; align-items: center;
+  max-width: 1180px; margin: 0 auto 2rem; padding: 1rem 1.4rem; color: #eef3f8; background: #10202f;
+  border: 1.8px solid #26323f; border-radius: var(--r-card); box-shadow: 6px 6px 0 rgba(38, 50, 63, .22); position: relative; }
+.ci::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 210, 63, .14) 50%, transparent 70%) 0 0 / 250% 100%;
+  animation: ci-shine 6s ease-in-out infinite; }
+@keyframes ci-shine { 0%, 40% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+.ci-poster { position: relative; display: block; padding: 0; border: 2px solid #ffd23f; border-radius: 10px; overflow: hidden;
+  background: #000; cursor: pointer; aspect-ratio: 16 / 9; transition: transform .2s var(--pop); }
+.ci-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ci-poster:hover, .ci-poster:focus-visible { transform: translateY(-2px) rotate(-.6deg); }
+.ci-play { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%;
+  background: #ffd23f; box-shadow: 0 0 0 6px rgba(255, 210, 63, .28); }
+.ci-play::after { content: ""; position: absolute; left: 20px; top: 15px; border-style: solid; border-width: 11px 0 11px 17px;
+  border-color: transparent transparent transparent #26323f; }
+.ci-kicker { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font: 700 .78rem var(--sans); letter-spacing: .04em;
+  text-transform: uppercase; color: #10202f; background: #2ec4b6; }
+.ci h2 { margin: .35rem 0 .3rem; font: 700 clamp(1.25rem, 2.1vw, 1.6rem)/1.2 var(--hand); color: #fff; }
+.ci-hl { color: #ffd23f; }
+.ci p { margin: 0; font-size: .95rem; line-height: 1.45; color: #c9d4df; }
+.ci-actions { display: grid; gap: .5rem; justify-items: stretch; }
+.ci-actions .btn { justify-content: center; padding: .5rem 1rem; white-space: nowrap; }
+.ci-actions .btn:not(.btn-primary) { background: transparent; color: #fff; border-color: #c9d4df; box-shadow: none; }
+.ci .ci-docs { font-size: .82rem; text-align: center; white-space: nowrap; }
+.ci-docs a { color: #ffd23f; font-weight: 700; }
+.ci-dialog { width: min(1180px, 94vw); padding: 0; border: 2px solid #ffd23f; border-radius: 12px; background: #000; overflow: visible; }
+.ci-dialog::backdrop { background: rgba(16, 32, 47, .82); }
+.ci-dialog video { display: block; width: 100%; height: auto; max-height: 86vh; border-radius: 10px; }
+.ci-close { position: absolute; top: -18px; right: -18px; width: 38px; height: 38px; border: 2px solid #26323f; border-radius: 50%;
+  background: #ffd23f; color: #26323f; font: 700 1.3rem/1 var(--sans); cursor: pointer; }
+@media (max-width: 980px) {
+  section.ci { grid-template-columns: 160px minmax(0, 1fr); margin: 0 1rem 2rem; }
+  .ci-actions { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+  .ci .ci-docs { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  section.ci { grid-template-columns: minmax(0, 1fr); }
+  .ci-actions { grid-template-columns: 1fr; }
+  .ci .ci-docs { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .ci::before { animation: none; } .ci-poster { transition: none; } }
+.ci-more { color: #2ec4b6; font-weight: 700; white-space: nowrap; }
+.scroll-hint.ci-hint { margin: -1.3rem auto 0; text-align: center; }  /* the mine opens below, as before (D-O-049) */
+/* the page co-intelligence.html */
+.ci-player { margin: 1.4rem 0 1rem; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: #10202f; box-shadow: var(--shadow); }
+.ci-player video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+.ci-lang { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem .9rem; color: #c9d4df; font-weight: 650; }
+.ci-lang span { margin-right: auto; }
+.ci-lang .btn { padding: .4rem .9rem; }
+.ci-lang .btn[aria-pressed="false"] { background: transparent; color: #fff; border-color: #c9d4df; box-shadow: none; }
+.ci-files { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; margin: 0 0 1rem; }
+.ci-file { display: grid; gap: .15rem; padding: .7rem .9rem; border: 2px solid var(--ink); border-radius: 10px; background: #fff;
+  color: var(--ink); text-decoration: none; transition: transform .15s var(--pop); }
+.ci-file:hover, .ci-file:focus-visible { transform: translateY(-2px); background: #fff8d6; }
+.ci-file span { font-size: .85rem; color: var(--ink-2); }
+.ci-checks { padding-left: 0; list-style: none; }
+.ci-checks li { position: relative; padding-left: 1.7rem; }
+.ci-checks li::before { content: "✓"; position: absolute; left: .2rem; color: #0e8a8a; font-weight: 800; }
+.ci-cta { display: flex; flex-wrap: wrap; gap: .6rem; }
+@media (prefers-reduced-motion: reduce) { .ci-file { transition: none; } }
+
 </style>
 </head>
 <body>
@@ -707,7 +777,7 @@ body.touring header.top, body.touring .progress-bar { z-index: 80; }  /* dimmed 
 </svg>
 <header class="top">
   <a class="logo" href="home.html"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="4" fill="#ffd23f" stroke="#26323f" stroke-width="2"/><path d="M18 6 L11 17 H16 L14 26 L22 14 H17 Z" fill="#26323f" stroke="#26323f" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="logo-word" role="img" aria-label="Dynamite Agile"><span class="lw-d">Dynamite</span><span class="lw-a">Agile</span></span></a>
-  <nav aria-label="Pages"><a href="home.html">Home</a><a href="installation.html">Installation</a><a href="guide.html">Guide</a><a href="modules.html" class="on" aria-current="page">Modules</a><a href="versions.html">Versions</a></nav>
+  <nav aria-label="Pages"><a href="home.html">Home</a><a href="co-intelligence.html">Co-Intelligence™</a><a href="installation.html">Installation</a><a href="guide.html">Guide</a><a href="modules.html" class="on" aria-current="page">Modules</a><a href="versions.html">Versions</a></nav>
   <a class="lang" href="../modules.html" hreflang="fr" lang="fr" title="Français">FR</a>
   <button type="button" class="share-btn" data-new="0.60.47-site-share" data-t="[&quot;Share&quot;, &quot;Share this page&quot;, &quot;Copy the link&quot;, &quot;Link copied ✓&quot;, &quot;Email&quot;, &quot;Text message&quot;, &quot;DynamiteAgile: a free tool to develop a product, from need to launch. Have a look:&quot;]" aria-haspopup="true" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg><span>Share</span></button>
   <a class="btn btn-primary gh" href="https://github.com/jpdesbiens11/Dynamite-Agile">GitHub</a>
@@ -803,7 +873,7 @@ body.touring header.top, body.touring .progress-bar { z-index: 80; }  /* dimmed 
     <h3>The facets</h3><h4>Storyline</h4><p>Who, where, with what, what happens and how it feels, scene by scene; an AI assistant uses it to propose the tree.</p><ol class="refs"><li><a href="https://www.nngroup.com/articles/storyboards-visualize-ideas/" rel="noopener">Storyboards Help Visualize UX Ideas</a> — Nielsen Norman Group, 2018 · EN · <i>free</i>.</li><li><a href="https://ixdf.org/literature/topics/storyboards" rel="noopener">Storyboards in UX/UI Design</a> — Interaction Design Foundation · EN · <i>free</i>.</li><li><a href="https://www.designkit.org/methods/brainstorm-rules.html" rel="noopener">Brainstorm Rules</a> — IDEO.org Design Kit · EN · <i>free</i>.</li></ol><h4>Arbre fonctionnel</h4><p>Primary, secondary, tertiary and technical functions; how · why · when; critical path; F numbers kept for ever.</p><ol class="refs"><li><a href="https://formation.bordeaux-inp.fr/plugins/odf-web/odf/_content/course-analyse-fonctionnelle-3-fr/Analyse%20fonctionnelle.pdf" rel="noopener">Analyse fonctionnelle (cours, avec CdCF)</a> — Bordeaux INP / ENSEIRB-MATMECA, 2024 · FR · <i>free</i>.</li><li><a href="https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/ressources/pedagogiques/5660/5660-4-aerogenerateur-analyse-fonctionnelle.pdf" rel="noopener">Analyse fonctionnelle d&#x27;un aérogénérateur</a> — éduscol STI, ministère de l&#x27;Éducation nationale · FR · <i>free</i>.</li><li><a href="https://www.value-eng.org/functionanalysisguide" rel="noopener">Function Analysis Guide</a> — SAVE International · EN · <i>free</i>.</li><li><a href="https://odf-siteprod.inp-toulouse.fr/ensiacet/plugins/odf-web/odf-a7/_content/course-3a-isi-analyse-fonctionnelle-et-de-la-valeur-fr/Analyse%20fonctionnelle%20et%20de%20la%20valeur.pdf" rel="noopener">Analyse fonctionnelle et de la valeur</a> — INP Toulouse – ENSIACET, 2025 · FR · <i>free</i>.</li><li><a href="https://www.boutique.afnor.org/fr-fr/norme/nf-en-16271/management-par-la-valeur-expression-fonctionnelle-du-besoin-et-cahier-des-charg/fa164075/1322" rel="noopener">NF EN 16271 — Expression fonctionnelle du besoin et cahier des charges fonctionnel</a> — AFNOR, 2013 · FR · <i>paid, free preview</i>.</li><li><a href="https://everyspec.com/NIST/NIST-FIPS/FIPS_PUB_183_3469/" rel="noopener">FIPS PUB 183 — IDEF0 (SADT)</a> — NIST, via EverySpec, 1993 · EN · <i>free</i>.</li><li><a href="https://standards.iteh.ai/catalog/standards/cen/ee526379-c4c5-4a1a-9b25-51e9277b816b/en-17952-2024" rel="noopener">EN 17952 Value Management — Function Analysis (aperçu)</a> — CEN, via iTeh, 2024 · EN · <i>paid, free preview</i>.</li><li><a href="https://standards.iteh.ai/catalog/standards/cen/7ead596e-fb2d-4c10-9af1-109c737e6765/en-12973-2000" rel="noopener">EN 12973 Value Management (aperçu)</a> — CEN, via iTeh, 2020 · EN · <i>paid, free preview</i>.</li><li><a href="https://iteh.es/catalog/standards/cen/a23ebccf-93eb-48db-a57f-79ad298e789a/en-1325-2014" rel="noopener">EN 1325 Value Management — Vocabulary (aperçu)</a> — CEN, via iTeh, 2014 · EN · <i>paid, free preview</i>.</li></ol><h4>Structure fonctionnelle</h4><p>Boundary diagram: inputs on the left, functions in the middle, outputs on the right; energy, material and information flows.</p><ol class="refs"><li><a href="https://www.springer.com/gp/book/9781846283185" rel="noopener">Engineering Design: A Systematic Approach (3e éd.)</a> — G. Pahl, W. Beitz, J. Feldhusen, K.-H. Grote, Springer, 2007 · EN · <i>paid</i>.</li><li><a href="https://www.nist.gov/publications/functional-basis-engineering-design-reconciling-and-evolving-previous-efforts" rel="noopener">A Functional Basis for Engineering Design</a> — Hirtz, Stone, McAdams, Szykman, Wood, NIST, 2002 · EN · <i>free</i>.</li><li><a href="https://www.systems2win.com/solutions/BoundaryDiagram.htm" rel="noopener">Boundary Diagram Template for DFMEA</a> — Systems2win · EN · <i>free</i>.</li><li><a href="https://www.mheducation.com/highered/product/Product-Design-and-Development-Ulrich.html" rel="noopener">Product Design and Development (7e éd.)</a> — K. Ulrich, S. Eppinger, M. Yang, McGraw-Hill, 2019 · EN · <i>paid</i>.</li><li><a href="https://support.ptc.com/help/wrr/r13.0.1.0/en/wrr/ReferenceGuide/fmea/boundary_diagrams.html" rel="noopener">Boundary Diagrams</a> — PTC Windchill Risk &amp; Reliability · EN · <i>free</i>.</li><li><a href="https://support.ptc.com/help/wrr/r13.0.0.0/en/wrr/ReferenceGuide/fmea/p_diagram_overview.html" rel="noopener">P-Diagram Overview</a> — PTC Windchill · EN · <i>free</i>.</li></ol><h4>Risques projet</h4><p>R-n register, P × I on 5 × 5, now / residual map, strategy, owner, link to the DFMEA.</p><ol class="refs"><li><a href="https://opentextbc.ca/projectmanagement/" rel="noopener">Project Management (2e éd.), chap. 16 « Risk Management Planning »</a> — A. Watt, BCcampus (CC BY 4.0), 2014 · EN · <i>free</i>.</li><li><a href="https://www.iso.org/iso-31000-risk-management.html" rel="noopener">ISO 31000 — Risk management</a> — ISO, 2018 · EN · <i>paid, free preview</i>.</li><li><a href="https://pressbooks.ulib.csuohio.edu/projectmanagement2ndedition/?p=321" rel="noopener">Project Management 2nd ed., chap. 10 « Project Risks »</a> — Cleveland State University Pressbooks · EN · <i>free</i>.</li><li><a href="https://www.pmi.org/pmbok-guide-standards/foundational/risk-management" rel="noopener">The Standard for Risk Management in Portfolios, Programs, and Projects</a> — PMI · EN · <i>paid</i>.</li></ol><h4>DFMEA</h4><p>Per AIAG-VDA: S / O / D, Action Priority rather than RPN, prevention, key test of the Test Base as detection; CC / SC classes (AIAG, IATF 16949 § 8.3.3.3) proposed by the Space&#x27;s rule, decided by a person, in the customer&#x27;s symbols.</p><ol class="refs"><li><a href="https://www.aiag.org/training-and-resources/manuals/details/FMEAAV-1" rel="noopener">AIAG &amp; VDA FMEA Handbook</a> — AIAG / VDA, 2019 · EN · <i>paid</i>.</li><li><a href="https://accendoreliability.com/reviewing-aiag-vda-fmea-handbook/" rel="noopener">Reviewing AIAG / VDA FMEA Handbook</a> — Carl S. Carlson, Accendo Reliability, 2022 · EN · <i>free</i>.</li><li><a href="https://my.omnex.com/whitepapers/aiag-vda-fmea-process-approach" rel="noopener">The AIAG-VDA FMEA Process and Approach</a> — Omnex (livre blanc) · EN · <i>free</i>.</li><li><a href="https://www.qualitydigest.com/inside/lean-article/aiagvda-s-fmea-manual-major-advance-010220.html" rel="noopener">AIAG/VDA&#x27;s FMEA Manual Is a Major Advance</a> — W. A. Levinson, Quality Digest, 2020 · EN · <i>free</i>.</li><li><a href="https://quality-one.com/fmea/" rel="noopener">FMEA — Failure Mode and Effects Analysis</a> — Quality-One · EN · <i>free</i>.</li><li><a href="https://asq.org/quality-resources/fmea" rel="noopener">FMEA</a> — ASQ · EN · <i>free</i>.</li></ol><h4>Golden Nuggets</h4><p>First principles and the 5-step algorithm: question every requirement, delete, simplify, accelerate, automate.</p><ol class="refs"><li><a href="https://fs.blog/first-principles/" rel="noopener">First Principles: The Building Blocks of True Knowledge</a> — Farnam Street · EN · <i>free</i>.</li><li><a href="https://www.corporate-rebels.com/blog/musks-algorithm-to-cut-bureaucracy" rel="noopener">Musk&#x27;s 5 Step Algorithm</a> — J. Minnaar, Corporate Rebels, 2023 · EN · <i>free</i>.</li><li><a href="https://www.wevolver.com/article/dfma-design-for-manufacturing-and-assembly-explained" rel="noopener">DFMA — Design for Manufacturing and Assembly Explained</a> — Wevolver · EN · <i>free</i>.</li><li><a href="https://fs.blog/elon-musk-framework-thinking/" rel="noopener">Elon Musk&#x27;s Framework for Thinking</a> — Farnam Street · EN · <i>free</i>.</li><li><a href="https://www.simonandschuster.co.uk/books/Elon-Musk/Walter-Isaacson/9781398527492" rel="noopener">Elon Musk</a> — Walter Isaacson, Simon &amp; Schuster, 2023 · EN · <i>paid</i>.</li></ol><h3>References, from the most to the least relevant</h3><ol class="refs"><li><a href="https://formation.bordeaux-inp.fr/plugins/odf-web/odf/_content/course-analyse-fonctionnelle-3-fr/Analyse%20fonctionnelle.pdf" rel="noopener">Analyse fonctionnelle (cours, avec CdCF)</a> — Bordeaux INP / ENSEIRB-MATMECA, 2024 · FR · <i>free</i>.</li><li><a href="https://www.aiag.org/training-and-resources/manuals/details/FMEAAV-1" rel="noopener">AIAG &amp; VDA FMEA Handbook</a> — AIAG / VDA, 2019 · EN · <i>paid</i>.</li><li><a href="https://www.springer.com/gp/book/9781846283185" rel="noopener">Engineering Design: A Systematic Approach (3e éd.)</a> — G. Pahl, W. Beitz, J. Feldhusen, K.-H. Grote, Springer, 2007 · EN · <i>paid</i>.</li><li><a href="https://opentextbc.ca/projectmanagement/" rel="noopener">Project Management (2e éd.), chap. 16 « Risk Management Planning »</a> — A. Watt, BCcampus (CC BY 4.0), 2014 · EN · <i>free</i>.</li><li><a href="https://fs.blog/first-principles/" rel="noopener">First Principles: The Building Blocks of True Knowledge</a> — Farnam Street · EN · <i>free</i>.</li></ol>
   </section>
 </main>
-<footer>DynamiteAgile · free software under the MIT licence · version 0.60.144 · Jean-Philippe Desbiens · <a href="installation.html#contact" data-new="0.60.74-contact">Contact</a> · <a href="https://github.com/jpdesbiens11/Dynamite-Agile">GitHub</a></footer>
+<footer>DynamiteAgile · free software under the MIT licence · version 0.60.145 · Jean-Philippe Desbiens · <a href="installation.html#contact" data-new="0.60.74-contact">Contact</a> · <a href="https://github.com/jpdesbiens11/Dynamite-Agile">GitHub</a></footer>
 <script>
 /* Website of Dynamite | Agile (D-O-015): reveal on scroll, copy buttons, the descent into the mine and the terminal
    that types the three installation commands. No external resource; motion off with prefers-reduced-motion. */
@@ -933,6 +1003,50 @@ body.touring header.top, body.touring .progress-bar { z-index: 80; }  /* dimmed 
   document.addEventListener("click", (ev) => { if (!menu.hidden && !menu.contains(ev.target)) close(); });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !menu.hidden) { close(); button.focus(); } });
   button.title = title;
+})();
+
+/* Co-Intelligence™ (0.60.145, D-O-158): the video of the home page, English first, French alternate, in a dialog */
+(function () {
+  "use strict";
+  const band = document.getElementById("co-intelligence");
+  const dialog = document.getElementById("ci-dialog");
+  if (!band || !dialog || !dialog.showModal) return;
+  const video = dialog.querySelector("video");
+  band.querySelectorAll("[data-video]").forEach((button) => button.addEventListener("click", () => {
+    const lang = button.dataset.video;
+    video.poster = band.dataset["poster" + (lang === "fr" ? "Fr" : "En")];
+    video.src = band.dataset["video" + (lang === "fr" ? "Fr" : "En")];
+    video.lang = lang;
+    dialog.showModal();
+    const playing = video.play();
+    if (playing && playing.catch) playing.catch(() => {});  // the browser may wait for a click on the video itself
+  }));
+  dialog.addEventListener("close", () => { video.pause(); });
+  dialog.addEventListener("click", (ev) => { if (ev.target === dialog) dialog.close(); });  // a click on the backdrop
+})();
+
+/* the page co-intelligence.html: the same video in English (first) or in French, on the page */
+(function () {
+  "use strict";
+  const player = document.querySelector(".ci-player");
+  if (!player) return;
+  const video = player.querySelector("video"), source = video.querySelector("source");
+  const buttons = player.querySelectorAll("[data-ci-lang]");
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    const lang = button.dataset.ciLang;
+    if (button.getAttribute("aria-pressed") === "true") return;
+    buttons.forEach((b) => {
+      const on = b === button;
+      b.setAttribute("aria-pressed", String(on));
+      b.classList.toggle("btn-primary", on);
+    });
+    const was = !video.paused;
+    source.src = source.getAttribute("src").replace(/-(en|fr)\.mp4$/, "-" + lang + ".mp4");
+    video.poster = video.getAttribute("poster").replace(/poster-(en|fr)\.jpg$/, "poster-" + lang + ".jpg");
+    video.lang = lang;
+    video.load();
+    if (was) { const playing = video.play(); if (playing && playing.catch) playing.catch(() => {}); }
+  }));
 })();
 
 </script>
