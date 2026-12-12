@@ -156,7 +156,7 @@
   DA.domLanguage = function (lang) {
     on = lang === "en";
     if (!on) { stop(); return; }
-    load().then(() => { if (on && document.body) start(); });
+    load().then(() => { if (on && document.body) { start(); ready(); } });
   };
   /** For the maintenance crawl (tools): each visible text node as [French original, what is shown]. */
   DA.i18nScan = function () {
@@ -173,7 +173,10 @@
     dict = null; loading = null;
     if (!on) return Promise.resolve();
     stop(); on = true;
-    return load().then(() => { if (on && document.body) start(); });
+    return load().then(() => { if (on && document.body) { start(); ready(); } });
   };
   DA.translateText = (text) => (dict && on ? translate(text) || text : text);  // for a script that builds text itself
+  /* 0.60.144 (D-O-157): the French a text node had before this script translated it (the links [[CODE]] rebuild from it) */
+  DA.originalText = (node) => { const seen = done.get(node); return seen && seen[1] === node.nodeValue ? seen[0] : node.nodeValue; };
+  function ready() { window.dispatchEvent(new CustomEvent("da:i18n-ready")); }
 })();

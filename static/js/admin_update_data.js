@@ -2,7 +2,8 @@
    Données: sealed export of the accounts (without passwords) and of the chosen Spaces; import step by step (accounts,
    then each Space: skip it or import it as a NEW Space -- a Space in service is never overwritten).
    Site complet: code + exact copy of the database + files, sealed, to move the site; imported only into an empty site.
-   The passphrase seals the file (HMAC-SHA256); confidentiality is the job of the medium (encrypted drive, IT). */
+   The passphrase seals the file (HMAC-SHA256); confidentiality is the job of the medium (encrypted drive, IT).
+   0.60.144 (D-O-157): for « Données » the passphrase is optional (empty: no seal); the AI round trip is the « Paquet IA ». */
 (function () {
   "use strict";
   const { api, el, clear, toast, field } = DA;
@@ -49,7 +50,13 @@
     return el("section", { class: "up-step" }, el("h2", null, "1. Exporter — " + t.what),
       el("p", null, t.exportHelp),
       spaces ? el("fieldset", { class: "up-types up-spaces" }, el("legend", null, "Spaces"), spaces) : null,
-      field("Phrase de passe (12 caractères au moins)", pass, "Scelle le fichier : sans elle, l'import est refusé ; toute modification aussi. "
+      part === "data" ? el("p", { class: "info-box", "data-new": "0.60.144-data-unsealed" },
+        "Pour un aller-retour avec un assistant IA (un fichier qu'on modifie puis qu'on réimporte), prenez plutôt le ",
+        el("a", { href: "#/aipack" }, "Paquet IA d'un Space"), " : pages en Markdown, Diamond, Test Base, Requirements, tickets, "
+        + "croquis et PDF, sans sceau ; l'import ajoute sans rien écraser.") : null,
+      field(part === "data" ? "Phrase de passe (facultative, 12 caractères au moins)" : "Phrase de passe (12 caractères au moins)", pass,
+        part === "data" ? "Vide : le fichier n'est pas scellé, il s'importe sans phrase de passe. Remplie : elle scelle le fichier ; "
+          + "transmettez-la par un autre canal." : "Scelle le fichier : sans elle, l'import est refusé ; toute modification aussi. "
         + "Transmettez-la par un autre canal que le fichier."),
       field("Confirmer la phrase de passe", again),
       el("p", { class: "muted" }, "Le fichier contient les données du site : gardez-le sur un support chiffré approuvé par l'IT. "
@@ -58,7 +65,7 @@
         if (pass.value !== again.value) { toast("Les deux phrases de passe diffèrent. Correctif : retapez-les.", "error"); return; }
         ev.target.disabled = true;
         clear(result);
-        result.append(el("p", { class: "muted" }, "Préparation du fichier scellé…"));
+        result.append(el("p", { class: "muted" }, pass.value ? "Préparation du fichier scellé…" : "Préparation du fichier…"));
         try {
           const body = { passphrase: pass.value };
           if (spaces) body.spaces = spaces.map((l) => l.querySelector("input")).filter((b) => b.checked).map((b) => b.value);
@@ -69,7 +76,7 @@
           result.append(el("p", { class: "up-ok" }, "✓ « " + out.name + " » téléchargé (" + (out.spaces || []).length + " Space(s))."));
         } catch (err) { clear(result); result.append(el("p", { class: "form-error" }, err.message)); }
         ev.target.disabled = false;
-      } }, "Exporter (.zip scellé)"), result);
+      } }, part === "data" ? "Exporter (.zip)" : "Exporter (.zip scellé)"), result);
   }
 
   function importBox(t, part, area) {
@@ -91,7 +98,8 @@
           const summary = await api.post(t.api + "/open", { token, passphrase: pass.value });
           pass.value = "";
           clear(area);
-          area.append(el("p", { class: "up-ok" }, "✓ Sceau vérifié. Revue : " + summary.total + " étape(s)."));
+          area.append(el("p", { class: "up-ok" }, (summary.sealed === false ? "✓ Paquet ouvert (non scellé). Revue : " : "✓ Sceau vérifié. Revue : ")
+            + summary.total + " étape(s)."));
           const review = el("div");
           area.append(review);
           DA.updateReview.show(review, { base: t.api + "/review/" + token, summary,
@@ -101,13 +109,14 @@
             apply: () => api.post(t.api + "/apply/" + token), onApplied: (done) => applied(area, part, done) });
         } catch (err) { toast(err.message, "error"); }
       } }, el("p", null, "« " + chosen.name + " » reçu. Rien n'est lu avant la vérification du sceau."),
-      field("Phrase de passe du paquet", pass), el("div", { class: "form-actions" },
-        el("button", { type: "submit", class: "btn btn-primary" }, "Vérifier le sceau et ouvrir la revue"))));
+      field(part === "data" ? "Phrase de passe du paquet (vide s'il a été exporté sans)" : "Phrase de passe du paquet", pass),
+      el("div", { class: "form-actions" },
+        el("button", { type: "submit", class: "btn btn-primary" }, part === "data" ? "Ouvrir la revue" : "Vérifier le sceau et ouvrir la revue"))));
       pass.focus();
     });
     return el("section", { class: "up-step" }, el("h2", null, "2. Importer — " + t.what), el("p", null, t.importHelp),
       el("button", { type: "button", class: "btn btn-primary", "data-new": t.newTag + "-import", onclick: () => file.click() },
-        "Importer un paquet scellé…"), file);
+        part === "data" ? "Importer un paquet…" : "Importer un paquet scellé…"), file);
   }
 
   function applied(area, part, done) {

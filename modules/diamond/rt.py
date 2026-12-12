@@ -26,6 +26,7 @@ import json
 import re
 import sqlite3
 from collections import Counter
+from urllib.parse import parse_qs
 
 from core.errors import ApiError
 
@@ -54,8 +55,10 @@ class Section:
     /api/diamond/p/<pid> (« {id} » replaced) or a function(rt, ...); table: where a created item's id is found."""
 
     def __init__(self, key, label, pages, fields, items, code, table, create=None, update=None, remove=None, removes="supprime",
-                 prefix="", guide="", new_id=None, create_body=None, order=0, removable=None, listed=True, writes=""):
+                 prefix="", guide="", new_id=None, create_body=None, order=0, removable=None, listed=True, writes="", named=""):
         self.key, self.label, self.pages, self.fields, self.items, self.code = key, label, pages, fields, items, code
+        self.named = named  # 0.60.144 (D-O-157): the codes are chosen by the team (a test TST-ELE-12): an unknown code creates the
+        # item under that code, given to the create route as body[named]
         self.table, self.create, self.update, self.remove, self.removes = table, create, update, remove, removes
         self.prefix, self.guide, self.new_id, self.create_body, self.order = prefix, guide, new_id, create_body, order
         self.removable = removable  # removable(rec) -> False: an item that leaving the answer does not remove (an unpriced part)
@@ -81,21 +84,29 @@ def _compiled(text):
 class RoundTrip:
     """The request seen by the sections: internal calls to Diamond's own routes, codes <-> ids."""
 
-    def __init__(self, ctx, pid):
-        self.ctx, self.pid, self.sections = ctx, pid, registry()
+    def __init__(self, ctx, pid, sections=None):
+        self.ctx, self.pid = ctx, pid
+        self.sections = registry() if sections is None else sections  # 0.60.144 (D-O-157): the sections of a whole Space
         self._records, self._codes, self.temp = {}, {}, {}
 
     def call(self, method, path, body=None):
+        """A route of Diamond (« /functions ») or, 0.60.144 (D-O-157), of any module (« /api/testing/tests?space=EQP »)."""
         from core import features
-        from . import ROUTES
-        full = "/api/diamond/p/{}{}".format(self.pid, path)
+        if path.startswith("/api/"):
+            from core import modules
+            full, _, qs = path.partition("?")
+            routes = modules.registered_routes()
+        else:
+            from . import ROUTES as routes
+            full, qs = "/api/diamond/p/{}{}".format(self.pid, path), ""
         features.guard(self.ctx.conn, full)  # a part an administrator turned off stays off (D-O-111)
-        for route in ROUTES:
+        for route in routes:
             pattern = route[1] if hasattr(route[1], "fullmatch") else _compiled(route[1])
             m = pattern.fullmatch(full)
             if m and route[0] == method:
                 child = copy.copy(self.ctx)
-                child.body, child.params, child.query = body or {}, m.groupdict(), {}
+                child.body, child.params = body or {}, m.groupdict()
+                child.query = {k: v[-1] for k, v in parse_qs(qs).items()}
                 return route[2](child)
         raise ApiError(500, "Route interne introuvable : {} {}".format(method, path))
 
@@ -198,8 +209,10 @@ def _label(sec, item, rec=None):
     return ""
 
 
-def plan(rt, doc):
-    """[entries] of a document against the Space, and the warnings."""
+def plan(rt, doc, removals=True, updates=True):
+    """[entries] of a document against the Space, and the warnings. 0.60.144 (D-O-157), the package of a Space: removals=False, an
+    item absent from the answer stays (the package held only a part of the Space); updates=False, a change to an existing item
+    starts unticked (the person ticks what the AI may overwrite)."""
     entries, warnings = [], []
     keys = [k for k in rt.sections if k in doc]
     unknown = [k for k in doc if k not in rt.sections and not k.startswith("_")]
@@ -209,6 +222,9 @@ def plan(rt, doc):
     for key in keys:  # the temporary codes first: a new item may point to another one, in any section
         items = doc[key] if isinstance(doc[key], list) else []
         temps[key] = {str(it.get("code")).strip() for it in items if isinstance(it, dict) and str(it.get("code") or "").startswith("+")}
+        if rt.sections[key].named:  # a new code of a named section is the code of a new item
+            temps[key] |= {str(it.get("code")).strip() for it in items if isinstance(it, dict) and str(it.get("code") or "").strip()
+                           and str(it.get("code")).strip() not in rt.codes(key)}
     for key in keys:
         sec, items = rt.sections[key], doc[key]
         if sec.writes:  # 0.60.135 (D-O-148): read only here
@@ -226,7 +242,7 @@ def plan(rt, doc):
                 continue
             code = str(item.get("code") or "").strip()
             base = dict(section=key, n=n, id="{}:{}".format(key, n), code=code)
-            if code and not code.startswith("+") and code not in current:
+            if code and not code.startswith("+") and code not in current and not sec.named:
                 entries.append(_entry(base, "refused", _label(sec, item), reason="Code inconnu dans ce Space. Correctif : retirez le code "
                                       "pour créer l'élément, ou « +… » pour un nouveau que d'autres pointent."))
                 continue
@@ -265,9 +281,9 @@ def plan(rt, doc):
                 entries.append(_entry(base, "new", label, changes=changes, values=values, default=not twin, note=twin))
             else:
                 entries.append(_entry(base, "update" if values else "same", label, changes=changes, values=values, item_id=rec["id"],
-                                      note=guard.note(back, temp) if back else "", temp=temp))
+                                      note=guard.note(back, temp) if back else "", temp=temp, default=updates))
         gone = [c for c in current if c not in seen and (sec.removable is None or sec.removable(current[c]))]
-        if gone and sec.remove:
+        if gone and sec.remove and removals:
             short = len(seen) < TRUNCATED * len(current)
             if short:
                 warnings.append("{} : la réponse garde {} élément(s) sur {} ; les retraits sont décochés (réponse peut-être tronquée)."
@@ -302,6 +318,9 @@ def _api_value(rt, f, value):
     points to it is refused, never written without its link."""
     if f.to_api:
         return f.to_api(rt, value)
+    if isinstance(value, str) and "[[+" in value:  # 0.60.144 (D-O-157): a [[+F1]] link names the item created under « +F1 »
+        from core import aipack_links
+        value = aipack_links.resolve_text(rt, value)
     if f.kind == "ref":
         return rt.codes(f.ref)[value] if value else None
     if f.kind == "refs":
@@ -317,6 +336,8 @@ def _write(rt, sec, e):
     plain = {f.api: _api_value(rt, f, e["_values"][f.key]) for f in sec.fields if f.key in e["_values"] and not f.setter}
     later = [(f, e["_values"][f.key]) for f in sec.fields if f.key in e["_values"] and f.setter]
     if e["kind"] == "new":
+        if sec.named and e["code"] and not e["code"].startswith("+"):
+            plain[sec.named] = e["code"]
         body = sec.create_body(rt, plain) if sec.create_body else plain
         if callable(sec.create):
             item_id = sec.create(rt, body)

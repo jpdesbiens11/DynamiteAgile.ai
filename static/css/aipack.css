@@ -1,0 +1,47 @@
+/* « Paquet IA » of a Space and [[CODE]] links (0.60.144, D-O-157) -- tokens only, so every theme follows */
+.aip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); gap: 1rem; align-items: start; }
+.aip-card { padding: 1rem 1.25rem; }
+.aip-card h2 { margin-top: 0; }
+.aip-wide { grid-column: 1 / -1; }
+.aip-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .5rem 1rem; margin: .5rem 0; }
+.aip-group { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .4rem .75rem .6rem; margin: 0; }
+.aip-group legend { font-weight: 700; padding: 0 .3rem; }
+.aip-group legend .btn { margin-left: .4rem; }
+.aip-check { display: flex; align-items: flex-start; gap: .4rem; margin: .2rem 0; font-size: .92rem; break-inside: avoid; }
+.aip-check input { margin-top: .2rem; flex: none; }
+.aip-group-wide { grid-column: 1 / -1; }
+.aip-group-wide .aip-group-items { columns: 2 14rem; column-gap: 1.5rem; }
+.aip-details { margin: .5rem 0; }
+.aip-details summary { cursor: pointer; color: var(--agile); }
+.aip-pages { margin: .4rem 0 .4rem .5rem; }
+.aip-tree { list-style: none; margin: .2rem 0 .2rem 1rem; padding: 0; max-width: 100%; }
+.aip-how { font-size: .85rem; }
+.aip-drop { border: 2px dashed var(--line); border-radius: var(--radius-lg); padding: 1.4rem 1rem; text-align: center; color: var(--muted);
+  cursor: pointer; margin: .5rem 0; background: var(--surface-2); }
+.aip-drop:hover, .aip-drop:focus-visible, .aip-over { border-color: var(--acc, var(--agile)); color: var(--ink); }
+.aip-drop strong { display: block; font-weight: 600; }
+.aip-drop-what { display: block; font-size: .85em; margin-top: .35rem; }
+.aip-card textarea { width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: .85rem; }
+.aip-counts { display: flex; flex-wrap: wrap; gap: .35rem; margin: .75rem 0 .25rem; }
+.aip-warnings { font-size: .85rem; color: var(--muted); margin: .25rem 0 .5rem 1rem; padding: 0; }
+.aip-bulk { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; }
+.aip-section { border-top: 1px solid var(--line); padding: .4rem 0; }
+.aip-section > summary { cursor: pointer; font-weight: 700; }
+.aip-section table td { vertical-align: top; }
+.aip-code { font-family: var(--mono); white-space: nowrap; }
+.aip-changes { margin-top: .25rem; font-size: .85rem; }
+.aip-changes summary { cursor: pointer; color: var(--muted); }
+.aip-changes dl { margin: .25rem 0 0; }
+.aip-changes dt { font-weight: 700; margin-top: .3rem; }
+.aip-changes dd { margin: 0 0 0 .5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aip-before { text-decoration: line-through; color: var(--muted); }
+.aip-after { color: var(--ink); }
+.aip-refused td { opacity: .85; }
+.aip-done strong { display: block; margin-bottom: .3rem; }
+a.xref { text-decoration: underline dotted; text-underline-offset: 2px; white-space: nowrap; }
+a.xref.xref-missing { color: var(--danger); }
+@media (max-width: 640px) { .aip-grid { grid-template-columns: 1fr; } }
+.aip-section table { table-layout: fixed; width: 100%; }
+.aip-section th:nth-child(1) { width: 2.5rem; }
+.aip-section th:nth-child(2) { width: 10rem; }
+.aip-section th:nth-child(3) { width: 7.5rem; }

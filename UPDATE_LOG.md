@@ -1,4 +1,15 @@
-# Journal de mise à jour — 0.60.143
+# Journal de mise à jour — 0.60.144
+
+- **Version :** 0.60.143 → 0.60.144 (2026-12-12)
+- **Changements :**
+  1. **Paquet IA d'un Space : export / import sans sceau, pages Word et HTML, liens [[CODE]], anglais du contenu** (D-O-157).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.144-aipack`, `0.60.144-aipack-export`, `0.60.144-aipack-import`, `0.60.144-aipack-apply`, `0.60.144-aipack-pages`, `0.60.144-aipack-english`, `0.60.144-aipack-rich`, `0.60.144-aipack-link`, `0.60.144-space-aipack`, `0.60.144-data-unsealed`, `0.60.144-dfmea-test-link`.
+- **Tests :** `tests/test_aipack.py`, suite complète.
+
+## Précédent
+
+### Journal de mise à jour — 0.60.143
 
 - **Version :** 0.60.142 → 0.60.143 (2026-12-07)
 - **Changements :**
@@ -6,8 +17,6 @@
 - **Base de données :** aucune migration.
 - **Champs [new] :** `0.60.143-pdf`.
 - **Tests :** `tests/test_exploration_pdf.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.142
 
