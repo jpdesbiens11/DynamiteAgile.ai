@@ -108,7 +108,7 @@
     clear(main);
     const self = data.relation === "self";
     const personSel = el("select", { "aria-label": "Personne" }, people.people.map((p) =>
-      el("option", { value: p.id, selected: p.id === uid }, p.id === people.me ? "Moi (" + p.display_name + ")" : p.display_name)));
+      el("option", { value: p.id, selected: p.id === uid }, p.id === people.me ? ["Moi (", p.display_name + ")"] : p.display_name)));
     personSel.addEventListener("change", () => { location.hash = "#/profile/" + personSel.value; });
     main.append(el("div", { class: "page-head ob-head" },
       el("div", null, el("h1", null, self ? "Mon profil et mon parcours" : "Profil de " + data.profile.name),

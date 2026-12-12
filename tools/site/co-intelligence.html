@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Co-Intelligence™ IA–humain — DynamiteAgile</title>
+<meta name="description" content="D'un Space vide au projet complet, en 5 passes avec un agent IA : vidéo, guide PDF et présentation, sur l'exemple fictif du Rover.">
+{{FAVICON}}
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP}}
+<!-- 0.60.145 (D-O-158): the Co-Intelligence™ page -- the band of the home page, in detail -->
+<main class="page ci-page">
+  <span class="kicker">Co-Intelligence™ IA–humain · Développement de produit</span>
+  <h1>D'un Space vide au projet complet, <span class="hl">en 5 passes avec un agent IA</span></h1>
+  <p class="lead">Un agent IA (Claude, ChatGPT, Gemini, Copilot…) propose, passe après passe ; l'équipe décide. Diamond,
+    requirements, essais, wiki, backlog, équipe et heures se remplissent une famille à la fois et se relient par leurs codes,
+    quels que soient le produit et les normes visées. Exemple fictif : le Rover, un robot autonome d'apprentissage.</p>
+
+  <div class="ci-player">
+    <video controls playsinline preload="none" poster="co-intelligence/poster-en.jpg" aria-label="Vidéo Co-Intelligence™">
+      <source src="co-intelligence/co-intelligence-en.mp4" type="video/mp4">
+    </video>
+    <div class="ci-lang" role="group" aria-label="Langue de la vidéo">
+      <span>Vidéo · 4 min</span>
+      <button class="btn btn-primary" type="button" data-ci-lang="en" aria-pressed="true">English</button>
+      <button class="btn" type="button" data-ci-lang="fr" aria-pressed="false">Version française</button>
+    </div>
+  </div>
+
+  <div class="ci-files">
+    <a class="ci-file" href="co-intelligence/guide-co-intelligence.pdf"><b>Guide pas à pas</b><span>PDF · 17 pages · français</span></a>
+    <a class="ci-file" href="co-intelligence/guide-co-intelligence-en.pdf"><b>Step-by-step guide</b><span>PDF · 17 pages · English</span></a>
+    <a class="ci-file" href="co-intelligence/presentation-co-intelligence.pptx"><b>Présentation</b><span>PowerPoint · 12 diapositives · français</span></a>
+    <a class="ci-file" href="co-intelligence/presentation-co-intelligence-en.pptx"><b>Slides</b><span>PowerPoint · 12 slides · English</span></a>
+  </div>
+
+  <h2 id="boucle">La boucle</h2>
+  <ol class="stepper">
+    <li><b>Entrevue</b>Admin → Spaces → Commencer : « Copier le prompt ». L'agent pose 26 questions, surtout à choix ; il rend un
+      fichier Project Starter (.json).</li>
+    <li><b>Commencer</b>La plateforme vérifie le fichier avant de rien créer, puis le Space naît : équipe et comptes, codes de
+      temps, besoins, Storyline, plan du PDP.</li>
+    <li><b>Paquet IA</b>Dans le Space, « Paquet IA » : on coche ce que l'agent doit lire et compléter, avec l'anglais. Le .zip contient
+      LISEZ-MOI_IA.md, les consignes exactes et les codes du Space.</li>
+    <li><b>Agent IA</b>Il rend un .zip de la même forme : données .json, pages Markdown ou Word, croquis, liens <code>[[CODE]]</code>
+      et l'anglais de chaque texte.</li>
+    <li><b>Aperçu</b>Chaque ligne passe d'abord par les vérifications de son onglet. Nouveau : coché ; modifié : décoché ; rien n'est
+      retiré. Une sauvegarde du Space est prise, puis tout s'écrit d'un coup.</li>
+    <li><b>Revue humaine</b>L'équipe relit, corrige et tranche. On recommence, une famille d'artéfacts à la fois, jusqu'à ce que la
+      structure soit stable.</li>
+  </ol>
+
+  <h2 id="passes">Les passes du Rover</h2>
+  <table class="t">
+    <thead><tr><th>Passe</th><th>L'agent rend</th><th>L'équipe vérifie</th></tr></thead>
+    <tbody>
+      <tr><td><b>0 · Entrevue et Commencer</b></td><td>Le fichier Project Starter : équipe, besoins, normes visées, semaines, Storyline</td><td>Les comptes, les codes de temps, le plan du PDP</td></tr>
+      <tr><td><b>1 · Requirements et essais</b></td><td>24 requirements et 20 essais de la Test Base, reliés par <code>[[CODE]]</code></td><td>Chaque critère d'acceptation et l'essai qui le prouve</td></tr>
+      <tr><td><b>2 · Arbre fonctionnel</b></td><td>Fonctions primaire, secondaires, tertiaires et techniques ; entrées, sorties, pièces</td><td>Le « comment · pourquoi · quand » de chaque branche</td></tr>
+      <tr><td><b>3 · Structure, risques, DFMEA</b></td><td>Les flux d'énergie, de matière et d'information ; les risques projet ; le DFMEA</td><td>S / O / D, l'essai clé de chaque mode de défaillance</td></tr>
+      <tr><td><b>4 · Wiki et backlog</b></td><td>Les pages du wiki, dont une en Word, et le backlog Agile par MVP</td><td>Les liens vers les essais et les fonctions</td></tr>
+      <tr><td><b>5 · Stabilisation</b></td><td>La relecture du Space entier : presque tout « Identique », trois raffinements</td><td>Les changements, avec leur source : IA ou humain</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="humain">Ce qui reste humain</h2>
+  <ul class="ci-checks">
+    <li>Tout arrive « À vérifier » ou « Brouillon IA ».</li>
+    <li>Une personne confirme chaque norme et son édition.</li>
+    <li>Un changement à un élément existant arrive décoché.</li>
+    <li>« Approved » reste une décision de l'équipe.</li>
+  </ul>
+
+  <h2 id="essayer">À vous</h2>
+  <p class="ci-cta">
+    <a class="btn btn-primary" href="installation.html"><svg class="ico"><use href="#i-admin"/></svg>Installer en 5 étapes</a>
+    <a class="btn" href="{{DEMO_URL}}">Ouvrir la démo en ligne</a>
+    <a class="btn" href="starter.md">Le prompt de départ</a>
+  </p>
+</main>
+{{FOOTER}}
+<script>
+{{SITE_JS}}
+</script>
+</body>
+</html>

@@ -76,8 +76,7 @@
       } }, "Supprimer") : null);
     // Page menu between the breadcrumb and the title (D-B-012), clear of the content's own links.
     page.append(...[crumbs(ctx, data.crumbs), actions, el("h1", { class: "dy-page-title" }, p.title),
-      el("p", { class: "dy-meta" }, "Version " + p.version + " · modifiée par " + p.updated_by + " · "
-        + DA.formatDate(p.updated_at)),
+      el("p", { class: "dy-meta" }, "Version " + p.version + " · ", "modifiée par", " " + p.updated_by + " · " + DA.formatDate(p.updated_at)),
       data.lock ? el("p", { class: "dy-lock" }, "✎ " + data.lock.by + " est en train de modifier cette page.") : null,
       DY.render(p.body, { children: data.children.map((c) => ({ title: c.title, href: pageHref(ctx, c.id) })) })]
       .filter(Boolean));

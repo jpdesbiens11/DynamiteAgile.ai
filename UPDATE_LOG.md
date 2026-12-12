@@ -1,4 +1,16 @@
-# Journal de mise à jour — 0.60.144
+# Journal de mise à jour — 0.60.145
+
+- **Version :** 0.60.144 → 0.60.145 (2026-12-12)
+- **Changements :**
+  1. **Co-Intelligence™ : guide du Space initial au Space complet (vidéo, PDF, présentation) sur l'accueil du site ; interface en anglais** (D-O-158).
+- **Base de données :** aucune migration.
+- **Champs [new] :** aucun (le bandeau est sur le site web, pas dans l'outil).
+- **Site :** bandeau compact du premier écran (vidéo anglaise d'abord, version française), page `co-intelligence.html` FR / EN ; la descente dans la mine n'a pas changé.
+- **Tests :** `tests/test_i18n_templates.py`, `tests/test_site_co_intelligence.py`, `node tests/js/i18n_templates.js`, `tests/test_aipack.py`, suite complète (805 tests).
+
+## Précédent
+
+### Journal de mise à jour — 0.60.144
 
 - **Version :** 0.60.143 → 0.60.144 (2026-12-12)
 - **Changements :**
@@ -6,8 +18,6 @@
 - **Base de données :** aucune migration.
 - **Champs [new] :** `0.60.144-aipack`, `0.60.144-aipack-export`, `0.60.144-aipack-import`, `0.60.144-aipack-apply`, `0.60.144-aipack-pages`, `0.60.144-aipack-english`, `0.60.144-aipack-rich`, `0.60.144-aipack-link`, `0.60.144-space-aipack`, `0.60.144-data-unsealed`, `0.60.144-dfmea-test-link`.
 - **Tests :** `tests/test_aipack.py`, suite complète.
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.143
 

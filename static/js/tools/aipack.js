@@ -96,7 +96,7 @@
     try { data = await api.get("/api/aipack/" + encodeURIComponent(key)); }
     catch (err) { page.append(el("p", { class: "form-error" }, err.message)); return; }
     page.append(el("div", { class: "page-head" }, el("h1", null, "Paquet IA — " + data.space),
-      el("p", { class: "muted" }, data.name + ". ", "Le Space en un .zip pour un assistant IA, puis sa réponse réimportée : l'import ajoute ce "
+      el("p", { class: "muted" }, data.name, ". ", "Le Space en un .zip pour un assistant IA, puis sa réponse réimportée : l'import ajoute ce "
         + "qui est nouveau ; une modification d'un élément existant arrive décochée, rien n'est retiré, une sauvegarde du Space est prise avant.")));
     const grid = el("div", { class: "aip-grid" }, exportPanel(key, data));
     if (data.can_import && DA.aipackImport) grid.append(DA.aipackImport.card(key));

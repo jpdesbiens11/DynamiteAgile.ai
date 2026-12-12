@@ -365,7 +365,7 @@
       box.append(el("div", { class: "ag-block-head" }, el("h2", null, "Fiche requirement"),
         editable ? el("button", { type: "button", class: "link-btn", onclick: edit }, "Modifier") : null),
       DA.review.box({ state: r.standard_review, checked: r.standard_checked, standard: r.source_doc, editable, blocks: "Accepted",
-        url: base(ctx) + "/issues/" + issue.number + "/standard-check", done: reload }),
+        url: base(ctx) + "/issues/" + issue.number + "/standard-check", done: reload }) || "",  // native append: never « null »
       r.statement ? el("blockquote", { class: "gm-quote" }, r.statement) : el("p", { class: "gm-missing" }, "Statement manquant."),
       el("div", { class: "gm-grid" },
         row("Nature", KINDS[r.kind] || r.kind), row("Stakeholder", STAKEHOLDERS[r.stakeholder] || r.stakeholder),

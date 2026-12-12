@@ -14,8 +14,8 @@ LATEST = {
     "en": ("Latest version:", "See all versions →",
            "Already installed? ⚙ Admin → Update → « Mise à jour en ligne » (online update): check, read, approve, follow live."),
 }
-NAV = {"fr": ("Accueil", "Installation", "Guide", "Modules", "Versions"),
-       "en": ("Home", "Installation", "Guide", "Modules", "Versions")}  # 0.60.12; 0.60.45: Modules
+NAV = {"fr": ("Accueil", "Co-Intelligence™", "Installation", "Guide", "Modules", "Versions"),
+       "en": ("Home", "Co-Intelligence™", "Installation", "Guide", "Modules", "Versions")}  # 0.60.12; 0.60.45: Modules; 0.60.145
 # 0.60.47 (D-O-056): the share button of the top bar -- (button, title of the menu, copy, copied, email, text message,
 # the message that goes with the link)
 SHARE = {"fr": ("Partager", "Partager cette page", "Copier le lien", "Lien copié ✓", "Courriel", "Texto",

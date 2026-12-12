@@ -12,7 +12,8 @@
   function when(ts) {
     const d = new Date(ts);
     if (isNaN(d)) return ts;
-    return d.toLocaleDateString("fr-CA", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" });
+    const loc = DA.lang && DA.lang() === "en" ? "en-CA" : "fr-CA";  // 0.60.145: the date in the language of the interface
+    return d.toLocaleDateString(loc, { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   }
 
   function query(key) {
@@ -85,8 +86,8 @@
     page.append(el("div", { class: "page-head chg-head" },
       el("div", null,
         el("h1", { "data-new": "0.60.120-changes" }, "Changements · " + data.space.key),
-        el("p", { class: "muted" }, "Tout ce qui a changé dans " + data.space.name + ", à la main ou par une IA, " + data.since
-          + " : où (le lien ouvre la page et montre l'élément), qui (les 3 lettres) et quoi. « New » : fait par quelqu'un d'autre "
+        el("p", { class: "muted" }, "Tout ce qui a changé dans", " ", data.space.name, ", ", "à la main ou par une IA", ", ", data.since,
+          " : ", "où (le lien ouvre la page et montre l'élément), qui (les 3 lettres) et quoi. « New » : fait par quelqu'un d'autre "
           + "depuis votre dernière visite.")),
       el("div", { class: "chg-actions" }, allSeen)),
     filters(data, key, redraw));

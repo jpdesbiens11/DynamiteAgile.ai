@@ -45,3 +45,5 @@ a.xref.xref-missing { color: var(--danger); }
 .aip-section th:nth-child(1) { width: 2.5rem; }
 .aip-section th:nth-child(2) { width: 10rem; }
 .aip-section th:nth-child(3) { width: 7.5rem; }
+/* 0.60.145 (D-O-158): a long text shows on 3 lines (the server sends it whole, so that its English is found) */
+.aip-label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; white-space: pre-line; }

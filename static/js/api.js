@@ -174,7 +174,8 @@
     if (!iso) return "";
     const date = new Date(iso);
     if (isNaN(date.getTime())) return iso;
-    return date.toLocaleString("fr-CA", { dateStyle: "short", timeStyle: "short" });
+    const loc = DA.lang && DA.lang() === "en" ? "en-CA" : "fr-CA";  // 0.60.145: « 2026-12-12 21 h 37 » / « 2026-12-12, 21:37 »
+    return date.toLocaleString(loc, { dateStyle: "short", timeStyle: "short", hourCycle: "h23" });
   }
 
   function initials(name) {

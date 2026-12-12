@@ -1,0 +1,69 @@
+{
+  "title": {
+    "fr": {"kicker": "DynamiteAgile · Co-Intelligence WorkFlow™", "h1": "Du Space initial au Space complet", "hl": "avec un agent IA",
+           "sub": "L'agent propose, passe après passe. L'équipe décide.", "note": "Exemple fictif : le Rover, un véhicule autonome d'apprentissage"},
+    "en": {"kicker": "DynamiteAgile · Co-Intelligence WorkFlow™", "h1": "From a first Space to a complete Space", "hl": "with an AI agent",
+           "sub": "The agent proposes, pass after pass. The team decides.", "note": "Fictional example: the Rover, a self-driving learning robot"}
+  },
+  "loop": {
+    "fr": {"title": "La boucle Co-Intelligence™", "steps": ["Entrevue", "Commencer", "Paquet IA", "Agent IA", "Aperçu", "Revue humaine"],
+           "notes": ["26 questions", "le Space naît", "on coche, on exporte", "il complète", "rien n'est écrasé", "l'équipe tranche"],
+           "foot": "On recommence, une famille d'artéfacts à la fois, jusqu'à ce que la structure soit stable."},
+    "en": {"title": "The Co-Intelligence™ loop", "steps": ["Interview", "Get started", "AI package", "AI agent", "Preview", "Human review"],
+           "notes": ["26 questions", "the Space is born", "tick, export", "it completes", "nothing overwritten", "the team decides"],
+           "foot": "Repeat, one family of artefacts at a time, until the structure is stable."}
+  },
+  "ai": {
+    "fr": {"label": "Agent IA", "you": "Vous", "p0_in": "Voici le prompt de DynamiteAgile. Interroge-moi sur le Rover.",
+           "p0_out": "26 questions plus tard : le fichier Project Starter (.json) — équipe, besoins, normes visées, semaines, Storyline.",
+           "p1_in": "Voici le Paquet IA du Space ROVER. Lis LISEZ-MOI_IA.md et complète.",
+           "p1_out": "Réponse : un .zip — 24 requirements, 20 essais, liens [[CODE]] et l'anglais de chaque texte.",
+           "pn_out": "Passes 2, 3, 4 : arbre fonctionnel, structure, risques, DFMEA, wiki, backlog — chaque fois un .zip."},
+    "en": {"label": "AI agent", "you": "You", "p0_in": "Here is the DynamiteAgile prompt. Interview me about the Rover.",
+           "p0_out": "26 questions later: the Project Starter file (.json) — team, needs, target standards, weeks, Storyline.",
+           "p1_in": "Here is the AI package of the ROVER Space. Read LISEZ-MOI_IA.md and complete it.",
+           "p1_out": "Answer: a .zip — 24 requirements, 20 tests, [[CODE]] links and the English of every text.",
+           "pn_out": "Passes 2, 3, 4: function tree, structure, risks, DFMEA, wiki, backlog — a .zip each time."}
+  },
+  "review": {
+    "fr": {"title": "La revue reste humaine", "items": ["Tout arrive « À vérifier » ou « Brouillon IA ».", "Une personne confirme chaque norme et son édition.",
+           "Une modification d'un élément existant arrive décochée.", "« Approved » reste une décision de l'équipe."]},
+    "en": {"title": "The review stays human", "items": ["Everything arrives « To verify » or « AI draft ».", "A person confirms each standard and its edition.",
+           "A change to an existing item arrives unticked.", "« Approved » stays a team decision."]}
+  },
+  "end": {
+    "fr": {"h1": "Co-Intelligence™", "sub": "L'IA propose. L'équipe décide.", "foot": "dynamiteagile.ca · logiciel libre · sur votre serveur"},
+    "en": {"h1": "Co-Intelligence™", "sub": "AI proposes. The team decides.", "foot": "dynamiteagile.ca · free software · on your server"}
+  },
+  "captions": {
+    "start":    {"pass": 0, "fr": "⚙ Admin → Spaces → Commencer : le prompt de l'entrevue part vers votre agent IA.", "en": "⚙ Admin → Spaces → Get started: the interview prompt goes to your AI agent."},
+    "check":    {"pass": 0, "fr": "Le fichier revient : DynamiteAgile le vérifie avant de créer quoi que ce soit.", "en": "The file comes back: DynamiteAgile checks it before creating anything."},
+    "create":   {"pass": 0, "fr": "Commencer crée le Space : équipe, codes de temps, besoins, Storyline, plan du PDP.", "en": "Get started creates the Space: team, time codes, needs, Storyline, PDP plan."},
+    "accounts": {"pass": 0, "fr": "Chaque membre reçoit un compte et un mot de passe temporaire, affiché une seule fois.", "en": "Each member gets an account and a temporary password, shown once."},
+    "dash":     {"pass": 0, "fr": "Le Space ROVER existe : c'est la base que l'agent va compléter.", "en": "The ROVER Space exists: the base the agent will complete."},
+    "time":     {"pass": 0, "fr": "Timesheet : les codes du projet sont prêts pour les heures de l'équipe.", "en": "Timesheet: the project codes are ready for the team's hours."},
+    "story":    {"pass": 0, "fr": "Diamond → Storyline : l'usage du produit, scène par scène.", "en": "Diamond → Storyline: how the product is used, scene by scene."},
+    "pack":     {"pass": 1, "fr": "Paquet IA : cochez ce que l'agent doit lire et compléter, avec l'anglais.", "en": "AI package: tick what the agent must read and complete, with the English."},
+    "pack_dl":  {"pass": 1, "fr": "Le .zip contient LISEZ-MOI_IA.md : la consigne exacte pour l'agent, avec les codes du Space.", "en": "The .zip holds LISEZ-MOI_IA.md: the exact instructions for the agent, with the Space's codes."},
+    "import":   {"pass": 1, "fr": "On dépose la réponse : un .zip mixte — données, pages, Word, croquis, anglais.", "en": "Drop the answer: a mixed .zip — data, pages, Word, sketches, English."},
+    "preview":  {"pass": 1, "fr": "Aperçu : nouveau coché, modifié décoché, rien n'est retiré.", "en": "Preview: new ticked, changed unticked, nothing removed."},
+    "apply":    {"pass": 1, "fr": "Appliquer : une sauvegarde du Space d'abord, puis tout s'écrit en une fois.", "en": "Apply: a backup of the Space first, then everything is written at once."},
+    "links":    {"pass": 1, "fr": "Les liens [[CODE]] relient les artéfacts : un clic mène à l'essai qui le prouve.", "en": "[[CODE]] links tie the artefacts together: one click leads to the test that proves it."},
+    "pass2":    {"pass": 2, "fr": "Diamond : l'arbre fonctionnel, les entrées / sorties et les pièces.", "en": "Diamond: the function tree, the inputs / outputs and the parts."},
+    "tree":     {"pass": 2, "fr": "L'arbre fonctionnel : primaire, secondaires, tertiaires, techniques.", "en": "The function tree: primary, secondary, tertiary, technical."},
+    "pass3":    {"pass": 3, "fr": "La structure fonctionnelle, les risques projet et le DFMEA.", "en": "The functional structure, the project risks and the DFMEA."},
+    "struct":   {"pass": 3, "fr": "Structure fonctionnelle : les flux d'énergie, de matière et d'information.", "en": "Functional structure: the flows of energy, matter and information."},
+    "dfmea":    {"pass": 3, "fr": "DFMEA : chaque mode de défaillance pointe vers son essai clé.", "en": "DFMEA: each failure mode points to its key test."},
+    "pass4":    {"pass": 4, "fr": "Le wiki Dynamite et le backlog Agile — une page arrive même en Word.", "en": "The Dynamite wiki and the Agile backlog — one page even comes as Word."},
+    "pages":    {"pass": 4, "fr": "Les pages gardent leur arborescence et leurs liens vers les essais et les fonctions.", "en": "The pages keep their tree and their links to the tests and the functions."},
+    "backlog":  {"pass": 4, "fr": "Agile : le backlog par MVP, Epics et Stories reliés.", "en": "Agile: the backlog by MVP, Epics and Stories linked."},
+    "pass5":    {"pass": 5, "fr": "Stabilisation : l'agent relit tout le Space.", "en": "Stabilisation: the agent reviews the whole Space."},
+    "stable":   {"pass": 5, "fr": "Presque tout est « Identique » : la structure tient. On confirme les 3 précisions.", "en": "Almost everything is « Identical »: the structure holds. Confirm the 3 refinements."},
+    "changes":  {"pass": 5, "fr": "Changements : chaque modification garde sa source, IA ou humaine.", "en": "Changes: every change keeps its source, AI or human."},
+    "english":  {"pass": 5, "fr": "FR | EN : l'agent a rendu l'anglais à chaque passe ; tout le Space bascule.", "en": "FR | EN: the agent gave the English back at each pass; the whole Space switches."}
+  },
+  "passes": {
+    "fr": ["Passe 0 · Entrevue et Commencer", "Passe 1 · Requirements et essais", "Passe 2 · Arbre fonctionnel", "Passe 3 · Structure, risques, DFMEA", "Passe 4 · Wiki et backlog", "Passe 5 · Stabilisation"],
+    "en": ["Pass 0 · Interview and Get started", "Pass 1 · Requirements and tests", "Pass 2 · Function tree", "Pass 3 · Structure, risks, DFMEA", "Pass 4 · Wiki and backlog", "Pass 5 · Stabilisation"]
+  }
+}

@@ -1,4 +1,6 @@
 {
+"Emergency stop button à verrouillage 16 mm": "16 mm latching emergency stop button",
+"Emplacement réseau": "Network location",
 "Emplacement réseau invalide (caractère de contrôle). Correctif : collez le chemin sur une seule ligne, par exemple \\\\serveur\\partage\\Essais\\TP-001\\rapport.zip.": "Invalid network location (control character). Fix: paste the path on a single line, for example \\\\server\\share\\Tests\\TP-001\\report.zip.",
 "Employee: pas encore signé": "Employee: not yet signed",
 "Employeur": "Employer",
@@ -144,6 +146,7 @@
 "Essai à définir (Project Starter)": "Test to be defined (Project Starter)",
 "Essai à l'oscilloscope des deux boutons": "Oscilloscope test of the two buttons",
 "Essais": "Tests",
+"Essais (#)": "Tests (#)",
 "Essais (Test Base)": "Tests (Test Base)",
 "Essais avec de vrais utilisateurs dès le premier prototype, puis à chaque itération": "Tests with real users from the first prototype, then at each iteration",
 "Essais d'arrêt d'urgence et de chien de garde": "Emergency stop and watchdog tests",
@@ -186,6 +189,7 @@
 "Expert (15 ans et plus)": "Expert (15 years and more)",
 "Expertise : ": "Expertise: ",
 "Expiration": "Expiry",
+"Exploration : plan de référence du PDP (semaines)": "Exploration: PDP reference plan (weeks)",
 "Exploration : planifier": "Exploration: plan",
 "Exploration — ROVER — la démo : un projet complet, bac à sable et formation": "Exploration — ROVER — the demo: a complete project, sandbox and training",
 "Exploration → DEMO : repérez les quatre semaines du parcours sur le Gantt, puis « Exporter Excel » et ouvrez le fichier (feuille « Lisez-moi »).": "Exploration → DEMO: spot the four weeks of the course on the Gantt, then “Export Excel” and open the file (“Read me” sheet).",
@@ -242,6 +246,7 @@
 "Extrêmement faible : la défaillance est éliminée par la conception.": "Extremely low: the failure is eliminated by design.",
 "Extérieur": "Outdoors",
 "Exécuter et documenter : Agile, Change Management, Dynamite, Testing": "Execute and document: Agile, Change Management, Dynamite, Testing",
+"Exécutions (#)": "Runs (#)",
 "F suivi de 1 à 3 chiffres, sous-fonction permise (ex. F12, F35.1)": "F followed by 1 to 3 digits, sub-function allowed (e.g. F12, F35.1)",
 "F# est une fonction d'estime : elle se note dans le CdCF, souvent hors de l'arbre.": "F# is an esteem function: it is recorded in the functional specification (CdCF), often outside the tree.",
 "F36 est une fonction d'estime : elle se note dans le CdCF, souvent hors de l'arbre.": "F36 is an esteem function: it is noted in the functional specification (CdCF), often outside the tree.",
@@ -340,6 +345,7 @@
 "Fichier CSV trop volumineux (5 Mo maximum). Correctif : découpez-le en plusieurs imports.": "CSV file too large (5 MB maximum). Fix: split it into several imports.",
 "Fichier JSON": "JSON file",
 "Fichier Project Starter": "Project Starter file",
+"Fichier Project Starter (.json)": "Project Starter file (.json)",
 "Fichier Project Starter manquant. Correctif : choisissez le fichier .json donné par l'assistant.": "Project Starter file missing. Fix: choose the .json file given by the assistant.",
 "Fichier absent du serveur (dossier data/attachments incomplet). Correctif : restaurez ce dossier depuis la sauvegarde.": "File missing from the server (data/attachments folder incomplete). Fix: restore this folder from the backup.",
 "Fichier de l'IA": "AI file",
@@ -1484,5 +1490,8 @@
 "Les prototypes P1 à P3, montés sur un seul établi avant la ligne pilote : mêmes CC, moyens de laboratoire.": "Prototypes P1 to P3, built on a single bench before the pilot line: same CCs, lab equipment.",
 "Les quatre parties": "The four parts",
 "Les quatre parties, dans l'ordre des onglets.": "The four parts, in the order of the tabs.",
-"Les requirements de ": "The requirements of "
+"Les requirements de ": "The requirements of ",
+"Les requirements dérivés des sous-systèmes, chacun relié à son essai.": "The requirements derived from the subsystems, each linked to its test.",
+"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui ": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which ",
+"Les risques du projet, vus de haut, avant le DFMEA : « Si <cause>, alors <événement>, ce qui <conséquence> ». Probabilité × impact de 1 à 5, une stratégie, une action, un responsable, puis le risque résiduel. Les risques techniques se détaillent ensuite dans le DFMEA, fonction par fonction.": "Project risks, seen from above, before the DFMEA: “If <cause>, then <event>, which <consequence>”. Probability × impact from 1 to 5, a strategy, an action, an owner, then the residual risk. Technical risks are then detailed in the DFMEA, function by function."
 }

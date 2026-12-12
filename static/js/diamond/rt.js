@@ -94,7 +94,7 @@
     const box = tick ? el("input", { type: "checkbox", checked: e.default, "aria-label": "Appliquer " + (e.code || e.label) }) : null;
     if (box) boxes.push([e, box]);
     return el("tr", { class: "dm-ai-" + e.kind }, el("td", null, box), el("td", { class: "dm-code nowrap" }, e.code || "—"),
-      el("td", null, el("span", { class: "dm-ai-kind" }, e.kind_label)), el("td", null, e.label),
+      el("td", null, el("span", { class: "dm-ai-kind" }, e.kind_label)), el("td", null, el("div", { class: "aip-label" }, e.label || "")),
       el("td", null, e.note ? el("div", { class: "dm-ai-note", "data-new": "0.60.135-rt-dup" }, "⚠ " + e.note) : null,
         e.reason ? el("span", { class: e.kind === "refused" ? "dm-ch-miss" : "muted" }, e.reason)
           : el("ul", { class: "dm-ai-changes" }, e.changes.map(([f, a, b]) => el("li", null, el("strong", null, f), " : ",

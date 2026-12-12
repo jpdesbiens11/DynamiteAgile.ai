@@ -1,0 +1,85 @@
+/* Guide Co-Intelligence (tools/guide_ia/guide_pdf.py): the procedural guide, Letter pages, in the look of the website — paper
+   with a blue grid, ink #26323f, highlighters, hand-drawn borders, the DynamiteAgile word mark. Printed by Chromium (print_pdf.js). */
+@page { size: 8.5in 11in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font: 400 13.4px/1.5 "Inter", "Segoe UI", system-ui, sans-serif; color: #26323f; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { position: relative; width: 816px; height: 1056px; overflow: hidden; page-break-after: always; break-after: page;
+  background: #fcfbf7; background-image: linear-gradient(rgba(12,102,228,.06) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(12,102,228,.06) 1px, transparent 1px); background-size: 22px 22px; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.body { position: absolute; left: 58px; right: 58px; top: 84px; bottom: 70px; overflow: hidden; }
+.head { position: absolute; left: 58px; right: 58px; top: 30px; display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 10px; border-bottom: 2px solid #26323f; font-size: 11px; font-weight: 600; color: #44546f; }
+.foot { position: absolute; left: 58px; right: 58px; bottom: 28px; display: flex; justify-content: space-between; font-size: 10.5px; color: #6b778c; }
+.logo { display: inline-flex; align-items: center; gap: 7px; font: 800 17px/1 "DA Logo", "Inter", sans-serif; }
+.logo svg { width: 22px; height: 22px; }
+.logo .d { color: #e0602f; } .logo .a { color: #0e8a8a; }
+h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
+h2 { font: 800 27px/1.15 "Inter", sans-serif; margin-bottom: 12px; }
+h3 { font: 800 16px/1.25 "Inter", sans-serif; margin: 16px 0 7px; }
+p { margin: 0 0 9px; }
+.hl { background: linear-gradient(transparent 56%, rgba(255,210,63,.85) 56% 92%, transparent 92%); padding: 0 .08em; }
+.hlo { background: linear-gradient(transparent 56%, rgba(255,138,61,.5) 56% 92%, transparent 92%); padding: 0 .08em; }
+.hlc { background: linear-gradient(transparent 56%, rgba(62,198,224,.45) 56% 92%, transparent 92%); padding: 0 .08em; }
+code, .xref { font: 600 .9em "JetBrains Mono", "Cascadia Mono", monospace; background: rgba(12,102,228,.08); padding: .04em .3em; border-radius: 4px; }
+.xref { color: #0b5cad; text-decoration: underline; text-underline-offset: 2px; background: none; padding: 0; }
+.hand { border: 2px solid #26323f; border-radius: 14px 22px 12px 20px / 20px 12px 22px 14px; background: #fff; box-shadow: 4px 4px 0 rgba(38,50,63,.13); }
+.lead { font-size: 15px; line-height: 1.55; }
+/* cover */
+.cover .body { top: 70px; bottom: 60px; }
+.cover .kick { margin-top: 70px; font-weight: 700; font-size: 15px; color: #44546f; letter-spacing: .02em; }
+.cover h1 { margin-top: 12px; font: 800 50px/1.08 "Inter", sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+.cover-shot { position: absolute; left: 40px; right: 40px; bottom: 40px; height: 236px; overflow: hidden; border: 2px solid #26323f;
+  border-radius: 12px; box-shadow: 6px 6px 0 rgba(38, 50, 63, .16); transform: rotate(-1.2deg); background: #fff; }
+.cover-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.cover .sub { margin-top: 20px; font-size: 19px; line-height: 1.45; font-weight: 500; max-width: 600px; }
+.cover .note { display: inline-block; margin-top: 26px; padding: 8px 15px; font-weight: 600; font-size: 14px; }
+.cover .meta { position: absolute; left: 0; bottom: 0; font-size: 12px; color: #44546f; font-weight: 600; }
+.cover .logo { font-size: 26px; gap: 10px; } .cover .logo svg { width: 34px; height: 34px; }
+/* the loop */
+.loop { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; margin-top: 64px; }
+.loop div { position: relative; padding: 20px 6px 11px; text-align: center; font-weight: 800; font-size: 12.5px; line-height: 1.2; }
+.loop i { position: absolute; left: 50%; top: -15px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; border: 2px solid #26323f;
+  font: 800 13px/24px "Inter", sans-serif; font-style: normal; }
+.loop-back { height: 26px; margin: 12px 0 0 33.3%; border: 2.5px dashed #e0602f; border-top: none; border-radius: 0 0 18px 18px; position: relative; }
+.loop-back::before { content: "↺"; position: absolute; left: -11px; top: -19px; font: 800 24px/1 sans-serif; color: #e0602f; }
+/* lists */
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+ol.steps li { position: relative; padding: 0 0 8px 36px; counter-increment: s; }
+ol.steps li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 24px; height: 24px; border-radius: 50%;
+  background: #ffd23f; border: 1.8px solid #26323f; text-align: center; font: 800 12px/21px "Inter", sans-serif; }
+ul.ticks { margin: 0; padding: 0; list-style: none; }
+ul.ticks li { position: relative; padding: 0 0 6px 24px; }
+ul.ticks li::before { content: "✓"; position: absolute; left: 2px; top: 0; font-weight: 800; color: #2d7a52; }
+ul.dots { margin: 0; padding: 0 0 0 18px; } ul.dots li { padding-bottom: 6px; }
+/* boxes */
+.box { padding: 12px 16px 6px; margin: 12px 0; }
+.box h4 { margin: 0 0 7px; font: 800 12px/1 "Inter", sans-serif; text-transform: uppercase; letter-spacing: .07em; color: #44546f; }
+.box.obj { background: #fff8d9; }
+.box.msg { background: #e9f6f6; }
+.box.chk { background: #eef7f1; }
+.box.usr { background: #fff1e8; }
+.box .q { font-weight: 500; font-style: italic; }
+.passhead { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.passhead .tag { padding: 7px 13px; border-radius: 11px; background: #ffd23f; font: 800 15px/1 "Inter", sans-serif; white-space: nowrap; border: 2px solid #26323f; }
+.passhead h2 { margin: 0; }
+.goal { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+/* shots */
+figure { margin: 0 0 16px; }
+figure img { display: block; width: 100%; border: 2px solid #26323f; border-radius: 10px; box-shadow: 4px 4px 0 rgba(38,50,63,.13); }
+figure.mid img { width: 620px; margin: 0 auto; }
+figcaption { margin-top: 7px; font-size: 12.5px; font-weight: 600; color: #44546f; text-align: center; }
+figcaption b { color: #26323f; }
+/* tables */
+table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.6px; overflow: hidden; }
+table.t th { text-align: left; padding: 8px 10px; background: #26323f; color: #fff; font-weight: 700; font-size: 12px; }
+table.t td { padding: 7px 10px; border-top: 1px solid rgba(38,50,63,.15); vertical-align: top; background: #fff; }
+table.t td:first-child { font-weight: 700; white-space: nowrap; }
+table.t td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.wrap-t { border: 2px solid #26323f; border-radius: 12px; overflow: hidden; box-shadow: 4px 4px 0 rgba(38,50,63,.13); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.end { text-align: center; margin-top: 90px; }
+.end h1 { font: 800 46px/1.1 "Inter", sans-serif; }
+.end .sub { margin-top: 12px; font-size: 20px; font-weight: 500; }
+.end .note { display: inline-block; margin-top: 18px; padding: 8px 16px; font-weight: 600; }

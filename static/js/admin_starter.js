@@ -133,10 +133,11 @@
     const keyInput = el("input", { type: "text", class: "starter-key", value: state.key, maxlength: 10, "aria-label": "Clé du Space", "aria-invalid": keyBlocked ? "true" : null });
     keyInput.addEventListener("change", () => { state.key = keyInput.value.trim().toUpperCase(); later(recheck); });
     const createBtn = el("button", { type: "button", class: "btn btn-primary", disabled: !data.ready,
-      onclick: (ev) => create(ev.currentTarget) }, "Créer le Space " + s.key);
+      onclick: (ev) => create(ev.currentTarget) }, "Créer le Space", " " + s.key);
     return el("div", null,
       el("h2", null, s.project),
-      el("div", { class: "form-row" }, field("Clé du Space", keyInput, "2 à 10 majuscules ou chiffres ; elle préfixe les tickets (" + s.key + "-1…).")),
+      el("div", { class: "form-row" }, field("Clé du Space", keyInput, [  // separate texts: each one has its English (i18n_dom.js)
+        "2 à 10 majuscules ou chiffres ; elle préfixe les tickets", " (" + s.key + "-1…)."])),
       table(["Ce qui sera créé", "Nombre"], COUNTS.map(([k, label]) => el("tr", null, el("td", null, label), el("td", null, String(s[k] || 0))))),
       data.blocking.length ? el("div", { role: "alert" }, el("h3", null, "À régler avant de créer"),
         el("ul", null, data.blocking.map((b) => el("li", null, badge("Bloquant", "danger"), " ", b.message, " Correctif : " + b.fix)))) : null,
@@ -202,7 +203,7 @@
       catch (err) { toast("Copie automatique indisponible : sélectionnez le texte.", "error"); }
     } }, "Copier les mots de passe");
     return el("div", { "data-new": "0.60.07-starter-done" },
-      el("h2", null, "Space " + key + " créé"),
+      el("h2", null, "Space " + key, " ", "créé"),
       el("p", null, result.counts.requirements + " requirements et besoins, " + result.counts.tests + " essais, "
         + result.counts.time_codes + " codes de temps, " + result.counts.pages + " pages"
         + (result.counts.diamond_functions ? " ; Diamond : " + result.counts.diamond_functions + " fonctions, " + result.counts.diamond_flows

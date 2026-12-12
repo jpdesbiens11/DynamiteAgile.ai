@@ -127,3 +127,47 @@
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !menu.hidden) { close(); button.focus(); } });
   button.title = title;
 })();
+
+/* Co-Intelligence™ (0.60.145, D-O-158): the video of the home page, English first, French alternate, in a dialog */
+(function () {
+  "use strict";
+  const band = document.getElementById("co-intelligence");
+  const dialog = document.getElementById("ci-dialog");
+  if (!band || !dialog || !dialog.showModal) return;
+  const video = dialog.querySelector("video");
+  band.querySelectorAll("[data-video]").forEach((button) => button.addEventListener("click", () => {
+    const lang = button.dataset.video;
+    video.poster = band.dataset["poster" + (lang === "fr" ? "Fr" : "En")];
+    video.src = band.dataset["video" + (lang === "fr" ? "Fr" : "En")];
+    video.lang = lang;
+    dialog.showModal();
+    const playing = video.play();
+    if (playing && playing.catch) playing.catch(() => {});  // the browser may wait for a click on the video itself
+  }));
+  dialog.addEventListener("close", () => { video.pause(); });
+  dialog.addEventListener("click", (ev) => { if (ev.target === dialog) dialog.close(); });  // a click on the backdrop
+})();
+
+/* the page co-intelligence.html: the same video in English (first) or in French, on the page */
+(function () {
+  "use strict";
+  const player = document.querySelector(".ci-player");
+  if (!player) return;
+  const video = player.querySelector("video"), source = video.querySelector("source");
+  const buttons = player.querySelectorAll("[data-ci-lang]");
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    const lang = button.dataset.ciLang;
+    if (button.getAttribute("aria-pressed") === "true") return;
+    buttons.forEach((b) => {
+      const on = b === button;
+      b.setAttribute("aria-pressed", String(on));
+      b.classList.toggle("btn-primary", on);
+    });
+    const was = !video.paused;
+    source.src = source.getAttribute("src").replace(/-(en|fr)\.mp4$/, "-" + lang + ".mp4");
+    video.poster = video.getAttribute("poster").replace(/poster-(en|fr)\.jpg$/, "poster-" + lang + ".jpg");
+    video.lang = lang;
+    video.load();
+    if (was) { const playing = video.play(); if (playing && playing.catch) playing.catch(() => {}); }
+  }));
+})();
