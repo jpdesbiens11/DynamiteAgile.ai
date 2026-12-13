@@ -2,7 +2,8 @@
    Rover pass by pass: « Commencer » with the starter file, then the « Paquet IA » screen with each answer of the AI agent, built
    at that moment by passes.py from what the Space holds. Every scene is captured (rec_lib.js); stills for the PDF and the slides.
 
-   node tools/guide_ia/record.js --port 8095 --lang fr --out /tmp/guide_ia/fr --zips /tmp/guide_ia/zips */
+   node tools/guide_ia/record.js --port 8095 --lang fr --out /tmp/guide_ia/fr --zips /tmp/guide_ia/zips [--voice beats.json]
+   --voice: the length of each beat of the voice-over (narrate.py synth); each beat then stays on screen until its voice has finished. */
 "use strict";
 
 const path = require("path");
@@ -27,6 +28,7 @@ let page, rec;
 
 /* ---------- helpers ---------- */
 async function go(hash, ms = 1500, caption) {  // the caption changes as the new screen appears
+  await rec.until();  // the voice-over finishes what it says about this screen first
   await page.evaluate((h) => { location.hash = h; }, hash);
   await page.waitForTimeout(caption ? 650 : ms);
   if (caption) { await say(caption); await page.waitForTimeout(Math.max(0, ms - 1100)); }
@@ -57,6 +59,7 @@ async function frenchCheck(where) {
 
 async function say(key, ms) {
   const c = TXT.captions[key];
+  await rec.mark(key);
   await rec.say(badge(c.pass), c[L]);
   if (ms) await rec.wait(ms);
 }
@@ -82,11 +85,13 @@ async function choose(locator, file) {  // a click that opens the file chooser, 
 
 async function passCard(n, ms = 2600) {
   await rec.say(null, null);
+  await rec.mark("card" + n);
   await rec.card(C.pass(t(TXT.passes)[n], ""), ms);
 }
 
 async function chat(lines, ms) {
   const a = t(TXT.ai);
+  await rec.mark("chat_" + lines[0][1].split("_")[0]);  // chat_p0, chat_p1, chat_pn
   await rec.card(C.chat(a, lines.map(([who, key]) => [who, a[key]])), ms);
 }
 
@@ -120,7 +125,10 @@ async function importPass(n, opts = {}) {
 /* ---------- scenes ---------- */
 async function intro() {
   await rec.cardOn(C.title(t(TXT.title)));
-  await rec.wait(5600);
+  await rec.wait(700);
+  await rec.mark("title");
+  await rec.wait(4900);
+  await rec.mark("loop");
   await rec.card(C.loop(t(TXT.loop)), 8200);
 }
 
@@ -284,9 +292,13 @@ async function pass5() {
 
 async function outro() {
   await rec.say(null, null);
+  await rec.mark("review");
   await rec.card(C.review(t(TXT.review)), 7800);
+  await rec.mark("end");
   await rec.cardOn(C.end(t(TXT.end)));
   await rec.wait(5200);
+  await rec.until();
+  await rec.wait(1200);
 }
 
 /* ---------- run ---------- */
@@ -312,6 +324,7 @@ async function outro() {
   await page.waitForFunction((lang) => window.DA && DA.lang && DA.lang() === lang, L, { timeout: 20000 });
   await page.waitForTimeout(1800);
   rec = new Recorder(page, OUT);
+  if (ARGS.voice) rec.setVoice(JSON.parse(fs.readFileSync(ARGS.voice, "utf8")).beats);
   await rec.overlay();
   await rec.start();
   const scenes = (ARGS.scenes || "intro,pass0,tour,pass1,pass2,pass3,pass4,pass5,outro").split(",");

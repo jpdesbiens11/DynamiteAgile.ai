@@ -173,6 +173,9 @@
   limites d'Excel (16 384 colonnes, 1 048 576 lignes) et à 2 millions de cellules par classeur.
 - **0.60.88** (2026-11-07) : **sceau des paquets** (D-O-094, `core/seal.py`) : seul le nombre d'itérations PBKDF2 de la plateforme
   (310 000) est accepté à l'ouverture d'un paquet Données / Site complet.
+- **0.60.146** (2026-12-13) : **vidéo Co-Intelligence™ racontée en anglais** (D-O-159, `tools/guide_ia/narration.json`, `narrate.py`) :
+  voix féminine synthétique Kokoro faite sur place (`af_heart`), un temps par sous-titre et par carte, l'enregistrement garde chaque écran
+  jusqu'à la fin de sa voix (`record.js --voice`, `marks.json`), son nivelé et sous-titres `.vtt` de la narration sur le site.
 - **0.60.145** (2026-12-12) : **Co-Intelligence™ sur l'accueil du site** (D-O-158, `tools/guide_ia/`, `site/co-intelligence/`) : le Rover
   rejoué en 5 passes d'agent IA (`passes.py`), vidéo filmée (`record.js`, `make.py`), guide PDF (`guide_pdf.py`) et présentation
   (`deck.py`, `slides.js`) FR / EN ; bandeau compact du premier écran, vidéo anglaise d'abord, page `co-intelligence.html`

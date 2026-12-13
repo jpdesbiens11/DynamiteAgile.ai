@@ -44,6 +44,7 @@ class Recorder {
     this.frames = [];
     this.cursor = { x: 720, y: 420 };
     this.caption = null;
+    this.setVoice(null);
   }
 
   async start() {
@@ -51,7 +52,7 @@ class Recorder {
     this.cdp.on("Page.screencastFrame", async (ev) => {
       const file = path.join(this.dir, String(this.frames.length).padStart(6, "0") + ".jpg");
       fs.writeFileSync(file, Buffer.from(ev.data, "base64"));
-      this.frames.push({ file, t: ev.metadata.timestamp });
+      this.frames.push({ file, t: ev.metadata.timestamp, w: Date.now() });
       try { await this.cdp.send("Page.screencastFrameAck", { sessionId: ev.sessionId }); } catch (e) { /* closing */ }
     });
     await this.cdp.send("Page.startScreencast", { format: "jpeg", quality: 90, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
@@ -59,15 +60,44 @@ class Recorder {
 
   async stop() {
     await this.wait(400);
+    const end = Date.now();
     await this.cdp.send("Page.stopScreencast");
+    // the screencast sends a frame only when the screen changes: a wall-clock time becomes a frame time by the smallest delay seen
+    const lag = this.frames.reduce((m, f) => Math.min(m, f.w / 1000 - f.t), Infinity);
+    const at = (wall) => wall / 1000 - lag;
     const list = [];
-    this.frames.forEach((f, i) => {
-      const next = this.frames[i + 1] ? this.frames[i + 1].t : f.t + 1.5;
+    this.frames.forEach((f, i) => {  // the last frame lasts until the end: a still card at the end is not cut short
+      const next = this.frames[i + 1] ? this.frames[i + 1].t : Math.max(f.t + 1.5, at(end));
       list.push("file '" + f.file + "'", "duration " + Math.max(0.001, next - f.t).toFixed(4));
     });
     if (this.frames.length) list.push("file '" + this.frames[this.frames.length - 1].file + "'");
-    fs.writeFileSync(path.join(path.dirname(this.dir), "frames.txt"), list.join("\n") + "\n");
+    const folder = path.dirname(this.dir);
+    fs.writeFileSync(path.join(folder, "frames.txt"), list.join("\n") + "\n");
+    if (this.voice && this.frames.length) {  // where each beat of the voice-over starts, in seconds of the video (narrate.py mix)
+      const t0 = this.frames[0].t;
+      fs.writeFileSync(path.join(folder, "marks.json"), JSON.stringify(this.marks.map(([key, wall]) => [key, +(at(wall) - t0).toFixed(3)]), null, 1));
+    }
     return this.frames.length;
+  }
+
+  /* ---------- voice-over (narrate.py): each beat stays on screen until its voice has finished ---------- */
+  setVoice(beats) {  // { key: { dur: seconds, ... } } from narrate.py synth; null: no voice-over
+    this.voice = beats || null;
+    this.marks = [];
+    this.busy = 0;
+  }
+
+  async mark(key) {  // a beat starts: the previous one is first heard to its end
+    if (!this.voice || !this.voice[key]) return;
+    await this.until();
+    const now = Date.now();
+    this.marks.push([key, now]);
+    this.busy = now + this.voice[key].dur * 1000 + 450;
+  }
+
+  async until() {
+    const left = this.voice ? this.busy - Date.now() : 0;
+    if (left > 0) await this.wait(left);
   }
 
   wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
@@ -101,7 +131,8 @@ class Recorder {
     }, [x, y, !!instant]);
   }
 
-  async say(badge, text, instant) {  // the caption bar; null hides it
+  async say(badge, text, instant) {  // the caption bar; null hides it (once the voice of its beat has finished)
+    if (!text && !instant) await this.until();
     this.caption = text ? [badge, text] : null;
     await this.page.evaluate(([badge, text, instant]) => {
       const cap = document.getElementById("gi-cap");
@@ -160,6 +191,7 @@ class Recorder {
       c.classList.add("on");
     }, html);
     await this.wait(ms);
+    await this.until();
     await this.page.evaluate(() => document.getElementById("gi-card").classList.remove("on"));
     await this.wait(650);
   }

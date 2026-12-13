@@ -135,11 +135,21 @@
   const dialog = document.getElementById("ci-dialog");
   if (!band || !dialog || !dialog.showModal) return;
   const video = dialog.querySelector("video");
+  let track = null;  // the captions of the English voice-over (0.60.146): only with the English video
   band.querySelectorAll("[data-video]").forEach((button) => button.addEventListener("click", () => {
     const lang = button.dataset.video;
     video.poster = band.dataset["poster" + (lang === "fr" ? "Fr" : "En")];
     video.src = band.dataset["video" + (lang === "fr" ? "Fr" : "En")];
     video.lang = lang;
+    if (track) { track.remove(); track = null; }
+    if (lang !== "fr" && band.dataset.vttEn) {
+      track = document.createElement("track");
+      track.kind = "captions";
+      track.srclang = "en";
+      track.label = band.dataset.vttLabel || "English";
+      track.src = band.dataset.vttEn;
+      video.appendChild(track);
+    }
     dialog.showModal();
     const playing = video.play();
     if (playing && playing.catch) playing.catch(() => {});  // the browser may wait for a click on the video itself
@@ -154,6 +164,7 @@
   const player = document.querySelector(".ci-player");
   if (!player) return;
   const video = player.querySelector("video"), source = video.querySelector("source");
+  const track = video.querySelector("track");  // the captions of the English voice-over: only with the English video
   const buttons = player.querySelectorAll("[data-ci-lang]");
   buttons.forEach((button) => button.addEventListener("click", () => {
     const lang = button.dataset.ciLang;
@@ -167,6 +178,7 @@
     source.src = source.getAttribute("src").replace(/-(en|fr)\.mp4$/, "-" + lang + ".mp4");
     video.poster = video.getAttribute("poster").replace(/poster-(en|fr)\.jpg$/, "poster-" + lang + ".jpg");
     video.lang = lang;
+    if (track) { if (lang === "fr") track.remove(); else video.appendChild(track); }
     video.load();
     if (was) { const playing = video.play(); if (playing && playing.catch) playing.catch(() => {}); }
   }));

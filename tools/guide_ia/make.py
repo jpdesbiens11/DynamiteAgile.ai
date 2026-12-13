@@ -1,9 +1,11 @@
 """Guide Co-Intelligence: record the video of the Rover, pass by pass, on a fresh development server, in French and in English.
 
-    python3 tools/guide_ia/make.py --out /tmp/guide_ia [--lang fr,en] [--scenes intro,pass0,...] [--no-video]
+    python3 tools/guide_ia/make.py --out /tmp/guide_ia [--lang fr,en] [--scenes intro,pass0,...] [--no-video] [--voice en --models DIR]
 
 For each language: a new server on an empty data folder, record.js plays the scenes (Playwright, Chromium), then ffmpeg assembles
 the frames into `<out>/<lang>/video.mp4` with its poster. The stills for the PDF and the slides land in `<out>/<lang>/shots/`.
+--voice: the languages that get the voice-over of narration.json (narrate.py): the voice is made first, each beat is held on screen
+until its voice has finished, then the voice is written into the video, with narration.vtt.
 Development tool only (Playwright and ffmpeg): nothing of it runs in the platform.
 """
 import argparse
@@ -16,7 +18,7 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(BASE))
 
-from tools.guide_ia import source  # noqa: E402
+from tools.guide_ia import narrate, source  # noqa: E402
 
 
 def encode(folder):
@@ -30,7 +32,7 @@ def encode(folder):
     return video
 
 
-def record(lang, out, scenes):
+def record(lang, out, scenes, voice=None):
     folder = out / lang
     zips = out / "zips"
     zips.mkdir(parents=True, exist_ok=True)
@@ -43,6 +45,8 @@ def record(lang, out, scenes):
                    "--zips", str(zips)]
             if scenes:
                 cmd += ["--scenes", scenes]
+            if voice:
+                cmd += ["--voice", str(voice)]
             done = subprocess.run(cmd, cwd=str(BASE))
         finally:
             proc.terminate()
@@ -58,13 +62,18 @@ def main():
     ap.add_argument("--lang", default="fr,en")
     ap.add_argument("--scenes", default="")
     ap.add_argument("--no-video", action="store_true")
+    ap.add_argument("--voice", default="", help="languages with the voice-over, e.g. en")
+    ap.add_argument("--models", type=Path, default=Path.home() / "kokoro", help="the Kokoro model files (narrate.py)")
     args = ap.parse_args()
     if not shutil.which("ffmpeg") and not args.no_video:
         raise SystemExit("ffmpeg introuvable.")
     for lang in args.lang.split(","):
-        folder = record(lang, args.out, args.scenes)
+        voice = narrate.synth(lang, args.out, args.models) if lang in args.voice.split(",") else None
+        folder = record(lang, args.out, args.scenes, voice)
         if not args.no_video:
             video = encode(folder)
+            if voice:
+                video = narrate.mix(lang, args.out)
             print("{}: {} ({:.1f} Mo)".format(lang, video, video.stat().st_size / 1e6))
             shutil.rmtree(folder / "frames", ignore_errors=True)
 
