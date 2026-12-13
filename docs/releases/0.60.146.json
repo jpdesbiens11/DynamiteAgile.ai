@@ -1,0 +1,52 @@
+{
+  "version": "0.60.146",
+  "date": "2026-12-13",
+  "summary": {
+    "fr": "Co-Intelligence™ : la vidéo anglaise du site est racontée par une voix (narration synthétique faite sur place, sous-titres de la narration) ; la version française est inchangée.",
+    "en": "Co-Intelligence™: the website's English video is now narrated by a voice (synthetic voice-over made locally, captions of the narration); the French version is unchanged."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Co-Intelligence™ : la vidéo anglaise racontée par une voix",
+      "why": "Site web (dynamiteagile.ca) : la vidéo anglaise Co-Intelligence™ est maintenant racontée par une voix féminine enjouée, ton marketing Gen Z resté professionnel, qui raconte l'histoire du Rover en plus des sous-titres de l'écran (4 min 44 s ; la version française reste sans voix). La voix est synthétique et faite sur l'ordinateur qui fabrique la vidéo (Kokoro, voix af_heart), aucun service en ligne ; un temps par sous-titre, par carte de titre et par carte de dialogue avec l'agent IA (tools/guide_ia/narration.json, narrate.py). La voix mène le montage : l'enregistrement garde chaque écran jusqu'à la fin de sa voix (record.js --voice, marks.json), puis la voix est posée, nivelée pour le web et écrite dans la vidéo, avec les sous-titres de la narration (.vtt) en piste facultative sur la page Co-Intelligence™ et dans la fenêtre de l'accueil. Boutons « ▶ Watch · 5 min, narrated » / « ▶ Vidéo narrée · 5 min (EN) ». La carte de fin de la vidéo n'est plus coupée. Aucune migration ; rien ne change dans l'outil.",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.146.json",
+        "site/co-intelligence.html",
+        "site/en/co-intelligence.html",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "tests/test_guide_voice.py",
+        "tests/test_open_v060.py",
+        "tools/guide_ia/make.py",
+        "tools/guide_ia/narrate.py",
+        "tools/guide_ia/narration.json",
+        "tools/guide_ia/rec_lib.js",
+        "tools/guide_ia/record.js",
+        "tools/guide_ia/web_media.py",
+        "tools/site/co-intelligence.html",
+        "tools/site/en/co-intelligence.html",
+        "tools/site/en/home.html",
+        "tools/site/home.html",
+        "tools/site/site.js"
+      ]
+    }
+  ]
+}

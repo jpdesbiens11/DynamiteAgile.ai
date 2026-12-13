@@ -865,7 +865,7 @@ section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; ga
       destinataire, avec l'attestation à signer : sans rien retaper.</li>
   </ol>
 </main>
-<footer>DynamiteAgile · logiciel libre sous licence MIT · version 0.60.145 · Jean-Philippe Desbiens · <a href="installation.html#contact" data-new="0.60.74-contact">Nous joindre</a> · <a href="https://github.com/jpdesbiens11/Dynamite-Agile">GitHub</a></footer>
+<footer>DynamiteAgile · logiciel libre sous licence MIT · version 0.60.146 · Jean-Philippe Desbiens · <a href="installation.html#contact" data-new="0.60.74-contact">Nous joindre</a> · <a href="https://github.com/jpdesbiens11/Dynamite-Agile">GitHub</a></footer>
 <script>
 /* Website of Dynamite | Agile (D-O-015): reveal on scroll, copy buttons, the descent into the mine and the terminal
    that types the three installation commands. No external resource; motion off with prefers-reduced-motion. */
@@ -1004,11 +1004,21 @@ section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; ga
   const dialog = document.getElementById("ci-dialog");
   if (!band || !dialog || !dialog.showModal) return;
   const video = dialog.querySelector("video");
+  let track = null;  // the captions of the English voice-over (0.60.146): only with the English video
   band.querySelectorAll("[data-video]").forEach((button) => button.addEventListener("click", () => {
     const lang = button.dataset.video;
     video.poster = band.dataset["poster" + (lang === "fr" ? "Fr" : "En")];
     video.src = band.dataset["video" + (lang === "fr" ? "Fr" : "En")];
     video.lang = lang;
+    if (track) { track.remove(); track = null; }
+    if (lang !== "fr" && band.dataset.vttEn) {
+      track = document.createElement("track");
+      track.kind = "captions";
+      track.srclang = "en";
+      track.label = band.dataset.vttLabel || "English";
+      track.src = band.dataset.vttEn;
+      video.appendChild(track);
+    }
     dialog.showModal();
     const playing = video.play();
     if (playing && playing.catch) playing.catch(() => {});  // the browser may wait for a click on the video itself
@@ -1023,6 +1033,7 @@ section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; ga
   const player = document.querySelector(".ci-player");
   if (!player) return;
   const video = player.querySelector("video"), source = video.querySelector("source");
+  const track = video.querySelector("track");  // the captions of the English voice-over: only with the English video
   const buttons = player.querySelectorAll("[data-ci-lang]");
   buttons.forEach((button) => button.addEventListener("click", () => {
     const lang = button.dataset.ciLang;
@@ -1036,6 +1047,7 @@ section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; ga
     source.src = source.getAttribute("src").replace(/-(en|fr)\.mp4$/, "-" + lang + ".mp4");
     video.poster = video.getAttribute("poster").replace(/poster-(en|fr)\.jpg$/, "poster-" + lang + ".jpg");
     video.lang = lang;
+    if (track) { if (lang === "fr") track.remove(); else video.appendChild(track); }
     video.load();
     if (was) { const playing = video.play(); if (playing && playing.catch) playing.catch(() => {}); }
   }));

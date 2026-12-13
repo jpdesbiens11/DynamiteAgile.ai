@@ -803,8 +803,9 @@ section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; ga
 
   <!-- 1a. Co-Intelligence™ (0.60.145, D-O-158): the AI agent and the team, pass after pass -- on the first screen, before the mine -->
   <section id="co-intelligence" class="ci" aria-labelledby="ci-title" data-video-en="co-intelligence/co-intelligence-en.mp4"
-    data-video-fr="co-intelligence/co-intelligence-fr.mp4" data-poster-en="co-intelligence/poster-en.jpg" data-poster-fr="co-intelligence/poster-fr.jpg">
-    <button class="ci-poster" type="button" data-video="en" aria-label="Voir la vidéo (anglais, 4 min)">
+    data-video-fr="co-intelligence/co-intelligence-fr.mp4" data-poster-en="co-intelligence/poster-en.jpg" data-poster-fr="co-intelligence/poster-fr.jpg"
+    data-vtt-en="co-intelligence/co-intelligence-en.vtt" data-vtt-label="English (narration)">
+    <button class="ci-poster" type="button" data-video="en" aria-label="Voir la vidéo (anglais narré, 5 min)">
       <img src="co-intelligence/thumb.jpg" alt="" width="320" height="180">
       <span class="ci-play" aria-hidden="true"></span>
     </button>
@@ -815,8 +816,8 @@ section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; ga
         leurs codes. Exemple : le Rover. <a class="ci-more" href="co-intelligence.html">Les 5 passes en détail →</a></p>
     </div>
     <div class="ci-actions">
-      <button class="btn btn-primary" type="button" data-video="en">▶ Vidéo · 4 min (EN)</button>
-      <button class="btn" type="button" data-video="fr">▶ Version française</button>
+      <button class="btn btn-primary" type="button" data-video="en" data-new="0.60.146-ci-voice">▶ Vidéo narrée · 5 min (EN)</button>
+      <button class="btn" type="button" data-video="fr">▶ Version française · 4 min</button>
       <p class="ci-docs">Guide PDF <a href="co-intelligence/guide-co-intelligence-en.pdf">EN</a> · <a href="co-intelligence/guide-co-intelligence.pdf">FR</a>
         <span aria-hidden="true">—</span> Présentation <a href="co-intelligence/presentation-co-intelligence-en.pptx">EN</a> · <a
         href="co-intelligence/presentation-co-intelligence.pptx">FR</a></p>
@@ -1069,7 +1070,7 @@ section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; ga
       <a class="btn" href="https://github.com/jpdesbiens11/Dynamite-Agile">Le code sur GitHub</a></div>
   </section>
 </main>
-<footer>DynamiteAgile · logiciel libre sous licence MIT · version 0.60.145 · Jean-Philippe Desbiens · <a href="installation.html#contact" data-new="0.60.74-contact">Nous joindre</a> · <a href="https://github.com/jpdesbiens11/Dynamite-Agile">GitHub</a></footer>
+<footer>DynamiteAgile · logiciel libre sous licence MIT · version 0.60.146 · Jean-Philippe Desbiens · <a href="installation.html#contact" data-new="0.60.74-contact">Nous joindre</a> · <a href="https://github.com/jpdesbiens11/Dynamite-Agile">GitHub</a></footer>
 <script>
 (function () {
   "use strict";
@@ -1678,11 +1679,21 @@ section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; ga
   const dialog = document.getElementById("ci-dialog");
   if (!band || !dialog || !dialog.showModal) return;
   const video = dialog.querySelector("video");
+  let track = null;  // the captions of the English voice-over (0.60.146): only with the English video
   band.querySelectorAll("[data-video]").forEach((button) => button.addEventListener("click", () => {
     const lang = button.dataset.video;
     video.poster = band.dataset["poster" + (lang === "fr" ? "Fr" : "En")];
     video.src = band.dataset["video" + (lang === "fr" ? "Fr" : "En")];
     video.lang = lang;
+    if (track) { track.remove(); track = null; }
+    if (lang !== "fr" && band.dataset.vttEn) {
+      track = document.createElement("track");
+      track.kind = "captions";
+      track.srclang = "en";
+      track.label = band.dataset.vttLabel || "English";
+      track.src = band.dataset.vttEn;
+      video.appendChild(track);
+    }
     dialog.showModal();
     const playing = video.play();
     if (playing && playing.catch) playing.catch(() => {});  // the browser may wait for a click on the video itself
@@ -1697,6 +1708,7 @@ section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; ga
   const player = document.querySelector(".ci-player");
   if (!player) return;
   const video = player.querySelector("video"), source = video.querySelector("source");
+  const track = video.querySelector("track");  // the captions of the English voice-over: only with the English video
   const buttons = player.querySelectorAll("[data-ci-lang]");
   buttons.forEach((button) => button.addEventListener("click", () => {
     const lang = button.dataset.ciLang;
@@ -1710,6 +1722,7 @@ section.ci { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; ga
     source.src = source.getAttribute("src").replace(/-(en|fr)\.mp4$/, "-" + lang + ".mp4");
     video.poster = video.getAttribute("poster").replace(/poster-(en|fr)\.jpg$/, "poster-" + lang + ".jpg");
     video.lang = lang;
+    if (track) { if (lang === "fr") track.remove(); else video.appendChild(track); }
     video.load();
     if (was) { const playing = video.play(); if (playing && playing.catch) playing.catch(() => {}); }
   }));

@@ -1,4 +1,16 @@
-# Journal de mise à jour — 0.60.145
+# Journal de mise à jour — 0.60.146
+
+- **Version :** 0.60.145 → 0.60.146 (2026-12-13)
+- **Changements :**
+  1. **Co-Intelligence™ : la vidéo anglaise racontée par une voix** (D-O-159).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.146-ci-voice` (boutons de la vidéo sur le site, pas dans l'outil).
+- **Site :** vidéo anglaise narrée (4 min 44 s) avec sous-titres facultatifs de la narration ; version française inchangée ; la mine n'a pas changé.
+- **Tests :** `tests/test_guide_voice.py`, suite complète (813 tests).
+
+## Précédent
+
+### Journal de mise à jour — 0.60.145
 
 - **Version :** 0.60.144 → 0.60.145 (2026-12-12)
 - **Changements :**
@@ -7,8 +19,6 @@
 - **Champs [new] :** aucun (le bandeau est sur le site web, pas dans l'outil).
 - **Site :** bandeau compact du premier écran (vidéo anglaise d'abord, version française), page `co-intelligence.html` FR / EN ; la descente dans la mine n'a pas changé.
 - **Tests :** `tests/test_i18n_templates.py`, `tests/test_site_co_intelligence.py`, `node tests/js/i18n_templates.js`, `tests/test_aipack.py`, suite complète (805 tests).
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.144
 
