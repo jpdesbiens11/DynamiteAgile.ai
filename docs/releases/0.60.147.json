@@ -1,0 +1,50 @@
+{
+  "version": "0.60.147",
+  "date": "2026-12-13",
+  "summary": {
+    "fr": "Co-Intelligence™ : la vidéo française du site est racontée elle aussi (termes techniques dits en anglais, sous-titres en français) ; les médias du site portent l'empreinte de leur fichier, une nouvelle vidéo n'est plus servie en cache périmé.",
+    "en": "Co-Intelligence™: the website's French video is now narrated too (technical terms said in English, French captions); the site's media carry their file's fingerprint, so a new video is never served from a stale cache."
+  },
+  "changes": [
+    {
+      "id": "C1",
+      "title": "Co-Intelligence™ : la vidéo française racontée aussi, et des vidéos jamais servies en cache périmé",
+      "why": "Site web (dynamiteagile.ca) : la vidéo française Co-Intelligence™ est maintenant racontée elle aussi (4 min 42 s), du même ton enjoué que l'anglaise, avec la voix française de Kokoro (ff_siwis) faite sur l'ordinateur qui fabrique la vidéo, aucun service en ligne. Les termes techniques restent en anglais dans la voix (Space, Project Starter, requirements, backlog…) : ils sont lus avec la phonétique anglaise, le reste avec la française (tools/guide_ia/narration.json, narrate.py). Chaque langue a sa piste de sous-titres de la narration (site.js, data-vtt-* de l'accueil et de la page Co-Intelligence™). Les adresses des vidéos, affiches, sous-titres, PDF et présentations portent l'empreinte du fichier (?v=…, tools/build_site.py) : une vidéo refaite n'est plus jamais servie dans son ancienne version par le cache du site ou du navigateur (le « pas de son » vu juste après la publication de 0.60.146 venait de l'ancienne vidéo gardée en cache). Boutons « ▶ Version française narrée · 5 min » / « Version française · narrée · 5 min ». Aucune migration ; rien ne change dans l'outil.",
+      "files": [
+        "CLAUDE.md",
+        "UPDATE_CHANGES.json",
+        "UPDATE_LOG.md",
+        "core/__init__.py",
+        "docs/DECISIONS.md",
+        "docs/ETAT_PROJET.md",
+        "docs/releases/0.60.147.json",
+        "site/co-intelligence.html",
+        "site/en/co-intelligence.html",
+        "site/en/guide.html",
+        "site/en/home.html",
+        "site/en/index.html",
+        "site/en/installation.html",
+        "site/en/modules.html",
+        "site/en/versions.html",
+        "site/guide.html",
+        "site/home.html",
+        "site/index.html",
+        "site/installation.html",
+        "site/modules.html",
+        "site/versions.html",
+        "static/apps/vitrine/index.html",
+        "tests/test_guide_voice.py",
+        "tests/test_open_v060.py",
+        "tests/test_site_co_intelligence.py",
+        "tools/build_site.py",
+        "tools/guide_ia/narrate.py",
+        "tools/guide_ia/narration.json",
+        "tools/site/co-intelligence.html",
+        "tools/site/en/co-intelligence.html",
+        "tools/site/en/home.html",
+        "tools/site/home.html",
+        "tools/site/site.js"
+      ]
+    }
+  ]
+}

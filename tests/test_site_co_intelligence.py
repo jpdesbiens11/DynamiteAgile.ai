@@ -35,7 +35,7 @@ class CoIntelligenceSiteTest(unittest.TestCase):
         prefix = {"fr": "co-intelligence/", "en": "../co-intelligence/"}
         for lang, page in self.page.items():
             with self.subTest(lang=lang):
-                self.assertIn('<source src="{}co-intelligence-en.mp4"'.format(prefix[lang]), page)
+                self.assertRegex(page, r'<source src="{}co-intelligence-en\.mp4\?v=[0-9a-f]{{10}}"'.format(prefix[lang]))
                 self.assertIn('data-ci-lang="fr" aria-pressed="false"', page)
                 for name in MEDIA[2:]:
                     self.assertIn(prefix[lang] + name, page)

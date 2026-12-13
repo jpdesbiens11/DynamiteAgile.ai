@@ -10,6 +10,8 @@ mine), the installation procedure and the getting-started guide. Each page is on
 resource, motion off with prefers-reduced-motion. The texts the two languages share are in tools/site_text.py.
 """
 import base64
+import functools
+import hashlib
 import html
 import json
 import re
@@ -153,6 +155,27 @@ def _landing(vitrine, lang, src):
     }
 
 
+@functools.lru_cache(maxsize=None)
+def _fingerprint(path, mtime, size):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()[:10]
+
+
+def _media_versions(page):
+    """0.60.147 (D-O-160): each file of site/co-intelligence/ is named with its content's fingerprint (?v=…): a new video is fetched
+    at once, never an old copy kept by the browser or by the cache in front of GitHub Pages."""
+    def stamp(m):
+        f = OUT / "co-intelligence" / m.group(2)
+        if not f.is_file():
+            return m.group(0)
+        st = f.stat()
+        return m.group(1) + m.group(2) + "?v=" + _fingerprint(str(f), st.st_mtime_ns, st.st_size)
+    return re.sub(r'((?:\.\./)?co-intelligence/)([\w.-]+\.(?:mp4|vtt|jpg|pdf|pptx))(?=["\'])', stamp, page)
+
+
 def build():
     from core import APP_VERSION
     from tools import build_vitrine
@@ -196,6 +219,7 @@ def build():
             values["FAVICON"] += _alternates(name)
             for key, value in values.items():
                 page = page.replace("{{" + key + "}}", value)
+            page = _media_versions(page)
             left = re.findall(r"\{\{[A-Z_]+\}\}", page)
             if left:
                 raise SystemExit("{}/{} : marqueurs non remplacés {}".format(lang, name, left))

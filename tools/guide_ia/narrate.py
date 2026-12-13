@@ -7,7 +7,8 @@ synth: each beat of narration.json, sentence after sentence, in a synthetic voic
 model files kokoro-v1.0.onnx and voices-v1.0.bin of github.com/thewh1teagle/kokoro-onnx, release « model-files-v1.0 »;
 `pip install kokoro-onnx`). Writes `<out>/voice/<lang>/<beat>.wav` and `beats.json` (length of each beat, start and end of each
 sentence), which record.js reads (--voice) to hold each beat on screen until its voice has finished. A beat whose text, voice and
-speed have not changed is kept as it is.
+speed have not changed is kept as it is. A voice in another language (fr: ff_siwis) says the words of `english` (Space, backlog…)
+in English: each sentence goes to the voice as phonemes, the French parts read in French, those words in English.
 
 mix: places each beat where record.js saw it start (`<out>/<lang>/marks.json`), levels the voice for the web (loudnorm) and writes it
 into `<out>/<lang>/video.mp4`, with `narration.vtt` (one cue per sentence) beside it.
@@ -35,6 +36,34 @@ def spoken(text, say):
     for word, voice in say.items():
         text = re.sub(r"(?<![\w-])" + re.escape(word) + r"(?![\w-])", voice, text)
     return text
+
+
+CODES = {"en": "en-us", "fr": "fr-fr"}
+MARK = re.compile(r"\([a-z]{2,3}(?:-[a-z]+)?\)")  # espeak's (en) … (fr) switches, never spoken
+
+
+def phonemes(engine, text, lang, english):
+    """The phonemes of a sentence: the words of `english` in English, the rest in the voice's language."""
+    words = sorted(english, key=len, reverse=True)
+    pattern = re.compile(r"(?<![\w-])(" + "|".join(re.escape(w) for w in words) + r")(?![\w-])")
+    chunks, pos = [], 0
+    for m in pattern.finditer(text):
+        chunks += [(text[pos:m.start()], CODES[lang]), (m.group(0), "en-us")]
+        pos = m.end()
+    chunks.append((text[pos:], CODES[lang]))
+    out = []
+    for chunk, code in chunks:
+        if not re.search(r"\w", chunk):  # punctuation only: kept for the pause
+            out.append(chunk.strip())
+            continue
+        out.append(MARK.sub("", engine.tokenizer.phonemize(chunk.strip(), code)).strip())
+    return re.sub(r"\s+", " ", " ".join(x for x in out if x)).strip()
+
+
+def say_one(engine, sentence, lang, voice, speed, english):
+    if english:
+        return engine.create(phonemes(engine, sentence, lang, english), voice=voice, speed=speed, lang=CODES[lang], is_phonemes=True)
+    return engine.create(sentence, voice=voice, speed=speed, lang=CODES[lang])
 
 
 def trim(samples, floor=0.004):
@@ -68,6 +97,7 @@ def synth(lang, out, models):
     from kokoro_onnx import Kokoro  # development tool only (pip install kokoro-onnx)
     script = load()
     voice, speed, say = script["voice"][lang], script["speed"][lang], script["say"].get(lang, {})
+    english = script.get("english", {}).get(lang, [])
     folder = out / "voice" / lang
     folder.mkdir(parents=True, exist_ok=True)
     index = folder / "beats.json"
@@ -76,7 +106,7 @@ def synth(lang, out, models):
     beats = {}
     for key, texts in script["beats"].items():
         sentences = texts[lang]
-        stamp = hashlib.sha256(json.dumps([voice, speed, say, sentences], ensure_ascii=False).encode()).hexdigest()[:16]
+        stamp = hashlib.sha256(json.dumps([voice, speed, say, english, sentences], ensure_ascii=False).encode()).hexdigest()[:16]
         wav = folder / (key + ".wav")
         if old.get(key, {}).get("stamp") == stamp and wav.exists():
             beats[key] = old[key]
@@ -84,7 +114,7 @@ def synth(lang, out, models):
         engine = engine or Kokoro(str(models / "kokoro-v1.0.onnx"), str(models / "voices-v1.0.bin"))
         parts, chunks, at = [], [], 0.0
         for i, sentence in enumerate(sentences):
-            samples, rate = engine.create(spoken(sentence, say), voice=voice, speed=speed, lang="en-us" if lang == "en" else lang)
+            samples, rate = say_one(engine, spoken(sentence, say), lang, voice, speed, english)
             assert rate == RATE, rate
             samples = trim(samples)
             if i:
