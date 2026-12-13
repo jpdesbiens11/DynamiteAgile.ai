@@ -128,43 +128,45 @@
   button.title = title;
 })();
 
-/* Co-Intelligence™ (0.60.145, D-O-158): the video of the home page, English first, French alternate, in a dialog */
+/* Co-Intelligence™ (0.60.145, D-O-158): the video, English first, French alternate -- in a dialog on the home page, on the page
+   co-intelligence.html. Each language has its video, its poster and the captions of its voice-over (0.60.146-147, D-O-159, D-O-160),
+   read from the data-* of the band or of the player (their addresses carry the file's fingerprint, ?v=…). */
 (function () {
   "use strict";
+  const pick = (data, what, lang) => data[what + (lang === "fr" ? "Fr" : "En")];
+  function captions(video, data, lang) {  // one captions track, the one of the language shown
+    video.querySelectorAll("track").forEach((t) => t.remove());
+    const src = pick(data, "vtt", lang);
+    if (!src) return;
+    const track = document.createElement("track");
+    track.kind = "captions";
+    track.srclang = lang;
+    track.label = pick(data, "vttLabel", lang) || lang.toUpperCase();
+    track.src = src;
+    video.appendChild(track);
+  }
+  const play = (video) => { const playing = video.play(); if (playing && playing.catch) playing.catch(() => {}); };  // may wait for a click
+
   const band = document.getElementById("co-intelligence");
   const dialog = document.getElementById("ci-dialog");
-  if (!band || !dialog || !dialog.showModal) return;
-  const video = dialog.querySelector("video");
-  let track = null;  // the captions of the English voice-over (0.60.146): only with the English video
-  band.querySelectorAll("[data-video]").forEach((button) => button.addEventListener("click", () => {
-    const lang = button.dataset.video;
-    video.poster = band.dataset["poster" + (lang === "fr" ? "Fr" : "En")];
-    video.src = band.dataset["video" + (lang === "fr" ? "Fr" : "En")];
-    video.lang = lang;
-    if (track) { track.remove(); track = null; }
-    if (lang !== "fr" && band.dataset.vttEn) {
-      track = document.createElement("track");
-      track.kind = "captions";
-      track.srclang = "en";
-      track.label = band.dataset.vttLabel || "English";
-      track.src = band.dataset.vttEn;
-      video.appendChild(track);
-    }
-    dialog.showModal();
-    const playing = video.play();
-    if (playing && playing.catch) playing.catch(() => {});  // the browser may wait for a click on the video itself
-  }));
-  dialog.addEventListener("close", () => { video.pause(); });
-  dialog.addEventListener("click", (ev) => { if (ev.target === dialog) dialog.close(); });  // a click on the backdrop
-})();
+  if (band && dialog && dialog.showModal) {
+    const video = dialog.querySelector("video");
+    band.querySelectorAll("[data-video]").forEach((button) => button.addEventListener("click", () => {
+      const lang = button.dataset.video;
+      video.poster = pick(band.dataset, "poster", lang);
+      video.src = pick(band.dataset, "video", lang);
+      video.lang = lang;
+      captions(video, band.dataset, lang);
+      dialog.showModal();
+      play(video);
+    }));
+    dialog.addEventListener("close", () => { video.pause(); });
+    dialog.addEventListener("click", (ev) => { if (ev.target === dialog) dialog.close(); });  // a click on the backdrop
+  }
 
-/* the page co-intelligence.html: the same video in English (first) or in French, on the page */
-(function () {
-  "use strict";
   const player = document.querySelector(".ci-player");
   if (!player) return;
   const video = player.querySelector("video"), source = video.querySelector("source");
-  const track = video.querySelector("track");  // the captions of the English voice-over: only with the English video
   const buttons = player.querySelectorAll("[data-ci-lang]");
   buttons.forEach((button) => button.addEventListener("click", () => {
     const lang = button.dataset.ciLang;
@@ -175,11 +177,11 @@
       b.classList.toggle("btn-primary", on);
     });
     const was = !video.paused;
-    source.src = source.getAttribute("src").replace(/-(en|fr)\.mp4$/, "-" + lang + ".mp4");
-    video.poster = video.getAttribute("poster").replace(/poster-(en|fr)\.jpg$/, "poster-" + lang + ".jpg");
+    source.src = pick(player.dataset, "video", lang);
+    video.poster = pick(player.dataset, "poster", lang);
     video.lang = lang;
-    if (track) { if (lang === "fr") track.remove(); else video.appendChild(track); }
+    captions(video, player.dataset, lang);
     video.load();
-    if (was) { const playing = video.play(); if (playing && playing.catch) playing.catch(() => {}); }
+    if (was) play(video);
   }));
 })();

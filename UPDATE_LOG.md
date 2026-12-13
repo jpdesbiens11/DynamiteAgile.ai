@@ -1,4 +1,16 @@
-# Journal de mise à jour — 0.60.146
+# Journal de mise à jour — 0.60.147
+
+- **Version :** 0.60.146 → 0.60.147 (2026-12-13)
+- **Changements :**
+  1. **Co-Intelligence™ : la vidéo française racontée aussi, et des vidéos jamais servies en cache périmé** (D-O-160).
+- **Base de données :** aucune migration.
+- **Champs [new] :** `0.60.147-ci-voice-fr` (boutons de la vidéo française sur le site, pas dans l'outil).
+- **Site :** vidéo française narrée (4 min 42 s) avec sous-titres facultatifs en français ; empreinte `?v=` sur chaque média de `co-intelligence/` ; la mine n'a pas changé.
+- **Tests :** `tests/test_guide_voice.py`, `tests/test_site_co_intelligence.py`, suite complète (815 tests).
+
+## Précédent
+
+### Journal de mise à jour — 0.60.146
 
 - **Version :** 0.60.145 → 0.60.146 (2026-12-13)
 - **Changements :**
@@ -7,8 +19,6 @@
 - **Champs [new] :** `0.60.146-ci-voice` (boutons de la vidéo sur le site, pas dans l'outil).
 - **Site :** vidéo anglaise narrée (4 min 44 s) avec sous-titres facultatifs de la narration ; version française inchangée ; la mine n'a pas changé.
 - **Tests :** `tests/test_guide_voice.py`, suite complète (813 tests).
-
-## Précédent
 
 ### Journal de mise à jour — 0.60.145
 
